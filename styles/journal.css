@@ -1,0 +1,581 @@
+#journal {
+  width: min(660px, 96vw);
+  padding: 14px 18px 10px;
+  max-height: calc(100dvh - 35px);
+  overflow: hidden;
+  color: #553331;
+  box-shadow:
+    inset 0 0 0 4px #f4b262,
+    inset 0 0 0 7px #ffe69f,
+    0 4px #a76039,
+    0 8px #492435,
+    0 20px 35px #1d154640;
+}
+#journal[open] {
+  display: flex;
+  flex-direction: column;
+}
+#journal::backdrop {
+  background: #0d294a75;
+  backdrop-filter: blur(4px);
+}
+.journalHeading,
+.journalMoney,
+.bookFooter,
+.rewardBottom,
+.bonusLine,
+.gradBox,
+.rewardHero {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.journalHeading {
+  padding-bottom: 10px;
+}
+.journalHeading canvas {
+  width: 39px;
+}
+.journalMoney {
+  margin-left: auto;
+  gap: 5px;
+  border: 2px solid #e0b067;
+  background: #ffe7a6;
+  border-radius: 12px;
+  padding: 4px 9px;
+  font-weight: 900;
+  color: #673a28;
+  white-space: nowrap;
+}
+.journalMoney canvas {
+  width: 23px;
+}
+.journalX {
+  background: linear-gradient(#ff9b69, #eb5245);
+  border: 2px solid #84392a;
+  color: #fff6d9;
+  width: 35px;
+  height: 35px;
+  font-size: 23px;
+  line-height: 1;
+  box-shadow:
+    inset 0 -3px #b53b31,
+    0 2px #60352a;
+}
+#journalScroll {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 2px 4px 5px;
+  margin-inline: -4px;
+}
+.rewardHero,
+.gradBox {
+  background: linear-gradient(125deg, #175678, #159582);
+  border: 2px solid #543139;
+  box-shadow:
+    inset 0 2px #85e2bb7d,
+    0 3px #e3b372;
+  border-radius: 14px;
+  color: #fff8ce;
+  padding: 10px 17px;
+  gap: 12px;
+}
+.rewardHero {
+  justify-content: space-between;
+  height: 112px;
+  background:
+    radial-gradient(circle at 83% 58%, #ffdd7b44, transparent 22%), linear-gradient(125deg, #1c466b, #188f86);
+}
+.rewardHero h3 {
+  font-size: 25px;
+  color: #ffec99;
+  font-weight: 1000;
+  text-shadow: 0 3px #562c39;
+}
+.rewardHero p {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 5px;
+}
+.rewardHero canvas {
+  width: 111px;
+  max-height: 106px;
+  object-fit: contain;
+}
+.dayGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px 10px;
+  margin: 15px 0;
+}
+.dayCell {
+  display: grid;
+  grid-template-rows: 24px 64px auto;
+  align-items: center;
+  justify-items: center;
+  position: relative;
+  border: 2px solid #dc9f58;
+  box-shadow:
+    inset 0 -4px #ffe6a8,
+    0 3px #c78343;
+  border-radius: 13px;
+  background: linear-gradient(#fffae6, #fff4d3);
+  padding: 6px 4px 10px;
+  font-size: 14px;
+}
+.dayCell > span {
+  font-weight: 800;
+  color: #8f5937;
+  font-size: 13px;
+}
+.dayCell > canvas {
+  width: 55px;
+  filter: drop-shadow(0 3px #93412726);
+}
+.dayCell > canvas[data-pixel='gems'] {
+  width: 80px;
+}
+.dayCell b {
+  text-align: center;
+}
+.dayCell.finalDay {
+  grid-column: span 2;
+  background: linear-gradient(130deg, #514484, #4479ab);
+  color: #fff9cf;
+  box-shadow:
+    inset 0 0 0 2px #d7c5ed55,
+    0 3px #c78343;
+}
+.finalDay > span {
+  color: #ffdd7e;
+}
+.dayCell.finalDay canvas {
+  width: 100px;
+}
+.dayCell.today {
+  box-shadow:
+    inset 0 0 0 3px #a5d276,
+    0 3px #267c5b;
+  background: #efffbf;
+  border-color: #287052;
+  color: #285842;
+}
+.today > span {
+  color: #26562f;
+}
+.dayCell i {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #2c906d;
+  color: white;
+  padding: 3px 6px;
+  border-radius: 8px;
+  font: 800 11px/1.2 system-ui;
+}
+.stamped {
+  filter: saturate(0.53);
+}
+.stamped i {
+  font-size: 17px;
+}
+.rewardBottom {
+  justify-content: space-between;
+  background: #ffe4aa;
+  border-radius: 12px;
+  padding: 11px;
+}
+.rewardBottom small,
+.qDesc span {
+  display: block;
+  font-weight: 650;
+  font-size: 12px;
+  color: #825437;
+  margin-top: 3px;
+}
+.rewardBtn {
+  padding: 9px 13px 10px;
+  line-height: 1.2;
+  min-height: 37px;
+  background: linear-gradient(#5aca91, #249479);
+  border: 2px solid #1f514a;
+  color: #fffada;
+  font-size: 15px;
+  box-shadow:
+    inset 0 2px #aeedb0,
+    inset 0 -3px #187566,
+    0 2px #154b43;
+  white-space: nowrap;
+  text-shadow: 0 1px #195f59;
+  font-weight: 850;
+}
+.rewardBtn.goTask,
+.bookFooter button {
+  background: linear-gradient(#fff0b8, #ffca64);
+  border: 2px solid #a85c2e;
+  box-shadow:
+    inset 0 2px #fffad4,
+    inset 0 -3px #f1a03b,
+    0 2px #87421f;
+  color: #713b25;
+  text-shadow: none;
+}
+.rewardBtn:disabled {
+  background: #ead7a5;
+  color: #836143;
+  border-color: #bf9a60;
+  box-shadow: inset 0 -2px #d2b27f;
+  text-shadow: none;
+  cursor: default;
+}
+.bookFooter {
+  padding: 10px 0 4px;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #825434;
+  font-weight: 700;
+}
+.bookFooter button {
+  font-size: 13px;
+  padding: 5px 10px 7px;
+  white-space: nowrap;
+}
+.noted {
+  color: #176447;
+  font-size: 15px;
+  font-weight: 900;
+}
+.gradBox {
+  margin-bottom: 13px;
+}
+.gradBox canvas {
+  width: 55px;
+}
+.gradBox > div {
+  flex: 1;
+}
+.gradBox strong {
+  font-size: 18px;
+  color: #ffed93;
+}
+.gradBox p {
+  font-size: 12px;
+  font-weight: 700;
+}
+.questTrack {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+  max-width: 210px;
+}
+.questTrack i {
+  flex: 1;
+  height: 6px;
+  background: #213850;
+  border-radius: 3px;
+}
+.questTrack .hit {
+  background: #ffe051;
+}
+.qRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 50px minmax(0, 1fr) 140px 84px;
+  gap: 12px;
+  background: #fffae6;
+  border: 2px solid #e5ba73;
+  border-radius: 12px;
+  padding: 8px 11px;
+  box-shadow: 0 2px #e2ac5d;
+  margin-top: 9px;
+}
+.qi {
+  border-radius: 10px;
+  border: 2px solid #e9bd64;
+  background: #ffe3a2;
+  padding: 3px;
+}
+.qi canvas {
+  width: 100%;
+}
+.qDesc strong {
+  font-weight: 900;
+  font-size: 16px;
+}
+.qDesc small {
+  color: #1a7663;
+  white-space: nowrap;
+}
+.bonusLine {
+  gap: 5px;
+  font-size: 14px;
+}
+.bonusLine canvas {
+  width: 30px;
+}
+.bonusLine small {
+  font-size: 12px;
+}
+.finished {
+  background: #f4ecd0;
+}
+.claimable {
+  border-color: #68b37d;
+  background: #effbd0;
+}
+.giftBurst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.giftBurst i {
+  width: 7px;
+  height: 9px;
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  animation: burstJoy 1s both;
+}
+@keyframes burstJoy {
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(600deg);
+    opacity: 0;
+  }
+}
+@media (max-width: 590px) {
+  #journal {
+    padding: 13px 13px 9px;
+  }
+  .journalHeading {
+    gap: 6px;
+  }
+  .journalHeading > canvas {
+    width: 29px;
+  }
+  #journalTitle {
+    font-size: 17px;
+  }
+  .journalX {
+    width: 31px;
+    height: 31px;
+  }
+  .journalMoney {
+    font-size: 13px;
+    padding: 3px 6px;
+  }
+  .journalMoney canvas {
+    width: 19px;
+  }
+  .dayGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 6px;
+    margin: 11px 0;
+  }
+  .dayCell {
+    grid-template-rows: 18px 46px auto;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .dayCell > span {
+    font-size: 12px;
+  }
+  .dayCell > canvas {
+    width: 42px;
+  }
+  .dayCell > canvas[data-pixel='gems'] {
+    width: 62px;
+  }
+  .dayCell i {
+    font-size: 10px;
+    padding: 3px;
+    top: -5px;
+  }
+  .dayCell.today > span {
+    padding-right: 16px;
+  }
+  .dayCell.finalDay {
+    grid-column: span 3;
+    display: flex;
+    justify-content: space-evenly;
+    gap: 6px;
+    padding: 6px;
+  }
+  .dayCell.finalDay canvas {
+    width: 75px;
+  }
+  .rewardHero,
+  .gradBox {
+    height: auto;
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .rewardHero h3 {
+    font-size: 20px;
+  }
+  .rewardHero p {
+    font-size: 12px;
+  }
+  .rewardHero canvas {
+    width: 81px;
+  }
+  .rewardBottom {
+    padding: 8px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .rewardBottom small {
+    font-size: 10px;
+  }
+  .rewardBtn {
+    font-size: 13px;
+    padding: 7px 9px 9px;
+  }
+  .gradBox canvas {
+    width: 39px;
+  }
+  .gradBox strong {
+    font-size: 14px;
+  }
+  .gradBox p {
+    font-size: 11px;
+  }
+  .qRow {
+    grid-template-columns: 39px 1fr 63px;
+    gap: 0 7px;
+    padding: 7px;
+  }
+  .qDesc strong {
+    font-size: 13px;
+  }
+  .qDesc span {
+    display: none;
+  }
+  .qRow .rewardBtn {
+    grid-column: 3;
+    grid-row: 1/3;
+    padding-inline: 3px;
+  }
+  .qi {
+    grid-row: 1/3;
+  }
+  .bonusLine {
+    grid-column: 2;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .bonusLine canvas {
+    width: 21px;
+  }
+  .bonusLine small,
+  .bookFooter,
+  .bookFooter button {
+    font-size: 11px;
+  }
+  .bookFooter {
+    padding-top: 6px;
+  }
+  .noted {
+    font-size: 12px;
+  }
+}
+@media (max-height: 480px) {
+  #journal {
+    padding-block: 8px;
+    max-height: 94dvh;
+  }
+  .journalHeading {
+    padding-bottom: 4px;
+  }
+  .bookFooter {
+    padding: 5px 0;
+  }
+}
+.titlePair .questDot {
+  right: -2px;
+  top: -4px;
+}
+.onStage #entryInfo {
+  background: #fffde689;
+  border-radius: 15px;
+  width: fit-content;
+  margin: auto;
+  padding: 3px 11px;
+}
+@media (max-width: 690px) {
+  #homeLink:before,
+  #homeLink:after {
+    scale: 0.8;
+    transform-origin: center;
+  }
+  #homeLink:before {
+    bottom: -6px;
+    left: -5px;
+  }
+  #homeLink:after {
+    bottom: -1px;
+    left: 0;
+  }
+  #toast {
+    bottom: 5%;
+    max-width: 85%;
+    padding: 5px 9px;
+  }
+  #travelTools {
+    bottom: 15%;
+  }
+  .titlePair button {
+    min-height: 42px;
+  }
+  .entryLanguage,
+  .entrySettings > button {
+    height: 39px;
+  }
+  .entryLanguage button {
+    line-height: 31px;
+    min-width: 43px;
+  }
+}
+@media (max-width: 360px) {
+  #homeLink:before,
+  #homeLink:after {
+    display: none;
+  }
+  .onStage .entrySettings {
+    top: 7px;
+  }
+  .titleMark {
+    top: 12%;
+  }
+}
+@media (max-aspect-ratio: 97/100) and (max-height: 630px) {
+  .startPad {
+    bottom: 3.25%;
+    gap: 1.4em;
+  }
+  #welcome #enterFarm {
+    min-height: 44px;
+  }
+  .titlePair button {
+    min-height: 37px;
+  }
+}
+@media (orientation: landscape) and (max-height: 470px) {
+  .entrySettings {
+    top: 8px;
+  }
+  #entryIsland {
+    width: 58%;
+    top: 54%;
+    right: 2%;
+  }
+  .entryLanguage,
+  .entrySettings > button {
+    height: 30px;
+  }
+  .entryLanguage button {
+    line-height: 22px;
+  }
+}

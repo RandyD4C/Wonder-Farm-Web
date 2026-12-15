@@ -1,0 +1,587 @@
+#isleGo {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inset: 1% 0 auto;
+  margin: auto;
+  width: fit-content;
+  background: #ffefb8;
+  color: #503436;
+  border: 2px solid #4d3440;
+  box-shadow:
+    0 3px #77492b,
+    inset 0 -3px #e9a953,
+    0 5px #42314238;
+  padding: 5px 10px 6px 14px;
+  border-radius: 20px;
+  gap: 8px;
+  line-height: 1.2;
+  font-size: 16px;
+}
+.inTown #isleGo,
+.ranchMode #isleGo {
+  display: none;
+}
+#isleGo b,
+#atlasNo,
+.iskHead span {
+  padding: 3px 7px;
+  border-radius: 12px;
+  color: #fff5c5;
+  background: #4d3643;
+  font:
+    800 14px/1.15 Consolas,
+    monospace;
+}
+#isleGo i {
+  font: 900 21px/1 Arial;
+}
+#isleGo em {
+  right: 0;
+  top: -4px;
+  position: absolute;
+  border: 2px solid #ffe89c;
+  background: #ee5037;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #60353b;
+}
+#book {
+  position: relative;
+}
+#atlasNo {
+  position: absolute;
+  top: -6px;
+  right: -3px;
+  font-size: 11px;
+  line-height: 1;
+  padding: 2px 5px;
+  background: #206c63;
+  color: #fffad7;
+  box-shadow: 0 0 0 1px #ffe8a1;
+}
+#isleSheet {
+  width: min(96vw, 648px);
+  max-width: 96vw;
+  max-height: 93dvh;
+  padding: 14px;
+  background: #fff0ca;
+  color: #513533;
+  overflow: hidden;
+}
+#isleSheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.iskHead,
+.iskName,
+.iskDesc,
+.iskFoot,
+.iskBanner,
+.iskHero,
+.iskNeeds > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.iskHead {
+  padding: 0 3px 10px;
+  flex-shrink: 0;
+}
+.iskHead h2 {
+  font-size: clamp(18px, 4.6vw, 24px);
+  margin: 0;
+  flex: 1;
+  font-weight: 950;
+  line-height: 1.1;
+}
+.iskHead span {
+  padding: 5px 10px;
+  font-size: 15px;
+}
+.iskHead button {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--edge);
+  background: #ffcc75;
+  box-shadow:
+    inset 0 -3px #e8934a,
+    0 2px #753d30;
+  font: bold 25px/1 Arial;
+  color: #5d3430;
+}
+.iskBody {
+  padding: 4px 4px 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.iskCards,
+.iskTabs,
+.iskGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.iskCard {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: 2px solid #694035;
+  background: #fffadf;
+  border-radius: 14px;
+  box-shadow:
+    0 3px #ad683c,
+    inset 0 -4px #f8d68e;
+}
+.iskCard.now {
+  box-shadow:
+    0 3px #0b695c,
+    inset 0 -4px #b8e291;
+  border-color: #0c6656;
+  background: #f2ffdc;
+}
+.zone0 {
+  --up: #6acde2;
+  --low: #fffbcb;
+}
+.zone1 {
+  --up: #ffab73;
+  --low: #fff8b7;
+}
+.zone2 {
+  --up: #7caae8;
+  --low: #d5fffe;
+}
+.zone3 {
+  --up: #7760c9;
+  --low: #f8b2da;
+}
+.iskScene,
+.iskBanner {
+  position: relative;
+  background: linear-gradient(var(--up), var(--low));
+  overflow: hidden;
+}
+.iskScene {
+  height: clamp(120px, 22dvh, 183px);
+  border-bottom: 2px solid #55344145;
+}
+.iskScene canvas {
+  height: 104%;
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 0 #43315a21);
+}
+.iskScene b {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  border-radius: 14px;
+  font-size: 12px;
+  padding: 4px 10px;
+  background: #443347eb;
+  color: #fff5c5;
+}
+.now .iskScene b {
+  background: #147264;
+  color: white;
+}
+.iskName,
+.iskDesc {
+  justify-content: space-between;
+  padding: 6px 12px 0;
+}
+.iskName strong,
+.iskHero strong,
+.iskBanner strong {
+  font-size: 19px;
+}
+.iskName span {
+  color: #a14d30;
+  font-size: 13px;
+}
+.now .iskName span {
+  color: #11695b;
+}
+.iskDesc {
+  font-size: 13px;
+  color: #735148;
+  padding: 2px 12px 11px;
+}
+.iskFoot {
+  justify-content: space-between;
+  margin: 14px 0 0;
+  font-weight: bold;
+  font-size: 13px;
+}
+.iskFoot button,
+.iskTabs button {
+  border: 2px solid #704437;
+  background: #ffe095;
+  box-shadow:
+    0 2px #ad663c,
+    inset 0 -3px #eca650;
+  padding: 6px 14px 8px;
+  font-size: 15px;
+  min-height: 39px;
+  flex-shrink: 0;
+}
+.iskFoot button:only-child {
+  margin-left: auto;
+}
+.iskFoot .iskGo,
+.iskTabs button[aria-pressed='true'] {
+  color: #fffbd9;
+  background: #167669;
+  border-color: #3c3938;
+  box-shadow:
+    0 2px #413442,
+    inset 0 -3px #0d5647;
+}
+.iskFoot .iskGo:disabled {
+  background: #e3d3b2;
+  color: #78614e;
+  border-color: #a18665;
+  box-shadow:
+    0 2px #c89d6f,
+    inset 0 -3px #d2b997;
+}
+.iskBanner,
+.iskHero {
+  border-radius: 12px;
+  font-size: 14px;
+  padding: 0 15px;
+  border: 2px solid #8c5941;
+}
+.iskBanner canvas {
+  width: 43%;
+  margin: -3% 0;
+}
+.iskBanner > div {
+  flex: 1;
+  padding: 12px;
+  background: #fff5ccf0;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.iskBanner p {
+  margin: 5px 0 0;
+  color: #91542a;
+  font-weight: 800;
+}
+.iskHero {
+  background: #fff9df;
+  padding: 3px 10px;
+  gap: 14px;
+}
+.iskHero canvas {
+  width: 84px;
+  flex-shrink: 0;
+}
+.iskNeeds {
+  display: grid;
+  gap: 8px;
+  margin: 14px 2px;
+}
+.iskNeeds > div {
+  font-weight: 700;
+}
+.iskNeeds b {
+  font-size: 19px;
+  text-align: center;
+  border-radius: 8px;
+  width: 28px;
+  line-height: 28px;
+  background: #edce98;
+}
+.iskNeeds > div > div {
+  flex: 1;
+}
+.iskNeeds i {
+  display: block;
+  height: 7px;
+  margin-top: 3px;
+  border-radius: 4px;
+  background: linear-gradient(to right, #f39238 var(--progress), #e6cea1 var(--progress));
+}
+.iskNeeds span {
+  min-width: 5.6em;
+  text-align: right;
+  color: #9f4523;
+}
+.iskNeeds .met span {
+  color: #17685f;
+}
+.iskNeeds .met i,
+.iskNeeds .met b {
+  background: #279477;
+  color: #fff8d9;
+}
+.iskInfo {
+  font-size: 14px;
+  color: #704c36;
+  font-weight: bold;
+  padding: 10px;
+  border-radius: 9px;
+  background: #f7deac;
+}
+.iskTabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.iskTabs button {
+  padding: 6px 1px;
+}
+.iskTabs small {
+  display: block;
+  font:
+    800 13px/1.25 Consolas,
+    monospace;
+  color: inherit;
+}
+.iskGrid {
+  grid-template-columns: 1.4fr repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  align-items: center;
+  text-align: center;
+  margin: 15px 0 10px;
+}
+.iskGrid b {
+  font-size: 14px;
+}
+.iskGrid strong {
+  font-size: 14px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.iskGrid button {
+  border: 2px solid #d4b687;
+  box-shadow: inset 0 3px #8966451e;
+  background: #e9d2a6;
+  color: #9a774e;
+  font:
+    bold 20px/1 Consolas,
+    monospace;
+  height: clamp(42px, 7dvh, 62px);
+  display: grid;
+  place-items: center;
+}
+.iskGrid .available {
+  color: #fff9da;
+  border-color: #2e8868;
+  background: #46a579;
+  font-size: 24px;
+}
+.iskGrid .waiting {
+  background: #ffdf89;
+}
+.iskGrid .found {
+  background: #fcffe4;
+  border-color: #acbf68;
+}
+.iskGrid .found.k1 {
+  background: #ffeed5;
+  border-color: #e69451;
+}
+.iskGrid .found.k2 {
+  background: #d8f7ff;
+  border-color: #7fc8e5;
+}
+.iskGrid .found.k3 {
+  background: linear-gradient(130deg, #ffb8c5, #fff1a5, #adffec, #cab5ff);
+  border-color: #d696c4;
+}
+.iskGrid .found.k4 {
+  background: #ffda75;
+  border-color: #de912d;
+}
+.iskGrid .found.k5 {
+  background: #514074;
+  border-color: #a775ee;
+}
+.iskGrid canvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: clamp(36px, 6.9dvh, 60px);
+}
+@media (max-width: 540px) {
+  #isleGo {
+    top: 0;
+    padding: 4px 7px 5px 11px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  #isleGo b {
+    font-size: 12px;
+  }
+  #atlasNo {
+    font-size: 10px;
+    top: -5px;
+    right: -3px;
+    padding: 2px 3px;
+  }
+  #isleSheet {
+    padding: 10px 7px 8px;
+  }
+  .iskHead {
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+  .iskHead span {
+    font-size: 13px;
+    padding: 5px 7px;
+  }
+  .iskCards {
+    gap: 10px 7px;
+  }
+  .iskScene {
+    height: clamp(103px, 32vw, 154px);
+  }
+  .iskScene canvas {
+    height: 106%;
+    object-fit: contain;
+  }
+  .iskScene b {
+    font-size: 11px;
+    right: 3px;
+    top: 3px;
+    padding: 3px 6px;
+  }
+  .iskName,
+  .iskDesc {
+    gap: 1px;
+    padding: 4px 6px 0;
+  }
+  .iskName {
+    align-items: start;
+    flex-direction: column;
+  }
+  .iskName span {
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: left;
+  }
+  .iskName strong,
+  .iskHero strong,
+  .iskBanner strong {
+    font-size: 16px;
+  }
+  .iskDesc {
+    font-size: 11px;
+    padding-bottom: 8px;
+    margin-top: auto;
+  }
+  .iskFoot {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .iskFoot button,
+  .iskTabs button {
+    font-size: 13px;
+    padding: 5px 8px 7px;
+  }
+  .iskBanner,
+  .iskHero {
+    font-size: 12px;
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .iskHero canvas {
+    width: 66px;
+  }
+  .iskHero div {
+    padding: 2px;
+  }
+  .iskBanner > div {
+    padding: 6px;
+    margin: 6px 0;
+  }
+  .iskNeeds,
+  .iskInfo {
+    font-size: 13px;
+  }
+  .iskGrid {
+    gap: 3px;
+    grid-template-columns: 1.45fr repeat(6, minmax(0, 1fr));
+  }
+  .iskGrid strong,
+  .iskGrid b {
+    font-size: 12px;
+  }
+  .iskGrid button {
+    border-radius: 6px;
+    height: clamp(38px, 11vw, 52px);
+    padding: 0;
+    border-width: 1px;
+  }
+  .iskGrid canvas {
+    width: 100%;
+  }
+  .iskTabs {
+    gap: 4px;
+  }
+  .iskTabs button {
+    padding: 5px 0 6px;
+  }
+  .iskTabs small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .iskGrid strong,
+  .iskGrid b {
+    font-size: 10px;
+  }
+  .iskTabs button {
+    font-size: 12px;
+  }
+  .iskDesc {
+    font-size: 10px;
+  }
+  .iskFoot button {
+    padding: 4px 5px 6px;
+  }
+}
+.iskLegend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(10px, 4vw, 25px);
+  font-size: 13px;
+  font-weight: bold;
+  color: #724639;
+}
+.iskLegend i {
+  background: #ebce99;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font:
+    800 15px/1 Consolas,
+    monospace;
+}
+.iskLegend span:nth-child(2) i {
+  color: #fffde9;
+  background: #298464;
+}
+.iskLegend span:nth-child(3) i {
+  background: #ffdc80;
+}
+.iskGrid .waiting {
+  color: #794021;
+}
+@media (max-width: 370px) {
+  .iskLegend {
+    font-size: 11px;
+  }
+  .iskLegend i {
+    width: 16px;
+    height: 16px;
+  }
+}

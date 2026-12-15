@@ -1,0 +1,1058 @@
+/* Cloud shop */
+#marketDoor {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  left: 1.3%;
+  top: 2.8%;
+  width: clamp(62px, 12.4%, 105px);
+  filter: drop-shadow(0 4px 0 #30334b28);
+  color: #452633;
+}
+#marketDoor:hover {
+  filter: drop-shadow(0 4px 0 #30334b28) brightness(1.08);
+}
+#stallIcon {
+  width: 88%;
+  position: relative;
+  z-index: 1;
+}
+#marketDoor span {
+  display: block;
+  line-height: 1.2;
+  margin-top: -10%;
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(#ffefac, #ffc767);
+  font-size: clamp(13px, 1.1vw, 17px);
+  letter-spacing: 0.08em;
+  border: 2px solid #51323b;
+  border-radius: 10px;
+  padding: 3px 19% 5px;
+  box-shadow:
+    inset 0 -3px #e8904c,
+    0 2px #613238;
+  white-space: nowrap;
+  font-weight: 900;
+}
+#marketDoor small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: #3d334e;
+  border: 2px solid #ffdc90;
+  font:
+    700 14px/1.15 Consolas,
+    monospace;
+  color: #fffbce;
+  min-width: 69%;
+  padding: 7px 7px 2px;
+  margin-top: -6px;
+  border-radius: 0 0 9px 9px;
+}
+#doorGem {
+  width: 23px;
+}
+.inTown #marketDoor {
+  left: auto;
+  right: 1%;
+  top: 2.8%;
+}
+.inTown #townMsg {
+  right: 50%;
+  transform: translateX(50%);
+  max-width: 65%;
+  width: max-content;
+  text-align: center;
+}
+#mall,
+#trade {
+  color: #492d37;
+  --brown: #502f39;
+  border-radius: 22px;
+  border: 3px solid var(--brown);
+  padding: 16px 19px 10px;
+  background: #fff3ce;
+  box-shadow:
+    inset 0 0 0 4px #f7b65b,
+    inset 0 0 0 7px #ffe69b,
+    0 5px #95512c,
+    0 8px #412834,
+    0 18px 46px #22133465;
+  width: min(846px, 96vw);
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100dvh - 40px);
+  font-size: 15px;
+  line-height: 1.4;
+}
+#mall[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#mall::backdrop {
+  background: #15234182;
+  backdrop-filter: blur(4px);
+}
+#trade::backdrop {
+  background: #2319368a;
+  backdrop-filter: blur(2px);
+}
+#mall button,
+#trade button {
+  font-weight: 850;
+}
+#mall button:focus-visible,
+#trade button:focus-visible {
+  outline: 3px solid #2889d3;
+  outline-offset: 1px;
+}
+.mallHead,
+.tradeHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 1px 9px;
+}
+.mallHead > canvas {
+  width: 50px;
+}
+.mallHead h2,
+.tradeHead h2 {
+  font-size: 23px;
+  font-weight: 950;
+  letter-spacing: 0.04em;
+  color: #57303a;
+}
+.mallWallet {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+  background: #453753;
+  color: #fff9d4;
+  border: 2px solid #492b39;
+  box-shadow:
+    inset 1px -2px #726180,
+    0 2px #e7b074;
+  border-radius: 12px;
+  min-width: 116px;
+  height: 38px;
+  padding: 0 3px 0 7px;
+}
+.mallWallet b {
+  font:
+    bold 18px/1 Consolas,
+    monospace;
+}
+.mallWallet i {
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: linear-gradient(#7de5ab, #2bb797);
+  color: #fff;
+  font: 900 24px/1 system-ui;
+  width: 26px;
+  height: 26px;
+  box-shadow:
+    inset 0 -2px #266a65,
+    inset 0 1px #cdffcf;
+  text-shadow: 0 1px #12635f;
+}
+.mallGem {
+  width: 26px;
+  height: auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+.mallX {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#ff9766, #ed5343);
+  border-radius: 11px;
+  border: 2px solid #743835;
+  box-shadow:
+    inset 0 2px #ffda9b,
+    inset 0 -3px #bd3d3e,
+    0 2px #79342e;
+  color: #fffee3;
+  font: 900 25px/1 system-ui;
+  text-shadow: 0 2px #ab3f35;
+  width: 37px;
+  height: 36px;
+  padding-bottom: 3px;
+}
+.mallTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #eac68e;
+  border-radius: 13px;
+  padding: 4px;
+  gap: 5px;
+  box-shadow: inset 0 2px #b37342;
+  border: 1px solid #d89756;
+  flex: none;
+}
+.mallTabs button {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: #714737;
+  border-radius: 9px;
+  padding: 7px 0;
+  white-space: nowrap;
+}
+.mallTabs button[aria-pressed='true'] {
+  color: #fffadd;
+  background: linear-gradient(#36ad93, #207c70);
+  box-shadow:
+    inset 0 1px #90e3ad,
+    0 2px #194646,
+    0 3px 3px #763b2929;
+  text-shadow: 0 1px #15524e;
+}
+#mallScroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 5px 7px;
+  margin: 0 -5px;
+  scrollbar-width: thin;
+  scrollbar-color: #c68644 #fff0c7;
+}
+.mallHero {
+  display: flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(125deg, #183969, #175571 50%, #11988f);
+  height: 155px;
+  border: 3px solid #4d333b;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 0 0 2px #9ee8c67a,
+    0 3px #e9bc78;
+  overflow: hidden;
+  color: #fffbdb;
+}
+.mallHero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(0deg, #fff1 0 1px, transparent 1px 4px);
+  opacity: 0.27;
+}
+.mallHero.topup {
+  background: linear-gradient(120deg, #372354, #2d3969 48%, #1d547a);
+}
+.mallHero.owned {
+  background: linear-gradient(105deg, #16444d, #138485 58%, #4db699);
+}
+.heroArt {
+  position: absolute;
+  z-index: -1;
+  right: 1.6%;
+  height: 100%;
+  width: auto;
+  max-width: 49%;
+  object-fit: contain;
+}
+.heroCopy {
+  padding: 4px 0 4px 3.6%;
+  text-shadow: 0 2px #143152;
+}
+.heroCopy h3 {
+  font-size: clamp(21px, 3.1vw, 29px);
+  letter-spacing: 0.045em;
+  line-height: 1.26;
+  color: #fff0a7;
+  font-weight: 1000;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 3px #402b4d;
+  text-shadow:
+    0 3px #713941,
+    0 5px #1b274f;
+}
+.heroCopy p {
+  font-size: 14px;
+  margin: 7px 0 13px;
+  color: #edfff9;
+  font-weight: bold;
+}
+.heroPet {
+  position: absolute;
+  left: 43%;
+  width: 17%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 5px 0 #11254438);
+}
+.heroPet canvas {
+  width: 100%;
+}
+.noPay {
+  color: #fff3ab;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mallButton {
+  color: #69362c;
+  box-shadow:
+    inset 0 2px #fffee6,
+    inset 0 -3px #d28d4b,
+    0 2px #693530;
+  border: 2px solid #7d462f;
+  background: linear-gradient(#fff6cc, #ffd993);
+  padding: 8px 15px 10px;
+  font-size: 15px;
+  line-height: 1.1;
+  border-radius: 11px;
+  text-align: center;
+}
+.mallButton.gold {
+  background: linear-gradient(#fff08d, #ffba44);
+  box-shadow:
+    inset 0 2px #ffffd5,
+    inset 0 -3px #f29636,
+    0 3px #713436;
+  border-color: #703632;
+  padding: 7px 17px 9px;
+  font-size: 14px;
+  color: #642e2c;
+}
+.mallButton i {
+  display: inline-block;
+  margin-left: 7px;
+  font: 900 20px/0.6 system-ui;
+}
+.mallButton.mint {
+  background: linear-gradient(#6ed294, #219478);
+  color: #fffce7;
+  text-shadow: 0 1px #20584b;
+  box-shadow:
+    inset 0 2px #bdf7b3,
+    inset 0 -3px #207568,
+    0 2px #184945;
+  border-color: #225343;
+}
+.mallGrid,
+.packGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px 12px;
+  margin-top: 14px;
+}
+.mallCard,
+.packCard {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 9px;
+  padding: 10px;
+  border: 2px solid #db9d59;
+  background: linear-gradient(#fffdf0, #fff6db);
+  border-radius: 15px;
+  box-shadow:
+    0 3px #c97a40,
+    inset 0 -3px #ffe3af,
+    inset 0 2px #fffefa;
+  min-width: 0;
+}
+.mallCard:hover,
+.packCard:hover {
+  border-color: #a66837;
+}
+.mallCard.collected {
+  border-color: #55a990;
+  box-shadow:
+    0 3px #2e7861,
+    inset 0 -3px #e1ebbf;
+}
+.mallFrame {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 48%;
+  aspect-ratio: 1.16;
+  border-radius: 11px;
+  box-shadow:
+    inset 0 0 0 2px #80544824,
+    inset 0 -5px #78443b12;
+  flex: none;
+}
+.mallFrame canvas {
+  width: 100%;
+}
+.mallFrame::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: repeating-conic-gradient(transparent 0deg 15deg, #fff2 15deg 30deg);
+  opacity: 0.9;
+  z-index: -1;
+}
+.lilac {
+  background: linear-gradient(165deg, #cfb9ff, #f1d9fe);
+}
+.pink {
+  background: linear-gradient(165deg, #ffaab1, #ffe6c8);
+}
+.green {
+  background: linear-gradient(165deg, #85dec3, #dff4a8);
+}
+.orange {
+  background: linear-gradient(165deg, #b694d8, #f9b9ab);
+}
+.aqua {
+  background: linear-gradient(165deg, #6ed8fa, #c7fcf7);
+}
+.purple {
+  background: linear-gradient(165deg, #515393, #a695ee);
+}
+.honey {
+  background: linear-gradient(165deg, #ffcf5f, #ffeec2);
+}
+.cardInfo {
+  display: flex;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.35;
+}
+.cardInfo small {
+  font-size: 12px;
+  color: #94603a;
+}
+.cardInfo strong {
+  font-size: 17px;
+  font-weight: 950;
+}
+.price {
+  border: 1px solid #e5c28d;
+  box-shadow: 0 2px #efc577;
+  border-radius: 9px;
+  background: #ffe6aa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 4px 1px;
+  gap: 5px;
+  font-weight: 900;
+  color: #5b3634;
+  font-size: 15px;
+  margin-top: 5px;
+}
+.price .mallGem {
+  width: 23px;
+}
+.price.worn {
+  background: #ddf0ae;
+  border-color: #bddc88;
+  box-shadow: 0 2px #aaba62;
+  color: #28634a;
+}
+.mallFoot {
+  font-size: 12px;
+  min-height: 24px;
+  color: #8b5330;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 4px;
+  font-weight: 700;
+}
+.mallFoot button {
+  background: #ffd684;
+  color: #794323;
+  padding: 4px 9px;
+}
+.packGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.packCard {
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 2px;
+  padding: 12px 10px 14px;
+}
+.packCard > canvas {
+  width: 85%;
+  margin: 5px 0 3px;
+}
+.packCard > strong {
+  font-size: 17px;
+}
+.packSum {
+  font-size: 22px;
+  font-weight: 950;
+  color: #27537f;
+}
+.packSum small {
+  color: #27537f;
+}
+.packCard > .mallButton {
+  margin-top: 8px;
+  width: 92%;
+  padding-inline: 4px;
+}
+.pack0 {
+  background: linear-gradient(#d8fff2, #fff6d3);
+}
+.pack1 {
+  background: linear-gradient(#cbeaff, #fff6d3);
+}
+.pack2 {
+  background: linear-gradient(#e2d3ff, #fff6d3);
+}
+.pack3 {
+  background: linear-gradient(#ffda92, #fff6d3);
+}
+.ledgerTitle {
+  display: flex;
+  justify-content: space-between;
+  background: #ffdda0;
+  color: #73442f;
+  font-size: 14px;
+  padding: 11px 14px;
+  align-items: center;
+  border-radius: 12px;
+}
+.ledgerRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 10px;
+  border-bottom: 1px dashed #d8a667;
+  font-size: 15px;
+}
+.ledgerRow canvas {
+  width: 64px;
+}
+.ledgerRow small {
+  display: block;
+  margin-top: 3px;
+}
+.ledgerRow div:last-child {
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+.income {
+  color: #168265;
+}
+.outgo {
+  color: #bf4333;
+}
+.emptyShop {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 10px;
+  padding: 18px 0;
+}
+.emptyShop canvas {
+  width: 102px;
+}
+.emptyShop b {
+  font-size: 17px;
+}
+.emptyShop p {
+  font-size: 14px;
+  margin-top: 5px;
+  color: #805439;
+}
+
+#trade {
+  width: min(458px, 94vw);
+  padding: 15px 19px 21px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tradeHead {
+  justify-content: space-between;
+  padding-bottom: 12px;
+}
+.tradeHead h2 {
+  font-size: 20px;
+}
+.tradePreview {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #744938;
+  border-radius: 13px;
+}
+#liveLook {
+  width: 100%;
+  height: auto;
+}
+.tradePreview span {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  border-radius: 7px;
+  padding: 3px 7px;
+  font-size: 11px;
+  color: #fff7c6;
+  background: #362444b3;
+  font-weight: 700;
+}
+.tradeProduct {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 0 10px;
+}
+.tradeProduct .mallFrame {
+  width: 21%;
+}
+.tradeProduct p {
+  font-size: 13px;
+  color: #805233;
+  margin-top: 5px;
+}
+.tradeProduct h3 {
+  font-size: 18px;
+}
+.tradeProduct h3 small {
+  white-space: nowrap;
+  display: inline-block;
+  margin-left: 3px;
+  color: #925334;
+  background: #ffe0a0;
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+.tradeMath {
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-weight: 700;
+  color: #744536;
+  font-size: 13px;
+  background: #ffe6af;
+  border-radius: 9px;
+}
+.tradeMath b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 17px;
+  color: #543945;
+}
+.tradeActions {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+.tradeActions .mallButton {
+  padding: 11px 5px 13px;
+}
+.prize,
+.packAsk {
+  text-align: center;
+  font-weight: 700;
+}
+.prize h3,
+.packAsk h3 {
+  font-size: 22px;
+  color: #56313a;
+}
+.prize p,
+.packAsk p {
+  margin: 7px 0;
+  color: #835430;
+  font-size: 15px;
+}
+.packAsk > canvas {
+  width: 155px;
+  margin: 7px auto 12px;
+}
+.packAsk > strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 14px;
+  color: #286c59;
+}
+.packAsk p b {
+  color: #17699c;
+}
+.packBonus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #ffe7a2;
+  padding: 2px 9px;
+  border-radius: 12px;
+  color: #734137;
+  font-size: 14px;
+}
+.packBonus canvas {
+  width: 58px;
+}
+.halo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: 165px;
+  margin-bottom: 12px;
+  background: radial-gradient(#559cb7, #3a346b);
+  border: 2px solid #75404a;
+  border-radius: 16px;
+}
+.halo::before {
+  content: '';
+  position: absolute;
+  width: 150%;
+  aspect-ratio: 1;
+  z-index: -1;
+  background: repeating-conic-gradient(#fff2 0deg 10deg, transparent 10deg 20deg);
+  animation: shopHalo 30s linear infinite;
+}
+@keyframes shopHalo {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.halo canvas {
+  width: 170px;
+  filter: drop-shadow(0 4px #31234540);
+  animation: shopPop 0.44s ease-out;
+}
+@keyframes shopPop {
+  0% {
+    transform: scale(0.28);
+  }
+  65% {
+    transform: scale(1.13);
+  }
+}
+@media (max-width: 800px) {
+  .mallCard {
+    gap: 6px;
+    padding: 9px 7px;
+  }
+  .cardInfo strong {
+    font-size: 15px;
+  }
+  .heroPet {
+    left: 46%;
+    width: 16%;
+  }
+  .heroArt {
+    right: 0;
+    max-width: 46%;
+  }
+  .heroCopy p {
+    font-size: 13px;
+  }
+  .mallHero {
+    height: 136px;
+  }
+}
+@media (max-width: 690px) {
+  #mall,
+  #trade {
+    border-radius: 18px;
+    max-height: calc(100dvh - 30px);
+    padding: 13px 13px 9px;
+  }
+  #trade {
+    padding-bottom: 18px;
+  }
+  #marketDoor {
+    left: 0;
+    width: clamp(56px, 14%, 78px);
+    top: 2%;
+  }
+  #marketDoor small {
+    padding: 6px 4px 1px;
+    font-size: 11px;
+    gap: 1px;
+    min-width: 80%;
+  }
+  #marketDoor span {
+    font-size: 12px;
+    border-radius: 8px;
+    padding: 1px 17% 3px;
+  }
+  #doorGem {
+    width: 17px;
+  }
+  .mallHead {
+    gap: 6px;
+  }
+  .mallHead > canvas {
+    width: 37px;
+  }
+  .mallHead h2 {
+    font-size: 19px;
+  }
+  .mallWallet {
+    height: 34px;
+    min-width: 92px;
+    padding-left: 4px;
+    gap: 5px;
+  }
+  .mallWallet i {
+    width: 23px;
+    height: 23px;
+    font-size: 20px;
+  }
+  .mallWallet b {
+    font-size: 15px;
+  }
+  .mallX {
+    height: 32px;
+    width: 33px;
+    font-size: 22px;
+    border-radius: 9px;
+  }
+  .mallGem {
+    width: 22px;
+  }
+  .mallTabs {
+    gap: 1px;
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .mallTabs button {
+    font-size: 13px;
+    letter-spacing: 0;
+    border-radius: 7px;
+    padding: 7px 0;
+  }
+  #mallScroll {
+    padding-top: 10px;
+  }
+  .mallHero {
+    height: 122px;
+    border-width: 2px;
+    border-radius: 12px;
+  }
+  .heroCopy {
+    padding-left: 3%;
+  }
+  .heroCopy h3 {
+    font-size: 20px;
+  }
+  .heroCopy p {
+    font-size: 12px;
+    margin-block: 6px 10px;
+  }
+  .heroArt {
+    height: auto;
+    max-width: 50%;
+    right: 0;
+  }
+  .heroPet {
+    display: none;
+  }
+  .mallButton.gold {
+    font-size: 13px;
+    padding: 7px 10px 8px;
+  }
+  .mallGrid,
+  .packGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+    margin-top: 10px;
+  }
+  .mallFrame {
+    width: 45%;
+    aspect-ratio: 0.92;
+  }
+  .packCard {
+    padding: 8px;
+    gap: 1px;
+  }
+  .packCard > .mallButton {
+    font-size: 14px;
+    padding-block: 6px 8px;
+    margin: 6px 0 3px;
+  }
+  .packCard > canvas {
+    width: min(78%, 124px);
+    margin: 3px auto;
+  }
+  .packCard > strong {
+    font-size: 14px;
+  }
+  .packSum {
+    font-size: 18px;
+  }
+  .ledgerRow {
+    gap: 6px;
+    padding: 8px 3px;
+    font-size: 13px;
+  }
+  .ledgerRow canvas {
+    width: 45px;
+  }
+  .ledgerRow small {
+    font-size: 11px;
+  }
+  .ledgerTitle {
+    padding: 9px;
+  }
+  .mallFoot {
+    gap: 7px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .noPay {
+    font-size: 12px;
+  }
+  .tradeMath {
+    padding: 8px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 480px) {
+  .mallCard {
+    gap: 5px;
+    padding: 7px 5px 9px;
+    border-radius: 12px;
+  }
+  .cardInfo {
+    gap: 2px;
+  }
+  .cardInfo small {
+    font-size: 10px;
+  }
+  .cardInfo strong {
+    font-size: 14px;
+  }
+  .price {
+    font-size: 13px;
+    margin-top: 3px;
+    gap: 2px;
+    padding: 3px 0;
+    border-radius: 7px;
+  }
+  .price .mallGem {
+    width: 18px;
+  }
+  .heroCopy h3 {
+    font-size: clamp(16px, 4.9vw, 20px);
+    letter-spacing: 0;
+  }
+  .heroCopy p {
+    max-width: 39vw;
+    margin-block: 6px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .heroArt {
+    max-width: 53%;
+    right: -2.5%;
+  }
+  .heroCopy {
+    max-width: 54%;
+  }
+  .mallButton.gold {
+    font-size: 12px;
+    padding: 5px 10px 7px;
+    border-radius: 9px;
+  }
+  .mallHero {
+    height: 113px;
+  }
+  .noPay {
+    font-size: 11px;
+  }
+  .packBonus {
+    font-size: 12px;
+  }
+  .tradeActions .mallButton {
+    font-size: 14px;
+  }
+  .packCard > canvas {
+    width: 80%;
+  }
+  .tradeMath {
+    font-size: 12px;
+  }
+}
+@media (max-width: 367px) {
+  .mallHead > canvas {
+    display: none;
+  }
+  .mallTabs button {
+    font-size: 12px;
+  }
+  .mallCard {
+    gap: 3px;
+    padding-inline: 3px;
+  }
+  .cardInfo strong {
+    font-size: 12px;
+  }
+  .mallWallet {
+    min-width: 75px;
+  }
+  .mallWallet b {
+    font-size: 13px;
+  }
+  .mallFoot {
+    font-size: 10px;
+  }
+  .heroCopy p {
+    font-size: 10px;
+  }
+  .heroCopy h3 {
+    font-size: 15px;
+  }
+  .ledgerRow canvas {
+    display: none;
+  }
+  .ledgerTitle,
+  .ledgerTitle small {
+    font-size: 11px;
+  }
+}
+@media (max-height: 555px) {
+  #mall,
+  #trade {
+    max-height: calc(100dvh - 18px);
+  }
+  .mallHero {
+    height: 113px;
+  }
+  .mallHead > canvas {
+    width: 35px;
+  }
+  .mallHead h2 {
+    font-size: 18px;
+  }
+  .heroCopy h3 {
+    font-size: 18px;
+  }
+  .heroCopy p {
+    margin-block: 3px 7px;
+  }
+  .mallHead {
+    padding-bottom: 6px;
+  }
+  .mallTabs button {
+    padding-block: 4px;
+  }
+  .mallFoot {
+    min-height: 18px;
+  }
+}

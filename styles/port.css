@@ -1,0 +1,275 @@
+#airship {
+  position: absolute;
+  top: 1%;
+  right: 1%;
+  width: 15.7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 4px 0 #2b36531a);
+}
+#airship canvas {
+  width: 100%;
+}
+#airship strong {
+  font-size: clamp(12px, 1.05vw, 16px);
+  white-space: nowrap;
+  background: #7d3e43;
+  color: #fff2bb;
+  border-radius: 12px;
+  border: 2px solid #492835;
+  box-shadow:
+    0 2px #4b2f3a,
+    inset 0 2px #db7360;
+  padding: 3px 11px;
+}
+#airship.ready strong {
+  background: #ffe690;
+  color: #674022;
+  box-shadow:
+    0 2px #573438,
+    inset 0 2px #fffde0;
+}
+#airship .mark {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  border-radius: 50%;
+  background: #ffbd33;
+  border: 2px solid #543231;
+  padding: 1px 6px;
+  color: #4e2b2b;
+  font-size: 14px;
+}
+#take {
+  display: flex;
+  gap: 7px;
+  margin-top: 9px;
+}
+#take button {
+  margin: 0;
+  flex: 1;
+  padding: 6px 3px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+#take #keep {
+  flex: 0 0 29%;
+}
+#take #keep[hidden],
+#airship .mark[hidden] {
+  display: none;
+}
+#porthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #39665d;
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: #fff4d6;
+  line-height: 1.7;
+}
+#porthead b {
+  color: #ffe388;
+  font-size: 17px;
+}
+#porthead small {
+  color: #bcefd7;
+}
+#tabsPort {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: 11px;
+  background: #f0d7a2;
+  padding: 3px;
+  gap: 2px;
+  margin: 11px 0;
+}
+#tabsPort button {
+  padding: 6px 0;
+  color: #7d503a;
+}
+#tabsPort .active {
+  color: #fff8d3;
+  background: #197669;
+  box-shadow: 0 2px #1a473e;
+}
+#report {
+  color: #805128;
+  margin-bottom: 9px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#report.notice {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #dbefba;
+  color: #35633a;
+  font-weight: bold;
+}
+#body .order {
+  display: grid;
+  gap: 6px;
+  background: #fff9e6;
+  border: 2px solid #e7bd74;
+  border-radius: 12px;
+  padding: 10px;
+  margin: 8px 0;
+  line-height: 1.55;
+}
+#body .order b {
+  font-size: 15px;
+}
+#body .order .tag {
+  font-size: 12px;
+  font-weight: bold;
+  color: #984e27;
+  border-radius: 7px;
+  padding: 3px 7px;
+  background: #ffe5ad;
+}
+#body .order button {
+  white-space: nowrap;
+}
+#body .order button:disabled {
+  background: #e6d5b3;
+  box-shadow: none;
+  color: #937550;
+  border-color: #d5b887;
+}
+#body .order .row {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#body .order .flex {
+  gap: 4px;
+}
+#body .order canvas {
+  width: 36px;
+}
+#body .order small {
+  color: #835433;
+  font-size: 12px;
+}
+#body .tiny {
+  font-size: 12px;
+  color: #786040;
+  padding: 3px 0;
+}
+#body .item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px dashed #d5aa75;
+  gap: 5px;
+}
+#body .item button {
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+#body .portGoods {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#body .ingredient {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #83624a;
+  padding-right: 6px;
+}
+#body .ok {
+  color: #176248;
+  font-weight: bold;
+}
+#body .need {
+  color: #a43c2d;
+}
+#body #gauge {
+  height: 24px;
+  position: relative;
+  margin: 8px;
+  background: linear-gradient(90deg, #d9864b 0%, #ffc450 39%, #5eaf63 39%, #5eaf63 61%, #ffc450 61%, #d9864b);
+  border-radius: 10px;
+  border: 2px solid #714532;
+}
+#needle {
+  position: absolute;
+  width: 6px;
+  background: #fffbdf;
+  border: 2px solid #492935;
+  height: 31px;
+  border-radius: 6px;
+  top: -5px;
+  left: 50%;
+  margin-left: -3px;
+}
+#body .note-btn {
+  padding: 2px 4px;
+  color: #236751;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#body .ready {
+  background: #f4ffdd;
+  border-color: #a6b96b;
+}
+#body .label-port {
+  font-size: 14px;
+  color: #734933;
+}
+#body .charm {
+  font-size: 16px;
+  color: #8f5018;
+}
+#body .order #stopFire {
+  margin-top: 0;
+}
+@media (max-width: 900px) {
+  #airship {
+    width: 16.5%;
+    right: 1%;
+    top: 0;
+  }
+  #airship strong {
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+  #airship .mark {
+    font-size: 11px;
+    right: -4px;
+    top: 0;
+  }
+  #take button {
+    min-height: 39px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 365px) {
+  #take button {
+    font-size: 13px;
+  }
+  #body .order {
+    padding: 8px;
+  }
+  #body .order canvas {
+    width: 30px;
+  }
+  dialog {
+    padding: 12px;
+  }
+}
+
+#body .item button:disabled {
+  background: #e6d5b3;
+  color: #776450;
+  box-shadow: none;
+  border-color: #d0af76;
+}
+#body .label-port {
+  margin-top: 12px;
+}

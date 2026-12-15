@@ -1,0 +1,67 @@
+$('save').onclick = () =>
+  modal(
+    '存档管理',
+    '<p>进度保存在当前浏览器。可以下载一份含当前进度的可玩游戏副本，在新浏览器打开副本时会接着当前进度继续。</p><button class="mainbtn" onclick="snapshot()">下载带存档的游戏</button>',
+  )
+
+// Inline the same resources, in document order, so a downloaded copy also
+// works offline and can export another copy without contacting the server.
+async function inlineResources(doc) {
+  const files = doc.querySelectorAll('link[href^="styles/"], script[src^="src/"]')
+  await Promise.all(
+    Array.from(files, async (file) => {
+      const css = file.tagName === 'LINK'
+      const url = file.getAttribute(css ? 'href' : 'src')
+      const response = await fetch(url)
+      if (!response.ok) throw new Error('Unable to load ' + url)
+      const inline = document.createElement(css ? 'style' : 'script')
+      inline.textContent = await response.text()
+      file.replaceWith(inline)
+    }),
+  )
+}
+
+async function snapshot() {
+  let doc =
+    typeof gameEnglish === 'function' && gameEnglish.copySource
+      ? gameEnglish.copySource()
+      : document.documentElement.cloneNode(true)
+  doc.querySelector('body').classList.remove('onStage')
+  doc.querySelector('#welcome').hidden = true
+  for (let id of ['welcome', 'travelTools']) doc.querySelector('#' + id).replaceChildren()
+  for (let id of ['mall', 'trade', 'journal', 'isleSheet']) {
+    const panel = doc.querySelector('#' + id)
+    panel.removeAttribute('open')
+    panel.replaceChildren()
+  }
+  doc.querySelector('#modal').removeAttribute('open')
+  doc.querySelector('#body').innerHTML = ''
+  doc.querySelector('#toast').className = ''
+  doc.querySelector('#seeds').innerHTML = ''
+  let id = 'windbell-copy-' + Date.now()
+
+  doc.querySelector('#save-data').textContent = JSON.stringify({ key: id, embedded: s }).replace(
+    /</g,
+    '\\u003c',
+  )
+  try {
+    await inlineResources(doc)
+  } catch (error) {
+    console.error(error)
+    note(
+      labelOf(
+        '导出失败，请检查本地服务器或网络连接。',
+        'Export failed. Check the server or network connection.',
+      ),
+    )
+    return
+  }
+  let a = document.createElement('a')
+  a.href = URL.createObjectURL(
+    new Blob(['<!doctype html>', doc.outerHTML], { type: 'text/html;charset=utf-8' }),
+  )
+  a.download = '风铃岛-' + Date.now() + '.html'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+  closeModal()
+}

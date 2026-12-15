@@ -1,0 +1,51 @@
+setInterval(tTick, 300)
+soundUI()
+ranchSwitch(grazing, false, inTown)
+wake()
+journey.init()
+queueMicrotask(market.landing)
+if (transferred) note('庄园已接回，点击「小镇」开启第一趟运输。', 3700)
+setInterval(() => {
+  let ready = s.plots.map((p) => p?.g === 1),
+    old = s.stock
+  advance(Date.now())
+  stock()
+  if (old !== s.stock) buttons()
+  let newly = ix.filter((i) => !ready[i] && s.plots[i]?.g === 1)
+  if (!newly.length && s.plots.some((p, i) => !ready[i] && p?.g === 1)) save()
+  if (newly.length) {
+    ding(784)
+    for (let i of newly) burst(i, 'bloom')
+    save()
+  }
+  ui()
+}, 450)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) save()
+  else wake()
+})
+window.addEventListener('pagehide', save)
+let last = -1000
+let liveHandle = 0
+function frame(ms) {
+  liveHandle = requestAnimationFrame(frame)
+  if (ms - last < (reduce ? 52 : 30)) return
+  last = ms
+  journey.frame(sceneClock(ms), ms)
+  paintIsles(ms)
+  if (journey.home()) return
+  render(ms)
+  animatedCards(sceneClock(ms), ms)
+  market.paint(sceneClock(ms), ms)
+  portTick()
+}
+function startMotion() {
+  cancelAnimationFrame(liveHandle)
+  last = -1000
+  liveHandle = requestAnimationFrame(frame)
+}
+window.addEventListener('pageshow', startMotion)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) startMotion()
+})
+startMotion()
