@@ -576,6 +576,92 @@ body.onStage{overflow:hidden}
  .entryLanguage button{line-height:22px}
 }
 
+#isleGo{position:absolute;display:flex;align-items:center;justify-content:center;inset:1% 0 auto;margin:auto;width:fit-content;background:#ffefb8;color:#503436;border:2px solid #4d3440;box-shadow:0 3px #77492b,inset 0 -3px #e9a953,0 5px #42314238;padding:5px 10px 6px 14px;border-radius:20px;gap:8px;line-height:1.2;font-size:16px}
+.inTown #isleGo,.ranchMode #isleGo{display:none}
+#isleGo b,#atlasNo,.iskHead span{padding:3px 7px;border-radius:12px;color:#fff5c5;background:#4d3643;font:800 14px/1.15 Consolas,monospace}
+#isleGo i{font:900 21px/1 Arial}#isleGo em{right:0;top:-4px;position:absolute;border:2px solid #ffe89c;background:#ee5037;width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 2px #60353b}
+#book{position:relative}#atlasNo{position:absolute;top:-6px;right:-3px;font-size:11px;line-height:1;padding:2px 5px;background:#206c63;color:#fffad7;box-shadow:0 0 0 1px #ffe8a1}
+#isleSheet{width:min(96vw,648px);max-width:96vw;max-height:93dvh;padding:14px;background:#fff0ca;color:#513533;overflow:hidden}
+#isleSheet[open]{display:flex;flex-direction:column}
+.iskHead,.iskName,.iskDesc,.iskFoot,.iskBanner,.iskHero,.iskNeeds>div{display:flex;align-items:center;gap:10px}
+.iskHead{padding:0 3px 10px;flex-shrink:0}
+.iskHead h2{font-size:clamp(18px,4.6vw,24px);margin:0;flex:1;font-weight:950;line-height:1.1}
+.iskHead span{padding:5px 10px;font-size:15px}
+.iskHead button{width:36px;height:36px;border:2px solid var(--edge);background:#ffcc75;box-shadow:inset 0 -3px #e8934a,0 2px #753d30;font:bold 25px/1 Arial;color:#5d3430}
+.iskBody{padding:4px 4px 6px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.iskCards,.iskTabs,.iskGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.iskCard{overflow:hidden;display:flex;flex-direction:column;align-items:stretch;border:2px solid #694035;background:#fffadf;border-radius:14px;box-shadow:0 3px #ad683c,inset 0 -4px #f8d68e}
+.iskCard.now{box-shadow:0 3px #0b695c,inset 0 -4px #b8e291;border-color:#0c6656;background:#f2ffdc}
+.zone0{--up:#6acde2;--low:#fffbcb}.zone1{--up:#ffab73;--low:#fff8b7}.zone2{--up:#7caae8;--low:#d5fffe}.zone3{--up:#7760c9;--low:#f8b2da}
+.iskScene,.iskBanner{position:relative;background:linear-gradient(var(--up),var(--low));overflow:hidden}
+.iskScene{height:clamp(120px,22dvh,183px);border-bottom:2px solid #55344145}
+.iskScene canvas{height:104%;width:100%;object-fit:contain;filter:drop-shadow(0 4px 0 #43315a21)}
+.iskScene b{position:absolute;right:6px;top:5px;border-radius:14px;font-size:12px;padding:4px 10px;background:#443347eb;color:#fff5c5}
+.now .iskScene b{background:#147264;color:white}
+.iskName,.iskDesc{justify-content:space-between;padding:6px 12px 0}
+.iskName strong,.iskHero strong,.iskBanner strong{font-size:19px}
+.iskName span{color:#a14d30;font-size:13px}
+.now .iskName span{color:#11695b}
+.iskDesc{font-size:13px;color:#735148;padding:2px 12px 11px}
+.iskFoot{justify-content:space-between;margin:14px 0 0;font-weight:bold;font-size:13px}
+.iskFoot button,.iskTabs button{border:2px solid #704437;background:#ffe095;box-shadow:0 2px #ad663c,inset 0 -3px #eca650;padding:6px 14px 8px;font-size:15px;min-height:39px;flex-shrink:0}
+.iskFoot button:only-child{margin-left:auto}
+.iskFoot .iskGo,.iskTabs button[aria-pressed=true]{color:#fffbd9;background:#167669;border-color:#3c3938;box-shadow:0 2px #413442,inset 0 -3px #0d5647}
+.iskFoot .iskGo:disabled{background:#e3d3b2;color:#78614e;border-color:#a18665;box-shadow:0 2px #c89d6f,inset 0 -3px #d2b997}
+.iskBanner,.iskHero{border-radius:12px;font-size:14px;padding:0 15px;border:2px solid #8c5941}
+.iskBanner canvas{width:43%;margin:-3% 0}
+.iskBanner>div{flex:1;padding:12px;background:#fff5ccf0;border-radius:10px;margin:12px 0}
+.iskBanner p{margin:5px 0 0;color:#91542a;font-weight:800}
+.iskHero{background:#fff9df;padding:3px 10px;gap:14px}
+.iskHero canvas{width:84px;flex-shrink:0}
+.iskNeeds{display:grid;gap:8px;margin:14px 2px}
+.iskNeeds>div{font-weight:700}
+.iskNeeds b{font-size:19px;text-align:center;border-radius:8px;width:28px;line-height:28px;background:#edce98}
+.iskNeeds>div>div{flex:1}
+.iskNeeds i{display:block;height:7px;margin-top:3px;border-radius:4px;background:linear-gradient(to right,#f39238 var(--progress),#e6cea1 var(--progress))}
+.iskNeeds span{min-width:5.6em;text-align:right;color:#9f4523}
+.iskNeeds .met span{color:#17685f}
+.iskNeeds .met i,.iskNeeds .met b{background:#279477;color:#fff8d9}
+.iskInfo{font-size:14px;color:#704c36;font-weight:bold;padding:10px;border-radius:9px;background:#f7deac}
+.iskTabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.iskTabs button{padding:6px 1px}
+.iskTabs small{display:block;font:800 13px/1.25 Consolas,monospace;color:inherit}
+.iskGrid{grid-template-columns:1.4fr repeat(6,minmax(0,1fr));gap:5px;align-items:center;text-align:center;margin:15px 0 10px}
+.iskGrid b{font-size:14px}
+.iskGrid strong{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.iskGrid button{border:2px solid #d4b687;box-shadow:inset 0 3px #8966451e;background:#e9d2a6;color:#9a774e;font:bold 20px/1 Consolas,monospace;height:clamp(42px,7dvh,62px);display:grid;place-items:center}
+.iskGrid .available{color:#fff9da;border-color:#2e8868;background:#46a579;font-size:24px}
+.iskGrid .waiting{background:#ffdf89}
+.iskGrid .found{background:#fcffe4;border-color:#acbf68}
+.iskGrid .found.k1{background:#ffeed5;border-color:#e69451}.iskGrid .found.k2{background:#d8f7ff;border-color:#7fc8e5}.iskGrid .found.k3{background:linear-gradient(130deg,#ffb8c5,#fff1a5,#adffec,#cab5ff);border-color:#d696c4}
+.iskGrid .found.k4{background:#ffda75;border-color:#de912d}.iskGrid .found.k5{background:#514074;border-color:#a775ee}
+.iskGrid canvas{max-width:100%;max-height:100%;width:clamp(36px,6.9dvh,60px)}
+@media(max-width:540px){
+ #isleGo{top:0;padding:4px 7px 5px 11px;gap:6px;font-size:13px}#isleGo b{font-size:12px}
+ #atlasNo{font-size:10px;top:-5px;right:-3px;padding:2px 3px}
+ #isleSheet{padding:10px 7px 8px}.iskHead{gap:6px;padding-bottom:8px}.iskHead span{font-size:13px;padding:5px 7px}
+ .iskCards{gap:10px 7px}.iskScene{height:clamp(103px,32vw,154px)}.iskScene canvas{height:106%;object-fit:contain}
+ .iskScene b{font-size:11px;right:3px;top:3px;padding:3px 6px}
+ .iskName,.iskDesc{gap:1px;padding:4px 6px 0}
+ .iskName{align-items:start;flex-direction:column}.iskName span{font-size:12px;line-height:1.3;text-align:left}
+ .iskName strong,.iskHero strong,.iskBanner strong{font-size:16px}
+ .iskDesc{font-size:11px;padding-bottom:8px;margin-top:auto}
+ .iskFoot{gap:6px;font-size:12px}
+ .iskFoot button,.iskTabs button{font-size:13px;padding:5px 8px 7px}
+ .iskBanner,.iskHero{font-size:12px;gap:4px;padding:0 6px}.iskHero canvas{width:66px}.iskHero div{padding:2px}
+ .iskBanner>div{padding:6px;margin:6px 0}.iskNeeds,.iskInfo{font-size:13px}
+ .iskGrid{gap:3px;grid-template-columns:1.45fr repeat(6,minmax(0,1fr))}.iskGrid strong,.iskGrid b{font-size:12px}
+ .iskGrid button{border-radius:6px;height:clamp(38px,11vw,52px);padding:0;border-width:1px}.iskGrid canvas{width:100%}
+ .iskTabs{gap:4px}.iskTabs button{padding:5px 0 6px}.iskTabs small{font-size:12px}
+}
+@media(max-width:365px){.iskGrid strong,.iskGrid b{font-size:10px}.iskTabs button{font-size:12px}.iskDesc{font-size:10px}.iskFoot button{padding:4px 5px 6px}}
+.iskLegend{display:flex;justify-content:center;align-items:center;gap:clamp(10px,4vw,25px);font-size:13px;font-weight:bold;color:#724639}
+.iskLegend i{background:#ebce99;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font:800 15px/1 Consolas,monospace}
+.iskLegend span:nth-child(2) i{color:#fffde9;background:#298464}
+.iskLegend span:nth-child(3) i{background:#ffdc80}
+.iskGrid .waiting{color:#794021}
+@media(max-width:370px){.iskLegend{font-size:11px}.iskLegend i{width:16px;height:16px}}
+
 </style>
 </head><body>
 <canvas id="world"></canvas>
@@ -595,7 +681,7 @@ body.onStage{overflow:hidden}
 <div id="field"><canvas id="farm" width="480" height="380" aria-label="云海风铃岛，点击田块选中，选中后再点可播种或收获"></canvas>
 <button id="airship" title="打开云港商行" aria-label="云港商行"><canvas id="balloon" width="80" height="106"></canvas><strong id="airLabel">云港商行</strong><span class="mark" id="airMark" hidden></span></button><div id="sceneTools" class="townPart"><button class="sq" id="zoomIn" aria-label="放大地图">+</button><small id="zoomText">100%</small><button class="sq" id="zoomOut" aria-label="缩小地图">−</button><button class="sq" id="recenter" title="全岛视角" aria-label="全岛视角"><svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z M12 9 15 12 12 15 9 12Z"/></svg></button></div>
 <div class="townPart" id="townMsg"></div>
-<button id="marketDoor" aria-label="打开云朵商城" title="云朵商城 · 模拟充值">
+<button id="isleGo" data-intl-ignore></button><button id="marketDoor" aria-label="打开云朵商城" title="云朵商城 · 模拟充值">
 <canvas id="stallIcon" width="56" height="42"></canvas><span>商城</span>
 <small><canvas width="94" height="62" id="doorGem"></canvas><b id="doorAmount">0</b></small></button>
 <div id="travelTools" data-intl-ignore></div>
@@ -615,7 +701,7 @@ body.onStage{overflow:hidden}
 <button id="expand"><canvas data-icon="spade"></canvas>开垦</button>
 <button id="pet"><canvas data-icon="cat"></canvas>橘猫</button>
 <button id="mix"><canvas data-icon="pollen"></canvas>育种</button>
-<button id="book"><canvas data-icon="book"></canvas>图鉴</button>
+<button id="book"><canvas data-icon="book"></canvas>图鉴<small id="atlasNo" data-intl-ignore></small></button>
 <button id="rank"><canvas data-icon="medal"></canvas>纪录</button>
 </div></nav>
 </div>
@@ -662,6 +748,7 @@ body.onStage{overflow:hidden}
 <dialog id="journal" data-intl-ignore aria-labelledby="journalTitle"></dialog>
 <dialog id="mall" aria-labelledby="mallName"></dialog>
 <dialog id="trade" aria-labelledby="tradeName"></dialog>
+<dialog id="isleSheet" data-intl-ignore aria-labelledby="isleTitle"></dialog>
 <dialog id="modal"><div class="row"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div></dialog>
 <script>
 
@@ -1155,7 +1242,361 @@ function gfBuild(n,k){
   if(buffer){buffer.width=buffer.height=36;let c=buffer.getContext('2d');for(let [x,y,w,col] of rows){c.fillStyle=col;c.fillRect(x,y,w,1)}}
   return {buffer,rows}
 }
-function gfIcon(ctx,x,y,n,k=0,t=0,scale=1){
+// Orchard atlas. Base sprites and quality palettes are rasterized once per variety.
+function localFruit(ctx,x,y,n,k,region,t=0,scale=1){
+  let atlas=localFruit.cache
+  if(!atlas){
+    const palette={
+      green:'143c3c 19604a 278747 50ae40 89d338 bce953 e5fa8d f9ffce',
+      frost:'244266 24628b 378b9a 42aba3 6cd5ca 9fe9e5 cff8ff f5ffff',
+      vine:'392856 483778 4756a1 378bbb 3ac5d0 6ce8e9 c3fff4 eaffff',
+      stem:'4f2a36 763632 995131 b36a33 db9743 f0bb5d f7d578 fff0ad',
+      orange:'672938 9f3921 c44a1f ef6923 ff8f21 ffad20 ffd24b ffec98',
+      yellow:'5f2c30 924023 b95921 dd7f21 f69d1c ffbf22 ffe456 ffffac',
+      mango:'6d2734 b52e3a f35229 fc7925 ffb727 ffdb2f ddea4a ebff8a',
+      red:'512043 7e183d b41d42 da2445 f13847 ff5a53 ff8d7c ffbdae',
+      rose:'632041 9f2045 d53150 ef4862 ff6677 ff8f84 ffb7a4 ffdfbf',
+      fuchsia:'5d1a51 93205b c92067 ed2b76 ff4582 ff6799 ff9dad ffd4c0',
+      pear:'43455b 72716b 959967 bbd573 dbec8d fcf6ae fffacf fffff3',
+      white:'514968 846383 ae90ab d0bad0 e9d6d9 f8eadf fff6e4 fffff8',
+      milk:'60405a 86445d ad6a71 df9796 ffb9ab fedbbd fff2d9 ffffef',
+      deep:'212052 2c216b 3b348f 4355c0 666eef 80a1ff 90dfff d2ffff',
+      sky:'2c316b 415097 4471c8 4a99ed 6ec8ff 8ee9ff c0faff f3fffe',
+      orchid:'40236c 692477 8f318a a643b4 c35fe4 e587fd fbb8ff ffe1ff',
+      violet:'30205a 412675 552f9d 7b40ca 9c61ec b690ff e9bfff fff2ff',
+      ocean:'172454 20296d 1c4895 185db2 2081c5 27b7d5 66eced a8fff6',
+      teal:'182855 1e3e7a 125898 148591 16b9b6 3ed8c5 82f2ca ceffda',
+      ice:'19396c 26629b 167fc8 289ed9 2ccedc 6bedf5 b7fffd efffff',
+      gold:'6b3321 9d4a15 cc7013 f5951c ffbb14 ffe22e fff68a ffffd9',
+      night:'231849 321960 3c227e 5522a8 6741bf 6a6ce6 66b7f7 bef6ff'
+    }
+    for(const id in palette)palette[id]=palette[id].split(' ').map(hex=>'#'+hex)
+    atlas=localFruit.cache={palette,raw:new Map(),sprites:new Map()}
+  }
+  if(region<1||region>3||n<0||n>5)return
+  const {palette,raw,sprites}=atlas
+  const id=region*10+n,kind=k>=1&&k<=5?k:0,key=id*10+kind
+  const {round,floor,ceil,max,min,sin,cos,sqrt,abs,PI}=Math
+  if(!raw.has(id)){
+    const a=Array(1296).fill(null),cream='#fffce5',dark='#472039'
+    const colors={}
+    for(const key in palette)colors[key]=palette[key].map((c,v)=>({c,v,p:key}))
+    const pixel=(x,y,p,v=0)=>{
+      x=round(x);y=round(y)
+      if(x<1||x>34||y<1||y>34)return
+      a[x+36*y]=p[0]==='#'?{c:p}:colors[p][max(0,min(7,round(v)))]
+    }
+    const rect=(x,y,w,h,c,v)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)pixel(x+i,y+j,c,v)}
+    const shine=(x,y)=>{rect(x,y,3,2,cream);rect(x-1,y+1,1,2,cream);pixel(x+4,y-1,cream)}
+    function stroke(x,y,u,v,col,size=1){
+      const count=max(1,round(max(abs(u-x),abs(v-y))))
+      for(let i=0;i<=count;i++)rect(x+(u-x)*i/count,y+(v-y)*i/count,size,size,col)
+    }
+    // Shaded rows permit non-elliptical fruit with irregular rims and contour lighting.
+    function form(y1,y2,shape,p,shade=0,detail){
+      for(let yy=y1;yy<=y2;yy++){
+        let [cx,r]=shape(yy-y1),L=round(cx-r),R=round(cx+r),v=(yy-y1)/(y2-y1)*2-1
+        for(let xx=L;xx<=R;xx++){
+          const u=(xx-cx)/(r+.65),edge=max(abs(u),abs(v))
+          let light=4.85-1.6*u-1.65*v-1.32*(u*u+v*v)+shade
+          if(v>.55&&edge>.7&&edge<.93)light+=1.3
+          if(u<-.82&&v>-.45&&v<.55)light+=1
+          if(xx===L||xx===R||yy===y1||yy===y2)light=xx===R||yy===y2?0:1.5
+          pixel(xx,yy,p,detail?detail(xx,yy,light,u,v):light)
+        }
+      }
+    }
+    function oval(x,y,w,h,p,shade=0,detail){
+      form(y-h,y+h,j=>[x,w*sqrt(max(0,1-((j-h)/(h+.2))**2))],p,shade,detail)
+    }
+    function leaf(x,y,u,v,w,p='green',bend=0){
+      const len=Math.hypot(u-x,v-y),nx=(y-v)/len,ny=(u-x)/len
+      const orient=nx+ny>0?1:-1
+      for(let j=0;j<=len*2+1;j++){
+        let t=min(1,j/(len*2)),h=sin(PI*t),cx=x+(u-x)*t+nx*bend*h,cy=y+(v-y)*t+ny*bend*h
+        let radius=w*h**.7
+        for(let a=-ceil(radius*2);a<=ceil(radius*2);a++){
+          let z=a*.5*orient
+          let q=abs(z)>radius-.65?0:z>0?2+2*t:4+2*t
+          if(abs(z)<.6&&radius>2)q=3
+          pixel(cx+nx*z,cy+ny*z,p,q)
+        }
+      }
+    }
+    const top=(x,y,p='green')=>{
+      stroke(x,y,x+1,y-5,'#5e3436',3)
+      stroke(x+1,y,x+2,y-4,'#d39140')
+      leaf(x+2,y-2,x+14,y-8,3,p,-.9)
+    }
+    function sparkle(x,y,r=2,color='#ffdf50'){
+      for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+        if((abs(i)+.75)*(abs(j)+.75)<r*.8+1)pixel(x+i,y+j,color)
+      }
+      rect(x,y,1,1,'#fffde8')
+    }
+    function star(x,y,r=4){
+      const pts=[]
+      for(let i=0;i<10;i++){let angle=i*PI/5,R=i%2?.51*r:r;pts.push([x+sin(angle)*R,y-cos(angle)*R])}
+      for(let i=0;i<10;i++)stroke(...pts[i],...pts[(i+1)%10],'#934930')
+      for(let v=y-r;v<=y+r;v++)for(let u=x-r;u<=x+r;u++){
+        let inside=false
+        for(let i=0;i<10;i++){
+          let [a,b]=pts[i],[c,d]=pts[(i+1)%10]
+          if((b>v)!==(d>v)&&u<(c-a)*(v-b)/(d-b)+a)inside=!inside
+        }
+        if(inside)pixel(u,v,'#'+(v>y?'ffac31':v===y?'ffdd44':'ffef84'))
+      }
+      pixel(x,y-1,cream)
+    }
+    function moon(x,y,r){
+      for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+        if(i*i+j*j>r*r+.5||(i-r*.49)**2+(j+r*.34)**2<r*r*.81)continue
+        pixel(x+i,y+j,j>r*.42?'#ffb338':j>0?'#ffe264':'#fff5c5')
+      }
+    }
+    function peach(p){
+      form(9,33,j=>[17.5,[6,9,11,12,13,14,14,15,15,15,15,15,15,14,14,13,13,12,11,10,9,7,5,3,1][j]],p,.5,
+        (x,y,l,u,v)=>l+((x>17+4*sin((y-9)*.15))?-1:0)+(v>.46?-.5:0))
+      for(let j=0;j<16;j++){
+        let u=17+4*sin(j*.185)
+        pixel(u,10+j,p,3);pixel(u+1,10+j,p,5)
+      }
+      leaf(17,10,3,3,3,p==='milk'?'frost':'vine',.6)
+      leaf(18,10,31,2,4,p==='milk'?'frost':'vine',-.4)
+      shine(9,14)
+    }
+    switch(id){
+      case 10:{ // Mandarin and a cut segment
+        oval(15,20,13,13,'orange',.05,(x,y,l)=>l-Number((x*7+y*13+x*y)%17===0))
+        top(14,9);leaf(15,9,6,4,2.4)
+        shine(8,14)
+        oval(25,25,9,8,'yellow');oval(25,25,8,7,'pear',2)
+        for(let i=-7;i<=7;i++)for(let j=-6;j<=6;j++){
+          if(i*i+j*j*1.35>45||abs(i)<1||abs(j)<1||abs(abs(i)-abs(j))<1)continue
+          pixel(25+i,25+j,'orange',4.2-.15*j+(i+j)%2)
+        }
+        break
+      }
+      case 11:{
+        stroke(20,4,8,21,'#392f30',3);stroke(21,5,9,20,'#84ac38')
+        stroke(20,4,24,22,'#392f30',3);stroke(21,4,25,22,'#bbce38')
+        leaf(21,5,5,4,3.6,'green',-3.4);leaf(22,6,32,10,2.6)
+        oval(10,22,9,9,'red',.12);oval(24,24,9,9,'red')
+        for(let x of [10,24]){let y=x===10?15:17;rect(x-2,y,5,1,'#811b41');shine(x-5,y+2)}
+        break
+      }
+      case 12:{
+        for(let [u,v,w] of [[8,2,2],[24,2,2],[17,1,3],[4,7,2.5],[31,6,2.5],[12,4,2.7],[23,6,2.8],[16,6,2.5]]){
+          leaf(17,16,u,v,w)
+        }
+        form(11,33,j=>[17.5,[4,6,8,9,9,10,10,11,11,11,11,11,11,11,11,11,11,10,10,9,8,6,3][j]],'yellow',.2,(x,y,l)=>{
+          if(l===0)return 0
+          if((x+y)%7===0||(x-y+35)%7===0)return l-2.4
+          if((x+y)%7===1||(x-y+35)%7===6)return l+1
+          return l
+        })
+        shine(11,15)
+        break
+      }
+      case 13:{
+        leaf(17,12,8,2,2.4);leaf(17,12,31,4,4,'green',-.6)
+        stroke(17,4,13,16,'#5c3030',2);stroke(17,9,25,14,'#845530',2)
+        const rough=(x,y,l)=>l+(l>1?((x+(y%4)*2)%5===1?-2:(x+(y%4)*2)%5===2?1:0):0)
+        oval(22,19,11,10,'rose',0,rough);oval(10,22,9,10,'rose',-.1,rough)
+        oval(24,26,9,8,'fuchsia',-.6,rough);oval(24,24,8,8,'white',.3)
+        for(let j=0;j<7;j++)rect(17+2*j,27+round(sin(j*2.2)),3,3,'rose',4-j*.51)
+        shine(5,17);shine(20,20);break
+      }
+      case 14:{
+        form(8,33,j=>[14.5+(j/25)**1.7*13,[4,7,9,10,11,11,12,12,12,12,13,13,13,13,13,13,12,12,11,10,9,8,7,6,4,2][j]],
+          'mango',-.4,(x,y,l,u,v)=>l+.55-.7*u-.4*v)
+        top(12,10);leaf(14,9,33,15,3.3,'green',-2.6)
+        shine(8,13)
+        break
+      }
+      case 15:{
+        for(let [u,v] of [[3,7],[10,2],[21,2],[29,4],[34,13],[2,19],[33,24]]){
+          leaf(18,21,u,v,4,'fuchsia',1);leaf((18+u*2)/3,(21+v*2)/3,u,v,1.7)
+        }
+        oval(18,20,13,13,'fuchsia')
+        for(let [x,y,d] of [[12,18,-1],[20,15,1],[24,24,1],[10,27,-1],[17,30,1]]){
+          leaf(x,y,x+d*5,y-7,2.5,'fuchsia',1)
+          leaf(x+d*2,y-3,x+d*5,y-7,1.5,'green')
+        }
+        shine(13,12);break
+      }
+      case 20:{
+        form(7,33,j=>[18+cos(j*.17),[2,4,5,5,6,6,6,7,7,8,9,10,11,12,13,13,14,14,14,14,14,13,13,11,10,7,4][j]],'pear',.4,
+          (x,y,l)=>l-(y>16&&(x*7+y*11+x*y)%21===2?2:0))
+        stroke(18,9,15,3,'#613f30',3);leaf(19,8,32,2,3,'frost')
+        shine(10,18);break
+      }
+      case 21:{
+        leaf(21,15,2,5,4,'frost');leaf(21,14,30,2,4,'frost')
+        for(let [x,y] of [[12,15],[24,19],[13,25]]){
+          oval(x,y,10,9,'deep',.12)
+          oval(x+1,y-3,4,3,'sky',-.8)
+          for(let j=0;j<5;j++)stroke(x,y-3,x+sin(j*1.257)*3,y-3+cos(j*1.257)*3,'#25184c',2)
+          rect(x-6,y-4,2,3,'#b9ffff');pixel(x-4,y-5,cream)
+        }
+        break
+      }
+      case 22:{
+        for(let d of [-1,1]){
+          oval(17.5+d*10,20,6,10,'white')
+          oval(17.5+d*6,20,6,11,'white',.15)
+        }
+        oval(17.5,21,5,11,'white',.5)
+        leaf(17,11,31,6,3.7,'frost')
+        stroke(15,9,17,2,'#28556b',4);stroke(16,10,18,2,'#88dec5',2)
+        for(let j=0;j<24;j++)pixel(11+cos(j*.23)*(4-j*.13),7+sin(j*.23)*(4-j*.13),'#226676')
+        shine(9,14);shine(15,15);break
+      }
+      case 23:{
+        top(16,10,'frost')
+        for(let [x,y] of [[17,28],[11,23],[23,23],[17,20],[7,16],[28,16],[22,12],[13,13],[18,17]]){
+          oval(x,y,5,5,'sky',-.25)
+          rect(x-2,y-3,3,2,cream)
+        }
+        leaf(17,10,4,3,4,'frost');leaf(17,10,2,10,3,'frost')
+        sparkle(24,20,3,'#d0ffff');break
+      }
+      case 24:{
+        peach('milk')
+        for(let u=4;u<31;u++)for(let v=19;v<30;v++){
+          if(a[u+v*36]?.p==='milk'&&(u*5+v*3)%8===0)pixel(u,v,'milk',3)
+        }
+        break
+      }
+      case 25:{
+        for(let d of [-1,1])leaf(18,30,18+d*16,26,4,'frost')
+        for(let i of [-2,2,-1,1,0])leaf(18,28,18+i*7,4+i*i*2,5,'sky')
+        leaf(18,26,18,3,5,'ice')
+        for(let i of [-2,2,-1,1,0])leaf(18,30,18+i*8,13+i*i*1.6,4,'ice',-.8*i)
+        sparkle(18,17,4,cream);sparkle(5,11,2,'#68f1ff');sparkle(31,10,2,'#a6ffff')
+        break
+      }
+      case 30:{
+        oval(17,20,15,13,'teal',0,(x,y,l,u)=>l-(Math.abs(cos(u*7+sin(y*.44)*.55))>.8?2:0))
+        top(15,8,'vine');leaf(17,8,6,3,2.7,'vine')
+        star(15,19,7);star(25,24,4);sparkle(26,15,2);shine(7,13);break
+      }
+      case 31:{
+        form(8,33,j=>[17.5,[6,9,11,12,13,14,14,14,14,14,14,13,13,12,12,11,10,9,8,7,6,5,4,3,2,1][j]],'violet',-.5)
+        for(let i of [-2,2,-1,1,0])leaf(18,11,18+i*7,3+abs(i)*3,2.6,'vine',-i)
+        moon(17,19,8);sparkle(23,17,3);sparkle(14,29,1);shine(7,14)
+        break
+      }
+      case 32:{
+        leaf(18,10,29,2,3,'vine');stroke(18,5,19,9,dark,2)
+        oval(18,20,13,11,'orange',-.6)
+        for(let d of [-1,1])leaf(18,9,18+11*d,31,5,'red',-3*d)
+        oval(18,21,8,10,'yellow',.55)
+        for(let i of [-2,2,-1,1,0])leaf(18,8,18+i*7,15-abs(i),2.4,'vine')
+        sparkle(16,19,3,cream)
+        for(let i=-3;i<=3;i+=3)rect(18+i,31,2,3,'#ff7f30')
+        break
+      }
+      case 33:{
+        for(let j=0;j<25;j++)rect(16+3*sin(j*.24),j+3,2,2,'#9e552e')
+        leaf(18,9,4,2,3,'vine');leaf(18,9,32,3,3,'vine')
+        for(let [x,y] of [[10,15],[26,14],[18,20],[8,26],[27,25],[17,30]]){
+          stroke(x,y-4,17,y-7,'#8c588b',2)
+          oval(x,y-1,6,5,'violet',-.5)
+          star(x,y,5)
+        }
+        break
+      }
+      case 34:{
+        peach('violet')
+        for(let i=0;i<34;i++){
+          let y=round(24-i*.43+3*Math.sin(i/34*PI))
+          pixel(i,y,'#693b99');pixel(i,y+1,'#ffb9ed');pixel(i,y+2,'#ffdd72')
+        }
+        moon(14,16,5);sparkle(24,24,2);sparkle(29,12,2,cream)
+        break
+      }
+      case 35:{
+        for(let layer of [0,1])for(let j=0;j<8;j++){
+          let r=16-layer*4,angle=j*PI/4+layer*.39
+          leaf(18,18,18+sin(angle)*r,18-cos(angle)*r,layer?3.9:5,layer?(j%2?'orchid':'sky'):'violet',2)
+        }
+        oval(18,18,8,8,'deep',-.6);star(18,18,6)
+        sparkle(5,6,2,cream);sparkle(31,27,2,'#96f5ff');sparkle(30,4,2,'#ffde7c')
+        break
+      }
+    }
+    raw.set(id,a)
+  }
+  if(!sprites.has(key)){
+    const a=raw.get(id)
+    const out=a.map((px,index)=>{
+      let x=index%36,y=floor(index/36)
+      let shade=['','','ice','','gold','night'][kind]
+      if(!px)return a[index-36]||a[index+36]||a[index-1]||a[index+1]?palette[shade||'red'][0]:''
+      if(!px.p||!px.v||['green','frost','stem','vine'].includes(px.p))return px.c
+      let v=px.v
+      if(kind===1)return palette[px.p][min(7,v+(v>=4?1:0))]
+      if(kind===2)v+=(x+2*y)%13<6?1:-1
+      if(kind===3){shade=['rose','orange','yellow','green','ice','deep','orchid'][min(6,max(0,floor((y+x*.33-5)/5)))];v+=1}
+      if(kind===4)v+=Number((x+y)%12<5)
+      if(kind===5){
+        if((x*69+y*47+x*y)%41===2)return '#ffefa1'
+        if(abs(24-y-x*.35)<2)v+=1
+      }
+      return shade?palette[shade][max(1,min(7,v))]:px.c
+    })
+    const put=(x,y,col)=>{if(x>=0&&x<36&&y>=0&&y<36)out[x+36*y]=col}
+    if(kind===1){
+      for(let dy=0;dy<7;dy++)for(let u=-4;u<=4;u++)if(abs(u)+dy<8){
+        put(28+u,25+dy+(4-abs(u))*.3|0,'#6d311b')
+      }
+      for(let j of [0,3])for(let i=-3;i<=3;i++){
+        let y=26+j+floor(abs(i)*.67)
+        put(28+i,y,'#fff59e');put(28+i,y+1,'#ffa32d')
+      }
+    }
+    if(kind>=2){
+      for(let [x,y] of [[6,12],[26,22],...(kind===5?[[12,25],[21,13]]:[])]){
+        for(let i=-2;i<=2;i++){
+          put(x+i,y,kind>=4?'#ffeb93':'#baf8ff')
+          put(x,y+i,kind>=4?'#fff1c5':'#fffadd')
+        }
+        put(x,y,'#fff')
+      }
+    }
+    let buffer=typeof OffscreenCanvas==='function'?new OffscreenCanvas(36,36):globalThis.document?.createElement('canvas')
+    const rows=[]
+    if(buffer)buffer.width=buffer.height=36
+    const g=buffer?.getContext('2d')
+    for(let j=0;j<36;j++){
+      for(let i=0;i<36;){
+        const color=out[i+j*36]
+        let u=i+1
+        while(u<36&&out[u+j*36]===color)u++
+        if(color){
+          if(g){g.fillStyle=color;g.fillRect(i,j,u-i,1)}
+          else rows.push([i,j,u-i,color])
+        }
+        i=u
+      }
+    }
+    sprites.set(key,{buffer:g?buffer:null,rows})
+  }
+  const {buffer,rows}=sprites.get(key)
+  const len=round(36*scale),l=round(x-len/2),top=round(y-len/2)
+  ctx.save();ctx.imageSmoothingEnabled=false
+  if(buffer)ctx.drawImage(buffer,l,top,len,len)
+  else{ctx.translate(l,top);ctx.scale(scale,scale);for(const [u,v,w,col] of rows){ctx.fillStyle=col;ctx.fillRect(u,v,w,1)}}
+  if(kind>=2){
+    const r=round(2*sin(t*4+id))
+    if(r>=1){ctx.fillStyle='#ffffe5';let i=round(l+8*scale),j=round(top+11*scale);ctx.fillRect(i-r,j,r*2+1,1);ctx.fillRect(i,j-r,1,2*r+1)}
+  }
+  ctx.restore()
+}
+
+function gfIcon(ctx,x,y,n,k=0,t=0,scale=1,region=0){
+  if(region)return localFruit(ctx,x,y,n,k,region,t,scale)
   let key=n*10+Math.max(0,k)
   if(!gfSprites.has(key))gfSprites.set(key,gfBuild(n,k))
   let {buffer,rows}=gfSprites.get(key),w=Math.round(36*scale),l=Math.round(x-w/2),top=Math.round(y-w/2)
@@ -1218,7 +1659,7 @@ function gfCrop(ctx,x,y,p,t=0,selected=false){
         halo.addColorStop(0,['','','#a2fdff','#ffa6eb','#ffef76','#b3afff'][k]+'aa');halo.addColorStop(1,'#fffbc300')
         px(cx-28,cy-28,56,56,halo)
       }
-      gfIcon(ctx,cx,cy,n,k,t,scale)
+      gfIcon(ctx,cx,cy,n,k,t,scale,p.region)
       if(ripe){
         let color=['#fff3ae','#fff5b8','#9ff8ff','#ffdbed','#fff694','#a4e9ff'][k]
         let count=k===0?2:k===1?3:5
@@ -1428,22 +1869,138 @@ function olderJournal(){
  try{return (JSON.parse(localStorage.getItem(key))?.journal?.revision||0)>bookState.revision}catch{return false}
 }
 s.charge??=2
-if(s.order)order.splice(0,16,...s.order)
+const islandNames=['风铃岛','蜜橙岛','霜雪岛','星月岛']
+const isleEN=['Windbell','Citrus','Frost','Starlight']
+const fruitRows=[crops.map(x=>x[0]),['蜜橙','樱桃','菠萝','荔枝','芒果','火龙果'],['雪梨','蓝莓','白南瓜','霜葡萄','白桃','冰晶莲'],['星纹瓜','月光莓','灯笼果','星铃串','紫月桃','银河花']]
+const fruitEN=[['Melon','Berry','Pumpkin','Grapes','Peach','Starfruit'],['Orange','Cherry','Pineapple','Lychee','Mango','Pitaya'],['Snow Pear','Blueberry','White Squash','Frost Grape','White Peach','Ice Lotus'],['Star Melon','Lunar Berry','Lantern Fruit','Bell Grapes','Moon Peach','Galaxy Lily']]
+const qualityEN=['Normal','Giant','Crystal','Rainbow','Golden','Cosmic']
+const labelOf=(zh,en)=>bookState.language==='en'?en:zh
+const isleName=r=>labelOf(islandNames[r],isleEN[r])
+const fruitLabel=(r,n)=>labelOf(fruitRows[r][n],fruitEN[r][n])
+const speciesName=(n,r=s.isle)=>fruitRows[r][n]
+const beforeOrder=order.slice()
+const order64=Array.from({length:4},(_,r)=>beforeOrder.map(i=>i+r*16)).flat()
+const validPlot=i=>Number.isInteger(i)&&i>=0&&i<64
+const oldOrder=Array.isArray(s.order)?s.order.filter(validPlot):[]
+order.splice(0,order.length,...new Set(oldOrder.concat(order64)))
+s.land=Math.min(64,Math.max(1,s.land))
+s.order=order.slice()
+s.plots=Array.from({length:64},(_,i)=>{
+ let p=s.plots[i]||null
+ if(p)p.region=Math.floor(i/16)
+ return p
+})
+s.zones=Array.from({length:4},(_,r)=>!r||!!s.zones?.[r]||order.slice(0,s.land).some(i=>isleOf(i)===r))
+s.isle=Number.isInteger(s.isle)&&s.zones[s.isle]?s.isle:0
+function isleOf(i){return Math.floor(i/16)}
+const fieldsIn=(r=s.isle)=>order.slice(0,s.land).filter(i=>isleOf(i)===r)
+const nextLand=(r=s.isle)=>order.slice(s.land).find(i=>isleOf(i)===r)
+const fieldNumber=i=>fieldsIn(isleOf(i)).indexOf(i)+1
+const localReady=r=>fieldsIn(r).filter(i=>s.plots[i]?.g===1)
+const openGround=(r=s.isle)=>fieldsIn(r).find(i=>!s.plots[i])
+const bookKey=(r,n,k)=>(r?r+':':'')+n+'-'+k
+const visits=(r,n,k)=>Math.max(0,Number(s.book[bookKey(r,n,k)])||0)
+const variants=(r,n)=>kinds.filter((_,k)=>visits(r,n,k)>0).length
+const regionCount=r=>crops.reduce((sum,_,n)=>sum+variants(r,n),0)
+const totalCount=()=>islandNames.reduce((sum,_,r)=>sum+regionCount(r),0)
+const timesGrown=(r,n)=>kinds.reduce((sum,_,k)=>sum+visits(r,n,k),0)
+function costLand(){
+ const count=fieldsIn().length
+ return s.isle?[0,800,2400,6000][s.isle]+[0,225,575,1450][s.isle]*count:80+(count-4)*55
+}
+function conditions(r){
+ const land=['land',labelOf('累计开垦','Fields owned'),s.land,[0,10,22,38][r]]
+ const found=['index',isleName(r-1)+labelOf('图鉴',' entries'),regionCount(r-1),[0,6,12,15][r]]
+ const trips=['train',labelOf('完成火车货运','Train trips'),T.trips,[0,0,2,5][r]]
+ const cropsDone=['harvest',labelOf('收获作物','Crops harvested'),Math.max(P.harvests||0,crops.reduce((m,_,n)=>m+timesGrown(0,n),0)),12]
+ const milk=['barn',labelOf('收取鸡蛋或牛奶','Eggs or milk'),barn.counts[0]+barn.counts[1],8]
+ return r===1?[land,found,cropsDone]:r===2?[land,found,trips]:[land,found,trips,milk]
+}
+function readyZone(r){return r>0&&r<4&&!s.zones[r]&&s.zones[r-1]&&conditions(r).every(row=>row[2]>=row[3])}
+function annex(i){
+ let at=order.indexOf(i)
+ if(at<s.land||!validPlot(i))return
+ ;[order[s.land],order[at]]=[order[at],order[s.land]]
+ s.land++;s.order=order.slice()
+}
+function enterFields(r,id){
+ if(!s.zones[r])return
+ s.isle=r;hover=-1;fx.length=0;lastImg=''
+ C.setAttribute('aria-label',isleName(r)+labelOf('，点击田块选中，再点一次播种或出售',' · Select a plot. Tap again to plant or sell the crop.'))
+ selected=validPlot(id)&&isleOf(id)===r?id:localReady(r)[0]??openGround(r)??fieldsIn(r)[0]??nextLand(r)
+ ix.splice(0,ix.length,...sortedFields(r))
+ buttons()
+}
+function discover(r){
+ if(!readyZone(r))return false
+ s.zones[r]=true
+ for(let n=0;n<2;n++)annex(nextLand(r))
+ enterFields(r,openGround(r))
+ s.newField=selected;refresh()
+ chime([392,493,659,784,988,1174])
+ note(labelOf('抵达'+isleName(r)+'，已开好两块新田！','Welcome to '+isleName(r)+'! Two fields are ready.'),3700)
+ return true
+}
+function plotIcon(n,k=0,r=s.isle){
+ return '<canvas width="46" height="46" data-n="'+n+'" data-k="'+k+'" data-region="'+r+'"></canvas>'
+}
+function recipeFor(r,n,k){
+ const own=Array.from({length:6},(_,q)=>visits(r,n,q)>0)
+ const rank=k===5?5:k===4?4:0
+ const used=k===5?12:k===4?6:0
+ const pollen=[1,1,2,3,5,8][k]
+ const timber=k>=4?k===4?2:3:0,bricks=k===5?2:0
+ const row=fieldsIn(r)
+ const pending=row.find(i=>{let p=s.plots[i];return p&&p.n===n&&(p.aim===k||p.kind===k)})
+ const have=s.bag[n]>0
+ const need=have||n===5?0:cost(n)
+ const land=validPlot(selected)&&isleOf(selected)===r&&owned(selected)&&!s.plots[selected]?selected:openGround(r)
+ const needs=[]
+ if(rank){
+  needs.push([labelOf('前 '+rank+' 个品质','First '+rank+' qualities'),own.slice(0,rank).filter(Boolean).length,rank])
+  needs.push([labelOf('本岛该作物收获','Harvests of this fruit'),timesGrown(r,n),used])
+ }
+ needs.push([fruitLabel(r,n)+labelOf('花粉',' pollen'),s.mat[n],pollen])
+ if(timber)needs.push([labelOf('木材','Wood'),T.wood,timber])
+ if(bricks)needs.push([labelOf('砖块','Bricks'),T.brick,bricks])
+ if(need)needs.push([labelOf('买种金币','Seed cost'),s.cash,need])
+ else needs.push([labelOf('种子','Seed'),s.bag[n],1])
+ return {needs,pollen,timber,bricks,land,pending,need,ok:land!=null&&s.zones[r]&&!own[k]&&pending==null&&needs.every(row=>row[1]>=row[2])}
+}
+function qualityWhenRipe(p,k){
+ if(p.aim!=null)return p.aim
+ if(!p.region||k<4||visits(p.region,p.n,k))return k
+ return 3
+}
+function refreshIsland(){
+ const el=$('isleGo')
+ if(inTown||grazing)return
+ const alerts=islandNames.some((_,r)=>readyZone(r))
+ const total=totalCount()
+ const key=[s.isle,bookState.language,s.land,alerts,total].join('/')
+ if(el.dataset.info===key)return
+ el.dataset.info=key
+ el.innerHTML='<span>'+(regionCount(s.isle)===36?'★ ':'')+isleName(s.isle)+'</span><b>'+s.land+'/64</b><i>›</i>'+(alerts?'<em></em>':'')
+ el.title=labelOf('群岛地图 · 选择农场','Island map · Choose a farm')
+ el.setAttribute('aria-label',el.title)
+ $('atlasNo').textContent=total+'/144'
+}
+
 const num=x=>x.toLocaleString('zh-CN')
 function save(){
  if(staleBook||olderJournal()){staleBook=true;$('save').textContent='其他页面已领取奖励，请刷新';return}
  try{localStorage.setItem(key,JSON.stringify(s));canStore=true;$('save').textContent='已存于本机　·　存档管理'}catch{canStore=false;$('save').textContent='无法自动保存，点击导出存档'}}
-const zone=t=>Math.floor((t-s.start)/45000),weather=t=>[0,1,2,0,3,4,1,5][((zone(t)%8)+8)%8],owned=i=>order.indexOf(i)<s.land,price=()=>80+(s.land-4)*55
+const zone=t=>Math.floor((t-s.start)/45000),weather=t=>[0,1,2,0,3,4,1,5][((zone(t)%8)+8)%8],owned=i=>validPlot(i)&&order.indexOf(i)<s.land,price=costLand
 const isNight=t=>Math.floor((t-s.start)/90000)%2===1||[4,5].includes(weather(t))
 function note(str,duration=2550){$('toast').textContent=str;$('toast').className='show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').className='',duration)}
 function ding(f,vol=.055,len=.42,delay=0){if(!enabled||!sound)return;let a=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime+delay;a.connect(g);g.connect(sound.destination);a.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);a.start(t);a.stop(t+len+.03)}
 function chime(list){list.forEach((f,i)=>ding(f,.052,.8,i*.095))}
-function plant(n){return {n,g:0,wet:s.pet,kind:-1,mods:[],w:1}}
+function plant(n){return {n,region:s.isle,g:0,wet:s.pet,kind:-1,mods:[],w:1}}
 function sale(p){return Math.round(crops[p.n][3]*mult[p.kind]*p.w*(1+p.mods.length*.5))}
 function ripe(p,w,k){
 let r=Math.random();p.kind=r<.001?5:r<.01?4:r<.05?3:r<.15?2:r<.35?1:0
 if(w===5&&Math.random()<.06)p.kind=5
-if(k!==undefined)p.kind=k
+p.kind=qualityWhenRipe(p,k??p.kind)
 p.w=+((.65+Math.random()*.9)*(p.kind===1?4:1)).toFixed(2);p.value=sale(p);p.g=1
 }
 function advance(t){
@@ -1462,9 +2019,9 @@ function stock(){let round=Math.floor((Date.now()-s.start)/90000)
 if(round!==s.stock){s.stock=round;s.bought=0}
 return 2+((round%3)+3)%3}
 function pic(n,k=0,lock=false){return '<canvas width="46" height="46" class="'+(lock?'hiddenFruit':'')+'" data-n="'+n+'" data-k="'+k+'"></canvas>'}
-function icons(parent){parent.querySelectorAll('canvas[data-n]').forEach(el=>{let k=+el.dataset.k;gfIcon(el.getContext('2d'),23,23,+el.dataset.n,k,0,k===1?1.27:1)})}
+function icons(parent){parent.querySelectorAll('canvas[data-n]').forEach(el=>{let k=+el.dataset.k;gfIcon(el.getContext('2d'),23,23,+el.dataset.n,k,0,k===1?1.27:1,+el.dataset.region||0)})}
 function drawIcon(el,id){el.width=el.height=32;ghIcon(el.getContext('2d'),id)}
-const free=()=>order.slice(0,s.land).find(i=>!s.plots[i])
+const free=()=>openGround()
 const cost=i=>Math.floor(crops[i][1]*(stock()===i&&s.bought<3?.5:1))
 const canRescue=()=>!s.plots.some(Boolean)&&!s.bag.some(Boolean)&&s.cash<crops[0][1]
 function purchaseSeed(i,shown){
@@ -1474,7 +2031,7 @@ function purchaseSeed(i,shown){
   refresh();note('种子价格已刷新，请确认新价格。');return false
  }
  if(s.cash<pay){
-  ui();note('购买'+crops[i][0]+'种子还差 '+(pay-s.cash)+' 金币。');return false
+  ui();note('购买'+speciesName(i)+'种子还差 '+(pay-s.cash)+' 金币。');return false
  }
  s.cash-=pay
  if(pay<crops[i][1])s.bought++
@@ -1485,16 +2042,16 @@ $('buySeed').onclick=()=>{
  if(!purchaseSeed(seed,$('buySeed').dataset.fee))return
  s.bag[seed]++
  refresh();ding(659)
- note(crops[seed][0]+'种子已放入种子袋，现有 '+s.bag[seed]+' 粒。')
+ note(speciesName(seed)+'种子已放入种子袋，现有 '+s.bag[seed]+' 粒。')
 }
-function nameOf(p){return p.mods.map(i=>mods[i]).join('')+(p.kind>0?kinds[p.kind]:'')+crops[p.n][0]}
+function nameOf(p){return p.mods.map(i=>mods[i]).join('')+(p.kind>0?kinds[p.kind]:'')+speciesName(p.n,p.region||0)}
 function buttons(){
 let offer=stock()
-$('seeds').innerHTML=crops.map(([name,base],i)=>'<button aria-pressed="'+(i===seed)+'" class="'+(i===seed?'on':'')+'" onclick="pickSeed('+i+')">'+pic(i)+(s.bag[i]?'<i>×'+s.bag[i]+'</i>':'')+name+(i===5?'<small>杂交限定</small>':i===offer&&s.bought<3?'<em>半价 '+cost(i)+'</em>':'<small>'+base+' 金币</small>')+'</button>').join('')
+$('seeds').innerHTML=crops.map(([,base],i)=>'<button aria-pressed="'+(i===seed)+'" class="'+(i===seed?'on':'')+'" onclick="pickSeed('+i+')">'+plotIcon(i)+(s.bag[i]?'<i>×'+s.bag[i]+'</i>':'')+speciesName(i)+(i===5?'<small>杂交限定</small>':i===offer&&s.bought<3?'<em>半价 '+cost(i)+'</em>':'<small>'+base+' 金币</small>')+'</button>').join('')
 icons($('seeds'))
-$('seedHint').innerHTML='<b>'+crops[seed][0]+' · 库存 '+s.bag[seed]+' 粒</b><br>'+crops[seed][2]+' 秒成熟 · 基础售价 '+crops[seed][3]
+$('seedHint').innerHTML='<b>'+speciesName(seed)+' · 库存 '+s.bag[seed]+' 粒</b><br>'+crops[seed][2]+' 秒成熟 · 基础售价 '+crops[seed][3]
 $('pet').lastChild.textContent=s.pet?'猫舍':'领养'
-$('expand').lastChild.textContent=s.land===16?'田块':'开垦'
+$('expand').lastChild.textContent=nextLand()==null?'群岛':'开垦'
 $('dots').innerHTML=[1,2,3,4,5].map(i=>'<i class="'+(s.charge>=i?'lit':'')+'"></i>').join('')
 $('magic').className=s.charge===5?'active':''
 $('charge').textContent=s.charge===5?'选一株催熟变异':'再收获 '+(5-s.charge)+' 株即可许愿'
@@ -1518,40 +2075,41 @@ const fee=cost(seed),short=Math.max(0,fee-s.cash),buy=$('buySeed')
 buy.dataset.fee=fee
 buy.disabled=short>0
 buy.textContent=seed===5?'杂交育种':short?'买入还差 '+short+' 金币':'买入 1 粒 · '+fee+' 金币'
-buy.title=seed===5?'用两种花粉培育星蜜果种子':'买入一粒'+crops[seed][0]+'种子，放入种子袋'
+buy.title=seed===5?'用两种花粉培育'+speciesName(5)+'种子':'买入一粒'+speciesName(seed)+'种子，放入种子袋'
 $('restock').textContent='半价余 '+(3-s.bought)+' 粒 · '+(90-Math.floor((t-s.start)/1000)%90)+' 秒刷新'
-$('fields').textContent='田块 '+s.land+'/16 ›'
+$('fields').textContent='田块 '+fieldsIn().length+'/16 ›';refreshIsland()
 portBadge();$('keep').hidden=!ready;a.disabled=false;a.className='mainbtn'+(ready?' ripe':'')
+if(s.charge===5)$('charge').textContent=p?.aim!=null&&p.g<1?'定向培育中，许愿只催熟':'选一株催熟变异'
 let title,desc
 if(!open){title='草甸 · 待开垦';desc=s.cash<price()?'还差 '+(price()-s.cash)+' 金币':'开垦后剩 '+num(s.cash-price())+' 金币，可选种播种';a.textContent='开垦这块地　'+price()+' 金币'}
 else if(!p){
- title='准备种'+crops[n][0]
- desc='第 '+(order.indexOf(selected)+1)+' 块田 · '
+ title='准备种'+speciesName(n)
+ desc='第 '+fieldNumber(selected)+' 块田 · '
  a.dataset.fee=fee
  if(s.bag[n]){desc+='库存 '+s.bag[n]+' 粒，播种不扣金币';a.textContent='播种'}
  else if(n===5){desc+='需要两种不同的花粉';a.textContent='去杂交'}
- else if(canRescue()){desc+='暂无种子，金币不足';a.textContent='免费领取西瓜种子'}
+ else if(canRescue()){desc+='暂无种子，金币不足';a.textContent=labelOf('免费领取'+speciesName(0)+'种子','Free '+fruitLabel(s.isle,0)+' seed')}
  else if(short){desc+='还差 '+short+' 金币，可换种或收获';a.textContent='买种并播种　'+fee+' 金币';a.disabled=true}
  else{desc+='无库存，可买 1 粒直接种下';a.textContent='买种并播种　'+fee+' 金币'}
 }
 else if(ready){title=nameOf(p);desc=kinds[p.kind]+' · '+p.w+' kg · 已成熟';a.textContent='收获出售　+'+num(p.value)+' 金币'}
-else{title=crops[n][0]+' · '+Math.floor(p.g*100)+'%';desc=(p.wet?'已浇水':'生长中')+' · 约 '+Math.ceil((1-p.g)*crops[n][2]/travel()/(p.wet?1.65:1)/(w===1?2:1))+' 秒成熟';a.textContent=p.wet?'等待成熟':'浇水加速';a.disabled=p.wet}
+else{title=(p.aim!=null?kinds[p.aim]:'')+speciesName(n,p.region)+' · '+Math.floor(p.g*100)+'%';desc=(p.wet?'已浇水':'生长中')+' · 约 '+Math.ceil((1-p.g)*crops[n][2]/travel()/(p.wet?1.65:1)/(w===1?2:1))+' 秒成熟';a.textContent=p.wet?'等待成熟':'浇水加速';a.disabled=p.wet}
 $('plotName').textContent=title;$('detail').textContent=desc
 $('detail').classList.toggle('short',desc.includes('还差'))
 $('progress').style.display=p&&!ready?'flex':'none';$('progress').firstElementChild.style.width=(p?p.g*100:0)+'%'
-let id=[open,n,p?.kind].join('|')
+let id=[s.isle,open,n,p?.kind,p?.aim].join('|')
 if(id!==lastImg){lastImg=id;let cv=$('preview'),d=cv.getContext('2d');cv.width=cv.height=54;d.imageSmoothingEnabled=false
-if(open)gfIcon(d,27,27,n,Math.max(0,p?.kind||0),0,1.38)
+if(open)gfIcon(d,27,27,n,Math.max(0,p?.aim??p?.kind??0),0,1.38,s.isle)
 else{d.scale(1.65,1.65);ghIcon(d,'spade')}}
 }
 function refresh(){buttons();ui();save()}
 function expand(i){
-if(s.land>=16||owned(i))return
+if(s.land>=64||!validPlot(i)||owned(i)||isleOf(i)!==s.isle||!s.zones[s.isle])return
 if(s.cash<price())return note('开垦还差 '+(price()-s.cash)+' 金币，先收获一些作物。')
-s.cash-=price();let k=order.indexOf(i);[order[s.land],order[k]]=[order[k],order[s.land]];s.land++;s.order=order.slice()
-selected=i;s.newField=i;burst(i,'soil');chime([392,493,588]);note('已选中第 '+s.land+' 块新田，在种子袋里选一种作物吧。');refresh()}
-$('expand').onclick=()=>{if(s.land===16)return fields();selected=owned(selected)?order[s.land]:selected;ui();note('选中想开的草地，确认后花费 '+price()+' 金币。')}
-function action(store=false){
+s.cash-=price();annex(i)
+selected=i;s.newField=i;burst(i,'soil');chime([392,493,588]);note('已选中第 '+fieldNumber(i)+' 块新田，在种子袋里选一种作物吧。');refresh()}
+$('expand').onclick=()=>{if(nextLand()==null)return islandMap();selected=owned(selected)?nextLand():selected;ui();note('选中想开的草地，确认后花费 '+price()+' 金币。')}
+function action(store=false,aim=null,materials=null){
 let p=s.plots[selected],was=p?.g===1
 advance(Date.now())
 if(!owned(selected))return expand(selected)
@@ -1561,55 +2119,60 @@ if(seed===5)return mix()
 if(canRescue())return rescue()
 if(!purchaseSeed(seed,$('action').dataset.fee))return
 }else s.bag[seed]--
-s.plots[selected]=plant(seed);bookState.planted++
+if(materials){s.mat[seed]-=materials.pollen;T.wood-=materials.timber;T.brick-=materials.bricks}
+s.plots[selected]=plant(seed);bookState.planted++;if(aim!=null)s.plots[selected].aim=aim
 if(s.newField===selected)s.newField=null
 burst(selected,'sow');ding(420)
-note('第 '+(order.indexOf(selected)+1)+' 块田已种下'+crops[seed][0]+'。'+(s.charge===5?'风铃已充满，可以许愿。':''))
+note('第 '+fieldNumber(selected)+' 块田已种下'+speciesName(seed)+'。'+(s.charge===5?'风铃已充满，可以许愿。':''))
 }else if(p.g<1){if(!p.wet){p.wet=true;burst(selected,'rain');chime([523,659])}}
 else if(was){
-if(store)stash(p);else s.cash+=p.value;s.mat[p.n]++;let tag=p.n+'-'+p.kind,fresh=!s.book[tag];s.book[tag]=(s.book[tag]||0)+1
-s.records.push({name:nameOf(p),w:p.w,v:p.value,n:p.n,k:p.kind});s.records.sort((a,b)=>b.w-a.w||b.v-a.v);s.records.length=Math.min(10,s.records.length)
+if(store)stash(p);else s.cash+=p.value;s.mat[p.n]++;let tag=bookKey(p.region||0,p.n,p.kind),fresh=!s.book[tag];s.book[tag]=(s.book[tag]||0)+1
+s.records.push({name:nameOf(p),w:p.w,v:p.value,n:p.n,k:p.kind,region:p.region});s.records.sort((a,b)=>b.w-a.w||b.v-a.v);s.records.length=Math.min(10,s.records.length)
 barn.feed++;P.harvests++;let prevCharge=s.charge;s.charge=Math.min(5,s.charge+(P.owned[2]&&P.harvests%3===0?2:1));let charging=prevCharge<5&&s.charge===5
 note(store?'已入库 · '+nameOf(p)+'，点击热气球查看订单。':charging?'风铃充满了！选一株正在生长的作物许愿。':(fresh?'图鉴新发现 · ':'收获 ')+nameOf(p)+'　花粉 +1 · 饲料 +1')
+if(fresh&&regionCount(s.isle)===36){
+ note(labelOf(isleName(s.isle)+'图鉴集齐，锦鲤旗升起来了！',isleName(s.isle)+' complete! Your koi flag is flying.'),4300)
+ flashStart=performance.now()
+}
 burst(selected,store?'stock':'gold',p);s.plots[selected]=null;chime(p.kind>1?[523,659,784,988,1046]:[523,659,784])
 }refresh()}
 $('action').onclick=()=>action()
-$('water').onclick=()=>{advance(Date.now());let n=0;s.plots.forEach((p,i)=>{if(p&&p.g<1&&!p.wet){p.wet=true;n++;burst(i,'rain')}});note(n?'浇透了 '+n+' 块地，生长速度提升 65%。':'现在没有需要浇水的作物。');if(n)chime([392,494,659]);refresh()}
+$('water').onclick=()=>{advance(Date.now());let n=0;s.plots.forEach((p,i)=>{if(isleOf(i)===s.isle&&p&&p.g<1&&!p.wet){p.wet=true;n++;burst(i,'rain')}});note(n?'浇透了 '+n+' 块地，生长速度提升 65%。':'现在没有需要浇水的作物。');if(n)chime([392,494,659]);refresh()}
 $('pet').onclick=()=>modal('橘猫小满','<div class="row"><canvas data-icon="cat"></canvas><b>'+(s.pet?'小满已经住进风铃岛':'领养费用　250 金币')+'</b></div><p>小满住在小屋旁，每次播种都会自动浇水。点击岛上的小满还能和它打招呼。</p>'+(s.pet?'':'<button class="mainbtn" onclick="adopt()">带小满回家</button>'))
 function adopt(){closeModal();if(s.pet)return;if(s.cash<250)return note('领养小满还差 '+(250-s.cash)+' 金币。');s.cash-=250;s.pet=true;$('water').click();note('小满到家！以后每次播种都会自动浇水。')}
 $('wish').onclick=()=>{
 advance(Date.now())
 if(s.charge<5)return
 let p=s.plots[selected]
-if(!p||p.g>=1){let j=s.plots.findIndex(q=>q&&q.g<1);if(j<0)return note('先播下一颗种子，再向风铃许愿。')
-selected=j;ui();return note('已选中 '+crops[s.plots[j].n][0]+'，再次点击许愿确认。')}
+if(!p||p.g>=1){let j=fieldsIn().find(j=>s.plots[j]&&s.plots[j].g<1);if(j==null)return note('先播下一颗种子，再向风铃许愿。')
+selected=j;ui();return note('已选中 '+speciesName(s.plots[j].n)+'，再次点击许愿确认。')}
 let r=Math.random();ripe(p,weather(Date.now()),r<.03?5:r<.15?4:r<.57?3:2)
 flashStart=performance.now();s.charge=0;burst(selected,'wish',p);chime([392,494,587,784,988,1175,1568]);note('风铃回应了！长出了'+nameOf(p)+'。',3500);refresh()}
 function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;icons($('body'));$('body').querySelectorAll('[data-icon]').forEach(e=>drawIcon(e,e.dataset.icon));if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
 function closeModal(){$('modal').close()}
 $('close').onclick=closeModal
 function fields(){
-modal('田块管理 · '+s.land+'/16','<p>选择田块查看，成熟作物可以一直留在岛上。</p>'+order.slice(0,s.land).map((i,j)=>{
+modal('田块管理 · '+fieldsIn().length+'/16','<p>选择田块查看，成熟作物可以一直留在岛上。</p>'+fieldsIn().map((i,j)=>{
 let p=s.plots[i]
-return '<article class="row"><div class="flex">'+(p?pic(p.n,Math.max(0,p.kind)):'<canvas data-icon="spade"></canvas>')+(j+1)+'　'+(p?(p.g===1?nameOf(p):crops[p.n][0]+' '+Math.floor(p.g*100)+'%'):'空地')+'</div><button class="secondary" onclick="locate('+i+')">'+(p?.g===1?'查看收获':'选中')+'</button></article>'
+return '<article class="row"><div class="flex">'+(p?plotIcon(p.n,Math.max(0,p.kind),p.region):'<canvas data-icon="spade"></canvas>')+(j+1)+'　'+(p?(p.g===1?nameOf(p):speciesName(p.n,p.region)+' '+Math.floor(p.g*100)+'%'):'空地')+'</div><button class="secondary" onclick="locate('+i+')">'+(p?.g===1?'查看收获':'选中')+'</button></article>'
 }).join(''))}
 $('fields').onclick=fields
-function locate(i){selected=i;closeModal();ui();note('已选中第 '+(order.indexOf(i)+1)+' 块田。')}
-function mix(){modal('星蜜果 · 杂交育种','<div class="flex">'+pic(5)+'收获两种不同作物后，用各自的花粉培育一颗星蜜果种子。</div>'+crops.map((v,i)=>'<label><input type="checkbox" value="'+i+'" '+(s.mat[i]?'':'disabled')+'>'+pic(i)+v[0]+'花粉 × '+s.mat[i]+'</label>').join('')+'<p id="hint"></p><button class="mainbtn" onclick="breed()">培育星蜜果</button>')}
+function locate(i){enterFields(isleOf(i),i);closeModal();ui();note('已选中第 '+fieldNumber(i)+' 块田。')}
+function mix(){modal(''+speciesName(5)+' · 杂交育种','<div class="flex">'+plotIcon(5)+'收获两种不同作物后，用各自的花粉培育一颗杂交种子。</div>'+crops.map((v,i)=>'<label><input type="checkbox" value="'+i+'" '+(s.mat[i]?'':'disabled')+'>'+plotIcon(i)+speciesName(i)+'花粉 × '+s.mat[i]+'</label>').join('')+'<p id="hint"></p><button class="mainbtn" onclick="breed()">培育'+speciesName(5)+'</button>')}
 $('mix').onclick=mix
-function breed(){let ids=Array.from($('body').querySelectorAll('input:checked'),e=>+e.value);if(ids.length!==2)return $('hint').textContent='请选择两种花粉。';ids.forEach(i=>s.mat[i]--);s.bag[5]++;closeModal();pickSeed(5);refresh();chime([659,988,1174]);note('星蜜果种子已放进种子袋。')}
-$('book').onclick=()=>modal('变异图鉴 · '+Object.keys(s.book).length+'/36','<p>收获一次就能点亮对应图鉴。</p>'+crops.map((v,n)=>'<article><b>'+v[0]+'</b><div class="collection">'+kinds.map((k,i)=>{let m=s.book[n+'-'+i];return '<div>'+pic(n,i,!m)+k+(m?' ×'+m:'')+'</div>'}).join('')+'</div></article>').join(''))
-$('rank').onclick=()=>modal('本岛重量纪录',s.records.map((r,i)=>'<article class="row"><div class="flex">'+(i+1)+(r.n!=null?pic(r.n,r.k):'')+r.name+'</div><div><b>'+r.w+' kg</b><br><small>'+num(r.v)+' 金币</small></div></article>').join('')||'收获第一株作物，留下你的纪录。')
-$('climate').onclick=()=>modal('风铃岛天气预报','每 45 秒换一次天气。春雨可以让作物生长速度翻倍。'+Array.from({length:5},(_,i)=>{let w=weather(Date.now()+45000*i);return '<article class="row">'+(i?(i*45-Math.floor((Date.now()-s.start)/1000)%45)+' 秒后':'现在')+'<b>'+sky[w]+'</b><span>'+['自然生长','生长翻倍','雷电变异','冰晶变异','月光变异','星空机会'][w]+'</span></article>'}).join(''))
-$('help').onclick=()=>modal('风铃岛手册','<article><b>经营你的岛</b><br>开垦后会自动选中新田。选好种子，点「播种」优先使用库存。没有库存时，点「买种并播种」只买一粒并立即种下。想先囤种，点种子袋下方的「买入 1 粒」。两种买法共用半价次数。</article><article><b>照顾田地</b><br>选中田块可浇水或收获。成熟后不会枯萎。点击「田块」可以选中被挡住的作物。</article><article><b>云港商行</b><br>选择成熟作物，点击「收进仓库」保留货物，仍能获得花粉、图鉴与风铃能量。点击白兔热气球打开商行。交付或加工会优先消耗同类中价值最低的货物。用邮票解锁装饰和永久加成。熬酱时可挑战精准关火，离线也能自然出锅。</article><article><b>天气与变异</b><br>每 45 秒换天气，每 90 秒切换昼夜与商店特价。特殊天气中每株生长中的作物每阶段有 32% 机会附加属性，每种加价 50%。流星雨中成熟还会额外判定 6% 星空变异。</article><article>售价由基础售价、重量、品质和天气属性决定。巨型的重量是普通的 4 倍。<br>'+kinds.map((k,i)=>k+'　'+[65,20,10,4,.9,.1][i]+'%　售价 ×'+mult[i]).join('<br>')+'</article><article><b>风铃许愿</b><br>每次收获获得 1 份牧场饲料，风铃充能一格，最多五格。许愿能让选中的幼苗立刻成熟，获得水晶 43%、彩虹 42%、黄金 12% 或星空 3% 品质。</article><article>离开后仍按实际时间生长。点击存档管理可导出副本。</article><button class="secondary" onclick="rescue()">领取救济种子</button>')
-function rescue(){if(canRescue()){s.bag[0]++;seed=0;if(!owned(selected))selected=free();refresh();note('已领取西瓜种子，点「播种」即可种下。')}else note('没有作物、种子且金币不足 25 时可领取。');closeModal()}
+function breed(){let ids=Array.from($('body').querySelectorAll('input:checked'),e=>+e.value);if(ids.length!==2)return $('hint').textContent='请选择两种花粉。';ids.forEach(i=>s.mat[i]--);s.bag[5]++;closeModal();pickSeed(5);refresh();chime([659,988,1174]);note(speciesName(5)+'种子已放进种子袋。')}
+$('book').onclick=()=>openAtlas(s.isle)
+$('rank').onclick=()=>modal('群岛重量纪录',s.records.map((r,i)=>'<article class="row"><div class="flex">'+(i+1)+(r.n!=null?plotIcon(r.n,r.k,r.region||0):'')+r.name+'</div><div><b>'+r.w+' kg</b><br><small>'+num(r.v)+' 金币</small></div></article>').join('')||'收获第一株作物，留下你的纪录。')
+$('climate').onclick=()=>modal('群岛天气预报','每 45 秒换一次天气。春雨可以让作物生长速度翻倍。'+Array.from({length:5},(_,i)=>{let w=weather(Date.now()+45000*i);return '<article class="row">'+(i?(i*45-Math.floor((Date.now()-s.start)/1000)%45)+' 秒后':'现在')+'<b>'+sky[w]+'</b><span>'+['自然生长','生长翻倍','雷电变异','冰晶变异','月光变异','星空机会'][w]+'</span></article>'}).join(''))
+$('help').onclick=()=>modal('风铃岛手册','<article><b>云海群岛</b><br>点击岛名查看四座岛的开岛条件。每岛 16 块田，各岛同时生长，浇水与许愿只作用于当前岛。各岛同一格的种子和花粉通用，果实可代替原岛同类原料。点图鉴格子查看定向培育配方。</article><article><b>经营你的岛</b><br>开垦后会自动选中新田。选好种子，点「播种」优先使用库存。没有库存时，点「买种并播种」只买一粒并立即种下。想先囤种，点种子袋下方的「买入 1 粒」。两种买法共用半价次数。</article><article><b>照顾田地</b><br>选中田块可浇水或收获。成熟后不会枯萎。点击「田块」可以选中被挡住的作物。</article><article><b>云港商行</b><br>选择成熟作物，点击「收进仓库」保留货物，仍能获得花粉、图鉴与风铃能量。点击白兔热气球打开商行。交付或加工会优先消耗同类中价值最低的货物。用邮票解锁装饰和永久加成。熬酱时可挑战精准关火，离线也能自然出锅。</article><article><b>天气与变异</b><br>每 45 秒换天气，每 90 秒切换昼夜与商店特价。以下概率适用于风铃岛自然生长。新岛的黄金和星空要在图鉴中首次培育，解锁前随机到该品质会转为彩虹。定向培育时许愿只催熟，不改品质。特殊天气中每株生长中的作物每阶段有 32% 机会附加属性，每种加价 50%。流星雨中成熟还会额外判定 6% 星空变异。</article><article>售价由基础售价、重量、品质和天气属性决定。巨型的重量是普通的 4 倍。<br>'+kinds.map((k,i)=>k+'　'+[65,20,10,4,.9,.1][i]+'%　售价 ×'+mult[i]).join('<br>')+'</article><article><b>风铃许愿</b><br>每次收获获得 1 份牧场饲料，风铃充能一格，最多五格。许愿能让选中的幼苗立刻成熟，获得水晶 43%、彩虹 42%、黄金 12% 或星空 3% 品质。</article><article>离开后仍按实际时间生长。点击存档管理可导出副本。</article><button class="secondary" onclick="rescue()">领取救济种子</button>')
+function rescue(){if(canRescue()){s.bag[0]++;seed=0;if(!owned(selected))selected=free();refresh();note(labelOf('已领取'+speciesName(0)+'种子，点「播种」即可种下。','Free seed received. Tap Plant to grow it.'))}else note('没有作物、种子且金币不足 25 时可领取。');closeModal()}
 $('save').onclick=()=>modal('存档管理','<p>进度保存在当前浏览器。可以下载一份含当前进度的可玩游戏副本，在新浏览器打开副本时会接着当前进度继续。</p><button class="mainbtn" onclick="snapshot()">下载带存档的游戏</button>')
 function snapshot(){
 let doc=typeof gameEnglish==='function'&&gameEnglish.copySource?gameEnglish.copySource():document.documentElement.cloneNode(true)
 doc.querySelector('body').classList.remove('onStage')
 doc.querySelector('#welcome').hidden=true
 for(let id of ['welcome','travelTools'])doc.querySelector('#'+id).replaceChildren()
-for(let id of ['mall','trade','journal']){const panel=doc.querySelector('#'+id);panel.removeAttribute('open');panel.replaceChildren()}doc.querySelector('#modal').removeAttribute('open');doc.querySelector('#body').innerHTML='';doc.querySelector('#toast').className='';doc.querySelector('#seeds').innerHTML=''
+for(let id of ['mall','trade','journal','isleSheet']){const panel=doc.querySelector('#'+id);panel.removeAttribute('open');panel.replaceChildren()}doc.querySelector('#modal').removeAttribute('open');doc.querySelector('#body').innerHTML='';doc.querySelector('#toast').className='';doc.querySelector('#seeds').innerHTML=''
 let id='windbell-copy-'+Date.now()
 let sc=doc.querySelector('script');sc.textContent=sc.textContent.replace("key='"+key+"'","key='"+id+"'").replace(/const embedded=.*?\n/,'const embedded='+JSON.stringify(s).replace(/</g,'\\u003c')+'\n')
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>',doc.outerHTML],{type:'text/html;charset=utf-8'}));a.download='风铃岛-'+Date.now()+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);closeModal()}
@@ -1623,8 +2186,8 @@ let tab=-1,portPage=0,readyPort=false,friendVisit=0
 const works=()=>P.pot&&Date.now()>=P.pot.end
 const stampTotal=()=>P.jobs.reduce((a,b)=>a+b,0)
 const travel=()=>P.owned[0]?1.15:1
-function stash(p){P.store.push({id:P.serial++,n:p.n,k:p.kind,v:p.value,name:nameOf(p),mass:p.w})}
-function goodPic(q){if(q.n>=12)return tFood(q.n);if(q.n>=9)return barnPic(productId(q.n));return q.n>=6?'<canvas width="40" height="40" data-jar="'+(q.n-6)+'"></canvas>':pic(q.n,q.k)}
+function stash(p){P.store.push({id:P.serial++,n:p.n,k:p.kind,region:p.region,v:p.value,name:nameOf(p),mass:p.w})}
+function goodPic(q){if(q.n>=12)return tFood(q.n);if(q.n>=9)return barnPic(productId(q.n));return q.n>=6?'<canvas width="40" height="40" data-jar="'+(q.n-6)+'"></canvas>':plotIcon(q.n,q.k,q.region||0)}
 function jarPic(canvas){
 let g=canvas.getContext('2d'),u=+canvas.dataset.jar,tone=recipes[u][4]
 let pix=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
@@ -1670,9 +2233,9 @@ return '<div class="order '+(ready?'ready':'')+'"><div class="row"><b>'+['早餐
 function seek(n){if(n>=10)return ranchLink(n);if(grazing||inTown)ranchSwitch(false);
 closeModal()
 let i=order.slice(0,s.land).find(j=>s.plots[j]?.g===1&&(n===-1||s.plots[j].n===n))
-if(i!==undefined){selected=i;ui();note('已选中可交付的果实，点击「收进仓库」。');return}
+if(i!==undefined){enterFields(isleOf(i),i);ui();note('已选中可交付的果实，点击「收进仓库」。');return}
 pickSeed(n===-1?0:n)
-if(!$('modal').open)note('种下'+crops[seed][0]+'，成熟后选择「收进仓库」。')
+if(!$('modal').open)note('种下'+speciesName(seed)+'，成熟后选择「收进仓库」。')
 }
 function useGoods(items){
 let ids=new Set(items.map(q=>q.id))
@@ -1758,10 +2321,10 @@ P.stamps-=price
 if(gift===0)s.bag[5]++
 else s.charge=5
 refresh();chime([659,784,1046])
-port(3,gift===0?'已兑换星蜜果种子，种子袋里还有 '+s.bag[5]+' 颗。':'风铃已充满！回到田里选择幼苗许愿。')
+port(3,gift===0?'已兑换'+speciesName(5)+'种子，种子袋里还有 '+s.bag[5]+' 颗。':'风铃已充满！回到田里选择幼苗许愿。')
 }
 function repeatMarket(){
-return '<div class="label-port"><b>商队补给</b> · 可重复兑换</div>'+['星蜜果种子 × 1','风铃能量补满'].map((name,i)=>'<div class="item"><div class="flex">'+(i?'<canvas data-icon="bell"></canvas>':pic(5))+name+'</div><button class="secondary" onclick="exchange('+i+')" '+(P.stamps<(i?4:2)||i&&s.charge>=5?'disabled':'')+'>'+(i&&s.charge===5?'已充满':(i?4:2)+' 枚邮票')+'</button></div>').join('')
+return '<div class="label-port"><b>商队补给</b> · 可重复兑换</div>'+[speciesName(5)+'种子 × 1','风铃能量补满'].map((name,i)=>'<div class="item"><div class="flex">'+(i?'<canvas data-icon="bell"></canvas>':plotIcon(5))+name+'</div><button class="secondary" onclick="exchange('+i+')" '+(P.stamps<(i?4:2)||i&&s.charge>=5?'disabled':'')+'>'+(i&&s.charge===5?'已充满':(i?4:2)+' 枚邮票')+'</button></div>').join('')
 }
 
 
@@ -2231,7 +2794,7 @@ grazing=show
 document.body.classList.toggle('ranchMode',show)
 $('toRanch').setAttribute('aria-pressed',show)
 $('toFarm').setAttribute('aria-pressed',!show)
-$('farm').setAttribute('aria-label',show?'云朵牧场，点击动物选中，再点一次喂食、摸摸或收进仓库':'风铃岛，点击田块选中，再点一次播种或出售')
+$('farm').setAttribute('aria-label',show?'云朵牧场，点击动物选中，再点一次喂食、摸摸或收进仓库':isleName(s.isle)+labelOf('，点击田块选中，再点一次播种或出售',' · Select a plot. Tap again to plant or sell the crop.'))
 $('toast').className='';hoverPen=-1;hover=-1
 if(change){try{history.replaceState(null,'',town?'#town':show?'#ranch':'#farm')}catch{}}
 tSceneMode(town);if(show)paintRoster();if(change)save()
@@ -2433,8 +2996,9 @@ for(let j=0;j<5;j++){let u=mod(t*9-j*11,v+85)-40,b=h*.18+sin(t+j)*3+abs(j-2)*4
 rect(bg,u,b,3,1,'#41607e');rect(bg,u-2,b+round(sin(6*t+j)),2,1,'#41607e');rect(bg,u+3,b+round(sin(6*t+j)),2,1,'#41607e')}
 if(w===1||w===2||w===3)for(let i=0;i<160;i++)rect(bg,mod(i*167+sin(t+i)*5-t*9,v),mod(i*31+t*(w===3?14:132),h),1,w===3?2:6,'#efffffaa')
 }
-function plotPoint(i){return [240+(i%4-Math.floor(i/4))*40,124+(i%4+Math.floor(i/4))*20]}
-const ix=Array.from({length:16},(_,i)=>i).sort((a,b)=>plotPoint(a)[1]-plotPoint(b)[1])
+function plotPoint(i){i=i%16;return [240+(i%4-Math.floor(i/4))*40,124+(i%4+Math.floor(i/4))*20]}
+const sortedFields=r=>Array.from({length:16},(_,i)=>r*16+i).sort((a,b)=>plotPoint(a)[1]-plotPoint(b)[1])
+const ix=sortedFields(s.isle)
 function px(x,y,w,h,col){rect(c,x,y,w,h,col)}
 function diamond(x,y,h,col){for(let j=-h;j<=h;j++){let w=2*(h-abs(j));px(x-w,y+j,2*w+2,1,col)}}
 function field(i,t,night){
@@ -2449,9 +3013,9 @@ if(!p&&!printing){px(x-5,y-1,11,3,'#f6d795');px(x-1,y-5,3,11,'#f6d795')}
 }else{
 for(let j=0;j<18;j++){let a=(i*23+j*17)%29-14,b=(i*31+j*7)%27-13
 let u=x+a+b,v=y+.5*(a-b)
-px(u,v,3,1,night?'#345e49':'#6ca33a');px(u+2,v-2,1,2,night?'#628d55':'#b9dc57')
+px(u,v,3,1,(night?['#345e49','#845348','#6081b0','#463a88']:['#6ca33a','#b47730','#8cb5de','#6750ad'])[s.isle]);px(u+2,v-2,1,2,(night?['#628d55','#ce9a60','#a2e4f6','#b099ee']:['#b9dc57','#ffdd70','#edfaff','#dca7fa'])[s.isle])
 if((i+j)%10===0){px(u-1,v-3,4,2,'#fff3bb');px(u,v-4,2,3,'#ffb45d')}}
-if(!printing&&(i===order[s.land]||over||sel)){
+if(!printing&&(i===nextLand()||over||sel)){
 px(x-1,y-6,3,11,'#724930');px(x-8,y-13,17,12,'#72412c');px(x-7,y-12,15,9,'#d4934b')
 px(x,y-11,1,7,'#fff7ca');px(x-3,y-8,7,1,'#fff7ca')}
 }
@@ -2479,9 +3043,9 @@ if(type==='rain'){
 for(let j=0;j<30;j++){let v=u*1.65-j*.02;if(v>0&&v<1)px(x+sin(j*4)*17+(1-v)*6,y-45+v*45,2,4,'#84e3ff')}
 }else if(type==='stock'){
 let dst=1-(1-u)**3
-gfIcon(c,x+(438-x)*dst,y-18+(86-y)*dst-77*sin(dst*PI),p.n,p.kind,ms/1000,1.18-.6*dst)
+gfIcon(c,x+(438-x)*dst,y-18+(86-y)*dst-77*sin(dst*PI),p.n,p.kind,ms/1000,1.18-.6*dst,p.region)
 }else if(type==='gold'){
-gfIcon(c,x,y-24-sin(u*PI)*38,p.n,p.kind,ms/1e3,1.2*(1-u))
+gfIcon(c,x,y-24-sin(u*PI)*38,p.n,p.kind,ms/1e3,1.2*(1-u),p.region)
 for(let j=0;j<9;j++){let q=u*1.5-j*.06;if(q>0&&q<1){let cx=x+sin(j*2.4)*q*50,cy=y-17-65*sin(q*PI*.86);oval(c,cx,cy,round(1+abs(cos(q*13))*3),4,'#ffa120');px(cx-1,cy-3,2,5,'#fff3a0')}}
 c.font='bold 15px monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#663620';c.fillStyle='#fff988';c.strokeText('+'+num(p.value),x,y-49-u*54);c.fillText('+'+num(p.value),x,y-49-u*54)
 }else{
@@ -2581,7 +3145,7 @@ for(let i=0;i<6;i++)if(barn.pens[i])animalThumb($('animal'+i).firstChild,i,true,
 if(barn.pens[spot])animalThumb($('animalThumb'),spot,false,t)
 }else{
 let cv=$('seeds').querySelector('button.on canvas[data-n]')
-if(cv){let g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);gfIcon(g,23,23+round(1.75*sin(t*3.8)),+cv.dataset.n,0,t,1)}
+if(cv){let g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);gfIcon(g,23,23+round(1.75*sin(t*3.8)),+cv.dataset.n,0,t,1,s.isle)}
 }
 }
 
@@ -2598,7 +3162,8 @@ let magic=(ms-flashStart)/5000
 if(magic<1){
 c.save();c.globalAlpha=sin(magic*PI)*.9
 for(let j=0;j<6;j++){c.beginPath();c.arc(240,205,198-j*6,PI,2*PI);c.strokeStyle=['#ff818a','#ffc84b','#fff886','#72dc83','#75e6ff','#d1adff'][j];c.lineWidth=7;c.stroke()}c.restore()}
-giLandscape(c,t,night,w,.5);portDeco(c,t,night,P.show);drawPort(t,night)
+if(s.isle){islandSky(s.isle,night);farmRegion(c,t,night,w,s.isle)}else giLandscape(c,t,night,w,.5);portDeco(c,t,night,P.show);drawPort(t,night)
+if(regionCount(s.isle)===36)koiFlag(c,t,s.isle)
 if(printing)c.drawImage($('balloon'),401,4,65,86)
 for(let i of ix)field(i,t,night)
 for(let i of ix){let p=s.plots[i];if(p){let [x,y]=plotPoint(i);gfCrop(c,x,y,p,t,!printing&&i===selected)}}
@@ -2635,7 +3200,7 @@ else if(!p){
  else{
   if(again&&seed===5)return mix()
   const a=$('action')
-  note(seed===5?'星蜜果需要杂交育种。':a.disabled?$('detail').textContent:'点「'+a.textContent.split('　')[0]+'」确认。')
+  note(seed===5?speciesName(5)+'需要杂交育种。':a.disabled?$('detail').textContent:'点「'+a.textContent.split('　')[0]+'」确认。')
   if(again){a.scrollIntoView({block:'nearest'});a.focus({preventScroll:true})}
  }
 }}
@@ -2652,9 +3217,9 @@ s.initialized=true
 for(let [i,n,g] of [[5,0,1],[6,1,.84],[4,2,1],[9,3,.55],[1,4,.28]]){let p=s.plots[i]=plant(n);p.g=g;if(g===1){ripe(p,0,i===5?1:0);p.w=i===5?3.28:1;p.value=sale(p)}}
 }
 // On older saves, recover the last expanded plot if it is still empty.
-if(s.newField===undefined)s.newField=s.order&&s.land>6&&!s.plots[order[s.land-1]]?order[s.land-1]:null
-selected=s.newField!=null&&owned(s.newField)&&!s.plots[s.newField]?s.newField:
- order.slice(0,s.land).find(i=>s.plots[i]?.g===1)??order[0]
+if(s.newField===undefined)s.newField=s.land>6&&!s.plots[order[s.land-1]]?order[s.land-1]:null
+selected=validPlot(s.newField)&&owned(s.newField)&&isleOf(s.newField)===s.isle&&!s.plots[s.newField]?s.newField:
+ localReady(s.isle)[0]??fieldsIn()[0]
 function wake(){advance(Date.now());refresh()}
 function townBuilding(ctx,x,y,kind,t,night,phase=0){
  const {sin,cos,PI,max,min,abs,round,floor,sqrt}=Math
@@ -4888,6 +5453,45 @@ const define=lines=>{
  }
 }
 define(`
+蜜橙岛=Citrus Island
+霜雪岛=Frost Island
+星月岛=Starlight Island
+蜜橙=Orange
+樱桃=Cherry
+菠萝=Pineapple
+荔枝=Lychee
+芒果=Mango
+火龙果=Pitaya
+雪梨=Snow Pear
+蓝莓=Blueberry
+白南瓜=White Squash
+霜葡萄=Frost Grape
+白桃=White Peach
+冰晶莲=Ice Lotus
+星纹瓜=Star Melon
+月光莓=Lunar Berry
+灯笼果=Lantern Fruit
+星铃串=Bell Grapes
+紫月桃=Moon Peach
+银河花=Galaxy Lily
+群岛重量纪录=Island weight records
+云海群岛=Cloud Islands
+群岛=Islands
+一颗杂交种子=a hybrid seed
+点击岛名查看四座岛的开岛条件。每岛 16 块田，各岛同时生长，浇水与许愿只作用于当前岛。各岛同一格的种子和花粉通用，果实可代替原岛同类原料。点图鉴格子查看定向培育配方。=Tap the island name to see its goals. Each island has 16 fields. All four grow together. Water and wish on the current island. Seeds, pollen and harvested fruit in matching slots work across islands. Tap album slots for recipes.
+以下概率适用于风铃岛自然生长。新岛的黄金和星空要在图鉴中首次培育，解锁前随机到该品质会转为彩虹。定向培育时许愿只催熟，不改品质。=These odds are for natural growth on Windbell. New islands require a recipe for the first Golden or Cosmic harvest of each fruit. Until then these rolls yield Rainbow. Wishes speed up recipes without changing quality.
+收获两种不同作物后，用各自的花粉培育一颗杂交种子。=Harvest two different crops and use their pollen to breed a hybrid seed.
+用两种花粉培育=Cross two pollen types to grow
+需要杂交育种。=needs crossbreeding.
+种子已放进种子袋。=seed added to your bag.
+培育=Grow
+已兑换=Redeemed
+种子，种子袋里还有=seed. Seeds in bag
+明信片=postcard
+定向培育中，许愿只催熟=Wishing will speed up growth only
+群岛天气预报=Island forecast
+定向培育只加速成熟。=Wishes only speed up crops grown with a recipe.
+
 奇迹庄园=Wonder Farm
 奖金=bonus
 赠=bonus
@@ -5572,6 +6176,607 @@ setLanguage.copySource=()=>{
 }
 return setLanguage
 })()
+
+// Organic, stepped island silhouettes leave the 4 x 4 field grid unobstructed.
+function farmRegion(ctx,t,night,weather,region){
+ if(!region)return giLandscape(ctx,t,night,weather)
+ const {min,max,sqrt,sin,cos,abs,floor,round,PI}=Math
+ const citrus=region===1,ice=region===2,luna=region===3
+ const W=480,H=380,cache=farmRegion.scenery||(farmRegion.scenery={}),key=region+(night?'N':'D')
+ let g=ctx,seed=4972+region*815
+ const rng=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+ const rand=n=>floor(n*rng()),one=a=>a[rand(a.length)]
+ const b=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))}
+ const p=(x,y,c)=>b(x,y,1,1,c)
+ function ln(x,y,u,v,c,w=1){
+  const n=max(1,round(max(abs(u-x),abs(v-y))))
+  for(let i=0;i<=n;i++)b(x+(u-x)*i/n,y+(v-y)*i/n,w,w,c)
+ }
+ function ball(x,y,w,h,c){
+  h=round(h)
+  for(let i=-h;i<=h;i++){
+   const r=round(w*sqrt(1-i*i/(h+.27)**2))
+   b(x-r,y+i,2*r+1,1,c)
+  }
+ }
+ function poly(pts,c){
+  const ys=pts.map(a=>round(a[1]))
+  for(let y=min(...ys),Y=max(...ys);y<=Y;y++){
+   let xs=[]
+   for(let i=0;i<pts.length;i++){
+    let [x1,y1]=pts[i],[x2,y2]=pts[(i+1)%pts.length]
+    if(y1===y)xs.push(x1)
+    if(y1!==y2&&y>=min(y1,y2)&&y<=max(y1,y2))xs.push(x1+(x2-x1)*(y-y1)/(y2-y1))
+   }
+   if(xs.length)b(min(...xs),y,round(max(...xs))-round(min(...xs))+1,1,c)
+  }
+ }
+ function shine(x,y,k,c){
+  b(x-k,y,2*k+1,1,c);b(x,y-k,1,2*k+1,c)
+  if(k>=3){b(x-1,y-1,3,3,c);p(x,y,'#fffef4')}
+ }
+ const pale='#fff3c1',milk='#fffdf4',amber='#ffbd39',rose='#ff6782',pool='#95fff7'
+ const dark=citrus?'#592938':ice?'#233954':'#302354'
+ const land=citrus?['#b36132','#cf8034','#eead3a','#f7c44b','#ffdb63','#ffef93']:
+  ice?['#537cbd','#8bb9e3','#bae1fa','#dcf4ff','#edfaff','#ffffff']:
+  ['#482c76','#6f45a9','#8b66cf','#aa81e0','#c09af2','#f3c4ff']
+ const rocks=citrus?['#452b53','#6c3850','#92444d','#b45e3b','#d67f46','#efad60']:
+  ice?['#293664','#3d5393','#4d7dbc','#699cdc','#8dbfee','#b5eafd']:
+  ['#231e50','#312367','#49307f','#6242a7','#8759c9','#b178e2']
+ const water=citrus?['#327aa2','#4da9ba','#6cdbd2','#b7f0da','#fffed9']:
+ ice?['#427ccb','#67acef','#93dbff','#dcf4ff','#ffffff']:['#504ec5','#6f86fa','#80e6ff','#f9b5ff','#fffaeb']
+ const front=x=>round(304-abs(240-x)*.53+2*sin(x*.13)+1.5*sin(x*.41))
+ const back=x=>round(62+abs(240-x)*.53+2*sin(x*.1))
+ const far=(x,y)=>abs(x-240)*.5+abs(y-184)>84
+ const falls=x=>round(304-(x-240)*.53-2)
+ const wrap=n=>(n%1+1)%1
+ function gem(x,y,h,hue=0,lean=0){
+  let w=round(h*.27)+1,top=x+lean
+  const cols=hue===1?['#b685ff','#653eba','#9e58ec','#ea9fff','#fff4fc']:
+   hue===2?['#fa8a85','#b5445a','#f05f67','#ffd276','#ffffb9']:
+   ['#87daff','#2365b0','#319bd9','#78f3ff','#f8ffff']
+  const [edge,shadow,side,face,glint]=cols
+  const q=h*.68
+  poly([[top,y-h-2],[x+w+1+lean*.72,y-q],[x+w*.6,y],[x,y+2],[x-w*.7,y],[x-w-1+lean*.72,y-q]],dark)
+  poly([[top,y-h],[x+w+lean*.72,y-q],[x+w*.52,y-1],[x,y+1],[x-w*.58,y-1],[x-w+lean*.72,y-q]],shadow)
+  poly([[top,y-h],[x+lean*.72,y-q],[x,y],[x-w*.52,y-1],[x-w+lean*.72,y-q]],face)
+  poly([[x-w+lean*.72,y-q],[x+lean*.72,y-q],[x,y]],side)
+  poly([[top,y-h],[x+w+lean*.72,y-q],[x+lean*.72,y-q]],edge)
+  ln(top,y-h,x-w+lean*.72,y-q,glint)
+  ln(x+lean*.72,y-q,x+lean*.48,y-h*.37,glint)
+  if(h>25)shine(x+w*.5+lean*.72,y-h*.72,2,glint)
+ }
+ function crystal(x,y,h,a=0){
+  ball(x,y+1,round(h*.55),4,land[1])
+  gem(x,y,h,a,0);gem(x-h*.25,y+2,h*.65,a===1?0:a,-round(.18*h));gem(x+h*.21,y+2,h*.54,a,round(.16*h))
+ }
+ function cliffs(){
+  for(let x=17;x<463;){
+   let w=min(463-x,8+rand(17)),height=round((.64+rng()*.36)*(71-abs(x-240)*.24)),knee=round(w*(.33+rng()*.46))
+   for(let j=0;j<w;j++){
+    let u=x+j,f=front(u),d=round(height-abs(knee-j)*(.86+1.5*(ice||luna))+sin(j*.72)*1.45)
+    d=max(5,d)
+    b(u,f,1,d+1,dark)
+    for(let k=0;k<d;k++){
+     let v=(k+.25*j)/height
+     let shade=v<.21?5:v<.4?4:v<.56?3:v<.78?2:1
+     if(j>knee)shade--
+     if(j<=1&&k<height*.62)shade++
+     if(j===w-1)shade--
+     p(u,f+k,rocks[min(5,max(0,shade))])
+    }
+   }
+   g.globalCompositeOperation='source-atop'
+   for(let j=0;j<5;j++){
+    let u=x+rand(w),y=front(u)+rand(height*.65)
+    b(u,y,2+rand(3),1+rand(2),rocks[2+rand(3)])
+   }
+   g.globalCompositeOperation='source-over'
+   x+=w
+  }
+  for(let x=17;x<463;x++){
+   let f=front(x),a=back(x),d=round(5+3*sin(x*.43)+4*rng()+3*cos(x*.14))
+   if(ice)d+=round(abs(10*sin(x*.43))**1.1*(.55+.48*cos(x*.081)))
+   b(x,a,1,f-a,land[3])
+   b(x,f-4,1,d+6,ice?'#41659e':luna?'#382463':'#7c3931')
+   b(x,f-4,1,d+4,land[1]);b(x,f-5,1,d,land[2]);b(x,f-5,1,6,land[4])
+   b(x,f-4,1,2,land[5])
+   if(ice&&x%5<2)b(x,f-2,1,d-1,land[4])
+  }
+  for(let j=0;j<360;j++){
+   let x=31+rand(418),a=back(x),f=front(x),y=a+5+rand(f-a-14)
+   if(f-a>32)ball(x,y,3+rand(8),1+rand(2),land[2+rand(3)])
+  }
+  for(let j=0;j<1400;j++){
+   let x=27+rand(426),a=back(x),f=front(x),y=a+3+rand(f-a-7)
+   if(f-a<22||!far(x,y))continue
+   let c=land[1+rand(5)]
+   b(x,y,1+rand(4),1,c);if(rng()<.35)p(x+1,y-1,c)
+  }
+ }
+ function river(){
+  for(let y=127;y<260;y++){
+   let x=round(419-((y-153)/11)**2+sin(y*.13)*4),r=round(min(17,7+(y-127)*.24))
+   for(let i=-r;i<=r;i++){
+    let X=x+i
+    if(y<back(X)||y>front(X)||!far(X,y))continue
+    const d=r-abs(i)
+    p(X,y,d<1?rocks[3]:d<3?land[5]:water[d<5?3:d<8?2:1])
+    if(d>6&&rng()>.95)b(X-1,y,3+rand(4),1,water[2])
+   }
+  }
+  for(let j=0;j<35;j++){
+   let x=j+327,y=falls(x),h=round(104+10*sin(j*4.6)),n=rand(3)
+   if(ice&&j<10)h=round(30+28*abs(sin(j*.32)))
+   for(let dy=0;dy<h;dy+=3){
+    let u=dy/h,idx=ice?1+n:citrus?((j+n)%10>6?3:1+n%2):1+((j>>2)+n%2)%3
+    g.globalAlpha=ice&&j<10?1:1-u*u
+    b(x+(ice?0:5*u*u),y+dy,2,3,water[idx])
+   }
+   g.globalAlpha=1
+   ball(x,y,2,1+rand(2),water[3+rand(2)])
+  }
+  for(let j=0;j<10;j++){
+   let x=410+j*4,y=167+j*2-round(sin(PI*j/9)*5)
+   ln(x,y,x-9,y+17,dark,6);ln(x,y,x-9,y+17,luna?'#9166c4':'#d28342',4);ln(x,y,x-9,y+17,ice?milk:pale,1)
+  }
+  for(let j=0;j<2;j++){
+   let x=410-j*9,y=166+j*17
+   for(let i=0;i<3;i++){let a=x+18*i,u=y+9*i-(i===1?5:0);b(a-1,u-10,4,15,dark);b(a-1,u-11,4,3,ice?milk:amber)}
+   ln(x,y-8,x+18,y-4,dark,2);ln(x+18,y-4,x+36,y+10,dark,2)
+   ln(x,y-8,x+18,y-4,pale);ln(x+18,y-4,x+36,y+10,pale)
+  }
+ }
+ function bush(x,y,r,colors){
+  const C=colors
+  ball(x,y,r+1,r*.77,C[0]);ball(x-1,y-1,r,r*.75,C[1]);ball(x-2,y-r*.3,r*.85,r*.65,C[2])
+  for(let j=0;j<r*2.5;j++){
+   let a=rng()*PI*2,d=.45+rng()*.48
+   let X=cos(a)*r*d,Y=sin(a)*r*d
+   const color=C[min(4,max(1,round(2.4-sin(a)*1.35-cos(a)*.4+rng()*.48)))]
+   b(x+X-1,y+Y*.72-.15*r,2+rand(3),1+rand(2),color)
+  }
+  for(let j=0;j<r*.5;j++)b(x-r*.66+rng()*r,y-r*(.56+rng()*.35),2,1,C[4])
+ }
+ const orchard=['#5f3e2e','#91652d','#b49531','#d1b547','#fbef72']
+ const maple=['#772e39','#bc4731','#ee7026','#ffac31','#ffe86a']
+ const spruce=['#264875','#285680','#3a85ab','#8dc7e8','#f4ffff']
+ const lilac=['#39205b','#663697','#9f59dc','#d28ef3','#ffe0ff']
+ const mint=['#2f315e','#26557e','#248dab','#3bddda','#bdfff5']
+ function orange(x,y,r=4){
+  ball(x,y,r+1,r+1,'#8b4021');ball(x,y,r,r,'#e96015');ball(x-1,y-1,r-1,r-1,'#ffb62a')
+  b(x-r+1,y-2,2,2,pale);b(x,y-r-1,r,2,'#377333');b(x+2,y-r-2,r-1,1,'#94d54a')
+ }
+ function tree(x,y,h,r,C,fruit=false){
+  ball(x,y,r+3,5,land[1]);ball(x,y,r*.64,4,land[0])
+  ln(x-3,y-7,x-5,y-h,dark,7);ln(x-3,y-5,x-5,y-h,rocks[3],3)
+  for(let a of [-1,1]){
+   ln(x-3,y-18,x-2+a*r*.6,y-h,dark,4);ln(x-3,y-3,x-2+a*10,y-1,dark,2)
+   ln(x-2,y-17,x-1+a*r*.6,y-h,rocks[4],2)
+  }
+  for(let j=0;j<9;j++)bush(x+sin(j*.72)*r*.71,y-h+cos(j*.72)*r*.44,r*(.39+rng()*.26),C)
+  bush(x-4,y-h-5,.72*r,C);bush(x-4,y-h-r*.52,.55*r,C);bush(x+r*.48,y-h-5,.5*r,C)
+  if(fruit)for(let j=0;j<9;j++){
+   let a=j*.7,d=(j%3===1?.45:.87)*r
+   orange(x+d*cos(a),y-h+d*.8*sin(a)-3,3+j%2)
+  }
+ }
+ function pine(x,y,h){
+  ball(x,y,h*.3,6,land[1]);b(x-4,y-h,8,h,dark);b(x-3,y-7,3,7,'#79698f')
+  for(let j=0;j<4;j++){
+   let a=round(h*(.88-.19*j)),w=round(h*(.31-.052*j)),k=round(h*(.37-.018*j))
+   for(let u=-w;u<=w;u++){
+    let f=abs(u)/w,V=y-h+a-4,top=round(V-k*(1-f**.75)),bot=round(V-f*f*4+2*cos(u*.64)+rng()*2)
+    b(x+u,top,1,bot-top+3,'#174567');b(x+u,top,1,bot-top+1,u<0?'#318392':'#295e86')
+    let rim=round(bot-5+2*sin(u*.8))
+    b(x+u,top-2,1,rim-top+2,'#96c8ea');b(x+u,top-2,1,(rim-top)*.68+1,u>w*.4?'#b2e0f6':'#f8ffff')
+    if(u%4===0)p(x+u,bot-2,'#73b6c9')
+   }
+  }
+  poly([[x,y-h-6],[x-h*.1,y-h*.76],[x+h*.1,y-h*.76]],'#e8fdff')
+  ln(x-1,y-h-4,x-h*.075,y-h*.81,milk,2)
+ }
+ function fence(x,y,u,v,n){
+  let post=ice?'#5c6d97':luna?'#53417f':'#9a452a'
+  for(let i of [6,12]){
+   ln(x,y-i,u,v-i,post,3);ln(x,y-i,u,v-i,ice?milk:luna?'#93c0fc':pale)
+  }
+  for(let j=0;j<=n;j++){
+   const a=x+(u-x)*j/n,z=y+(v-y)*j/n
+   b(a-2,z-16,5,18,dark);b(a-1,z-15,3,14,post);b(a-1,z-13,1,12,ice?'#acc8ec':amber)
+   b(a-3,z-16,7,3,ice?milk:luna?'#8af9ff':'#ffd578')
+  }
+ }
+ function windowLight(x,y,w,h){
+  b(x-w-2,y-h-2,w*2+5,h*2+5,dark);b(x-w,y-h,w*2+1,h*2+1,luna?pool:amber)
+  b(x-w+1,y-h+1,w*2-2,h*2-3,luna?'#e3ffff':pale)
+  b(x-1,y-h,2,h*2+1,dark);b(x-w,y,w*2+1,2,dark)
+  b(x-w-3,y+h+2,w*2+7,2,ice?milk:luna?'#be84fc':'#f28444')
+ }
+ function doorway(x,y,w){
+  ball(x,y-21,w,w,dark);b(x-w,y-21,w*2+1,22,dark)
+  ball(x,y-21,w-3,w-3,luna?'#47649c':ice?'#c65038':'#368763')
+  b(x-w+3,y-21,w*2-5,20,luna?'#392580':ice?'#ab383c':'#247065')
+  for(let i=-1;i<=1;i++)b(x+i*4,y-19,1,16,dark)
+  ball(x,y-21,5,5,dark);ball(x,y-21,4,4,amber);b(x-2,y-23,4,4,milk)
+  b(x+4,y-10,3,3,amber);b(x-w-4,y,2*w+9,4,dark);b(x-w-4,y,2*w+9,2,ice?milk:pale)
+ }
+ function citrusBar(){
+  ball(174,111,66,8,land[1])
+  b(125,62,95,50,dark);b(128,65,89,44,'#ffdb8b')
+  for(let y=67;y<106;y+=5)b(129,y,86,1,'#eda660')
+  for(let x of [129,151,180,214])b(x,65,3,46,'#b6512d')
+  // Scalloped orange-tile roof.
+  for(let j=0;j<29;j++){
+   let x=round(144-j*.79),w=(172-x)*2
+   b(x-2,34+j,w+5,2,dark)
+   b(x,34+j,w,1,['#fea540','#f98027','#ee6532','#d5472f','#ba382e'][j%5])
+   if(j%5===0)for(let u=x;u<344-x;u+=8)p(u,34+j,'#ffe476')
+  }
+  b(143,31,57,5,dark);b(144,31,55,3,'#ffae37')
+  b(116,61,111,6,dark);b(118,62,107,3,'#faa438')
+  ball(170,40,19,19,dark);ball(170,40,17,17,amber);ball(170,40,15,15,'#fff2af')
+  orange(170,41,11);b(172,24,9,4,'#4a9e3a');b(177,22,6,2,'#9bd14b')
+  windowLight(140,89,6,8);doorway(167,111,11)
+  b(184,77,29,23,dark);b(186,79,25,15,'#497963')
+  for(let j=0;j<4;j++){
+   let x=186+6*j
+   b(x,86,5,9,dark);b(x+1,87,3,6,j%2?rose:amber);b(x+1,84,3,2,pale);p(x+1,88,milk)
+  }
+  b(182,94,33,5,dark);b(183,94,31,2,pale)
+  for(let i=0;i<12;i++){
+   let x=119+9*i,c=i%2?'#398c6a':'#fff1ac'
+   ball(x+4,76,5,5,dark);ball(x+4,75,4,4,c)
+   b(x,67,9,9,c);b(x,68,7,2,i%2?'#63bf6a':milk)
+  }
+  for(let x of [96,119,192]){
+   b(x-2,103,24,12,dark);b(x,104,20,9,'#b75e2f')
+   for(let j=0;j<3;j++)b(x,104+j*3,20,1,'#f9bd57')
+   for(let j=0;j<4;j++)orange(x+3+j*5,102-(j%2)*3,3)
+  }
+ }
+ function snowCabin(){
+  ball(173,111,65,8,land[1])
+  b(133,63,99,49,dark);b(136,66,93,43,'#ad5939')
+  for(let y=68;y<110;y+=6){b(136,y,93,2,'#793d41');b(136,y+2,93,1,'#e79753')}
+  b(206,23,14,36,dark);b(208,24,10,34,'#a86257')
+  for(let i=0;i<6;i++)b(208,24+5*i,10,2,'#774566')
+  b(203,21,20,5,dark);ball(213,20,11,3,milk)
+  poly([[174,28],[215,39],[243,76],[177,73]],dark)
+  poly([[174,30],[214,41],[240,72],[185,67]],'#91cde9')
+  poly([[174,30],[214,41],[235,63],[194,60]],milk)
+  for(let j=0;j<7;j++)ball(196+6*j,65+rand(4),6,4,'#d8f9ff')
+  poly([[165,20],[125,70],[205,70]],dark)
+  poly([[165,25],[132,68],[198,68]],'#b55e33')
+  for(let j=1;j<8;j++)b(165-4*j,29+5*j,8*j,2,'#d5925a')
+  b(132,69,72,4,dark)
+  for(let k of [-1,1]){
+   ln(162,23,162+k*44,71,dark,7);ln(163,22,163+k*44,70,'#477392',5)
+   ln(164,20,164+k*44,68,'#9ee3fc',4);ln(164,17,164+k*44,65,milk,5)
+   for(let j=0;j<10;j++)ball(165+k*(4*j+4),22+4*j+rand(3),5,3,milk)
+  }
+  ball(165,53,10,10,dark);ball(165,53,8,8,amber);ball(163,52,5,5,pale)
+  b(164,45,2,17,dark);b(157,52,17,2,dark)
+  for(let x of [144,188,217])windowLight(x,90,x===217?6:5,7)
+  doorway(166,111,11)
+  for(let j=0;j<13;j++)ball(129+j*9,110+rand(3),6,2+rand(2),milk)
+  for(let j=0;j<8;j++)b(119+j*12,74,2,2+rand(5),'#e8fcff')
+ }
+ function observatory(){
+  ball(170,109,65,9,land[0])
+  b(125,68,92,45,dark);b(128,71,86,39,'#8560b2');b(128,73,56,36,'#ae86da')
+  for(let y=74;y<109;y+=5){
+   b(129,y,84,1,'#684781')
+   for(let j=0;j<6;j++)b(130+j*13+rand(6),y-3,1,3,'#78549f')
+  }
+  for(let i=0;i<4;i++){let x=128+i*28;b(x-3,72,5,37,dark);b(x-2,72,2,35,'#e29650')}
+  for(let i=0;i<43;i++){
+   let w=round(44*sqrt(1-((i-42)/42)**2))
+   b(169-w-2,24+i,2*w+5,1,dark);b(169-w,24+i,2*w,1,'#4f3998')
+   b(169-w+2,24+i,w*1.5,1,'#325cb0')
+   b(169-w+3,24+i,w*.89,1,'#398cbc')
+   for(let f of [-.67,-.07,.65]){
+    let x=round(169+w*f)
+    b(x,24+i,3,1,'#503061');b(x,24+i,1,1,amber)
+   }
+  }
+  b(117,64,105,8,dark);b(119,65,101,4,'#e69549');b(120,65,100,2,'#fff39d')
+  for(let j=0;j<10;j++)b(123+j*10,69,3,2,'#85eff5')
+  for(let x of [141,196])windowLight(x,91,7,8)
+  doorway(168,110,11)
+  // Brass telescope.
+  for(let [x,y,u,v,w,col] of [[181,48,229,15,15,dark],[183,49,229,18,10,'#d9743d'],[184,48,229,17,8,'#ffbd4b'],[184,47,229,16,3,pale]])
+   ln(x,y,u,v,col,w)
+  ln(210,27,218,39,dark,4);ln(211,26,219,38,pale,2)
+  ln(224,14,234,29,dark,7);ln(226,14,236,29,'#ffca56',4);ln(229,14,239,29,'#7de5ff',3)
+  ball(169,18,9,9,'#58356d');ball(169,18,8,8,amber);ball(171,16,6,6,'#7353b9')
+  shine(173,15,3,pale)
+ }
+ function snowman(x,y){
+  ball(x,y,14,4,land[1]);ball(x,y-9,10,11,'#5592b3');ball(x,y-10,9,10,'#cfecfc');ball(x-2,y-12,7,7,milk)
+  ball(x,y-23,8,8,'#70adcf');ball(x,y-24,7,7,milk)
+  b(x-8,y-18,17,4,'#c73447');b(x+4,y-16,4,8,'#e85139');b(x-6,y-18,14,1,'#ffad56')
+  b(x-9,y-31,19,3,dark);b(x-5,y-38,11,8,dark);b(x-5,y-34,11,2,rose)
+  for(let u of [-4,3])b(x+u,y-26,2,2,dark)
+  b(x-5,y-23,6,2,'#f68d22');for(let u of [-12,-8])b(x-1,y+u,2,2,dark)
+ }
+ function flower(x,y){
+  if(luna){
+   let h=rand(6)+5
+   b(x,y-h,2,h,'#422970');b(x,y-h,1,h,pool)
+   ball(x,y-h,4,2,'#633491');ball(x,y-h-1,4,2,one([rose,pool,'#d084ff']));b(x-2,y-h-2,2,1,milk)
+  }else{
+   ln(x,y,x,y-6,ice?'#578cb7':'#658637')
+   ball(x,y-6,3,2,one([milk,pale,ice?'#8ec7ff':rose]));b(x-1,y-7,2,2,'#ef9139')
+  }
+ }
+ function staticLayer(){
+  cliffs();river()
+  fence(42,177,139,129,7);fence(276,100,397,158,8)
+  if(citrus){
+   for(let [x,y,h,r,col] of [[272,99,32,26,maple],[296,103,37,29,orchard],[65,165,41,23,maple],[100,148,42,33,orchard],[376,145,45,25,maple],[342,139,45,34,orchard],[47,184,33,20,orchard]])tree(x,y,h,r,col,col===orchard)
+   citrusBar()
+  }else if(ice){
+   for(let [x,y,h] of [[252,89,70],[284,105,87],[323,115,73],[77,166,101],[49,176,62],[111,142,64],[370,136,96],[401,147,53]])pine(x,y,h)
+   g.save();g.translate(-7,-7);snowCabin();g.restore()
+   snowman(334,139);snowman(70,214)
+  }else{
+   tree(307,109,42,28,mint);tree(375,144,41,31,lilac)
+   tree(66,169,47,27,mint);tree(100,141,40,29,lilac)
+   crystal(271,99,68,1);crystal(337,140,61,0);crystal(41,183,39,1)
+   observatory()
+  }
+  for(let [x,y,n] of [[54,193,6],[100,156,5],[293,112,5],[359,143,4],[402,170,2],[436,185,4],[408,209,5],[82,224,5],[137,248,8],[205,273,7],[278,275,6],[307,253,4],[396,224,4]]){
+   for(let j=0;j<n;j++){
+    let u=x+(j-n*.5)*4,v=y+rand(6)
+    if(far(u,v-5)){
+     bush(u,v,4+rand(3),ice?spruce:luna?mint:orchard)
+     flower(u,v+1)
+    }
+   }
+  }
+  fence(41,198,68,214,2);fence(108,232,144,249,3);fence(166,259,194,274,2);fence(263,282,303,263,3)
+  crystal(93,227,19,citrus?2:luna?1:0);crystal(312,263,17,luna?1:0)
+  for(let i=0;i<77;i++){
+   let x=21+rand(432);if(x>321&&x<373)continue
+   let y=front(x),l=4+rand(17)+(i%7===0?16:0)
+   if(!ice){
+    for(let k=0;k<l;k++){
+     let u=x+sin(k*.26+i)*1.6
+     b(u,y+k,2,1,luna?'#50339a':'#80402d')
+     if(k%4===0){
+      let a=k%8?1:-1
+      b(u+a*2-1,y+k,3,4,luna?'#396ca1':'#9a5e27')
+      b(u+a*2-1,y+k,2,2,luna?pool:amber)
+     }
+    }
+   }else{
+    let w=1+rand(3);for(let j=0;j<l;j++){
+     let r=round((1-j/l)*w)
+     b(x-r,y+j,2*r+1,1,'#9dd8fa');b(x-r,y+j,r,1,'#eaffff')
+    }
+   }
+  }
+  if(night){
+   g.save();g.globalCompositeOperation='source-atop'
+   b(0,0,480,380,luna?'#15175456':ice?'#16194c60':'#28124b6c');g.restore()
+  }
+  if(luna||night)for(let [x,y] of citrus?[[140,88],[167,89],[170,42]]:ice?[[137,83],[181,83],[210,83],[158,46],[159,83]]:[[141,90],[196,90],[168,89],[170,17]]){
+   ball(x,y,14,13,luna?'#7bd5ff30':'#ffad613f');ball(x,y,9,8,luna?'#b6c8ff46':'#ffca5c55')
+   b(x-2,y-2,5,5,luna?'#bdffff':'#fff9b6')
+  }
+ }
+ if(!cache[key]){
+  let tile=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(W,H):document.createElement('canvas')
+  tile.width=W;tile.height=H;g=tile.getContext('2d')
+  staticLayer();g=ctx;cache[key]=tile
+ }
+ g.save();g.imageSmoothingEnabled=false;g.drawImage(cache[key],0,0)
+ seed=15837
+ for(let i=0;i<43;i++){
+  let x=328+rand(34),y=falls(x),q=wrap(rng()+t*(ice?.34:luna?.49:.64)+sin(i)*.11)
+  if(ice&&x<338)continue
+  g.globalAlpha=(1-q)*.89;b(x+(ice?0:5*q*q),y+q*93,1,2+rand(11),water[4])
+ }
+ g.globalAlpha=1
+ if(ice)for(let j=0;j<8;j++){
+  let q=wrap(j*.356+t*.35)
+  g.globalAlpha=(1-q)*.67
+  ball(206+q*21+sin(8*q)*4,13-q*27,2+q*4,2+q*3,milk)
+ }
+ g.globalAlpha=1
+ for(let i=0;i<(ice?95:45);i++){
+  let q=wrap(rng()+t*(.08+.1*rng())),x=35+rand(401)+sin(t+i)*6
+  let y=luna?front(x)-q*153:39+q*208
+  if(!far(x,y))continue
+  g.globalAlpha=min(1,q*8,(1-q)*6)
+  if(ice){
+   if(i%8===0)shine(x,y,2,milk);else b(x,y,2,2,milk)
+  }else if(citrus){
+   b(x,y,2+round(sin(t*5+i)),2,'#cc4c28');b(x+2,y-1,3,2,i%2?'#ffd547':'#ff8433')
+  }else{
+   let size=round(1.6+sin(t*3+i)*1.6)
+   ball(x,y,size+2,size+2,'#fff7c32a')
+   shine(x,y,size,i%3?pool:pale)
+  }
+ }
+ g.globalAlpha=1
+ if(luna){
+  for(let i=0;i<3;i++){
+   let x=178+117*cos(t*.48+2*i),y=65+38*sin(t*.48+2*i)
+   for(let j=1;j<11;j++)b(x+j*sin(t*.48+2*i)*1.9,y-j*cos(t*.48+2*i)*.64,j>6?1:2,1,'#fffda39a')
+   ball(x,y,7,7,'#ffda652c');shine(x,y,3,pale)
+  }
+ }else if(citrus){
+  for(let i=0;i<3;i++){let a=(t*1.2+i/3)%1;g.globalAlpha=1-a
+   shine(158+i*11+4*sin(t+i),39-a*19,2,pale)}
+ }
+ g.restore()
+}
+
+const islandSheet=$('isleSheet'),L=labelOf
+let lastIsleFrame=-1000
+function islandSky(r,night){
+ bg.save()
+ const gradient=bg.createLinearGradient(0,0,0,W.height)
+ gradient.addColorStop(0,(night?['','#8f345c','#164384','#44277c']:['','#ffac63','#819ff0','#7658d6'])[r])
+ gradient.addColorStop(.78,(night?['','#ff8459','#5ce7e1','#cc6dec']:['','#ffe585','#f0fcff','#ffadd8'])[r])
+ bg.globalAlpha=night?.34:.49;bg.fillStyle=gradient;bg.fillRect(0,0,W.width,W.height);bg.restore()
+}
+function paintIsles(ms){
+ if(!islandSheet.open||ms-lastIsleFrame<170)return
+ lastIsleFrame=ms
+ const t=sceneClock(ms)
+ for(const canvas of islandSheet.querySelectorAll('[data-island]')){
+  const r=+canvas.dataset.island,g=canvas.getContext('2d')
+  g.clearRect(0,0,480,380)
+  if(r)farmRegion(g,t,false,0,r)
+  else giLandscape(g,t,false,0,.5)
+  if(regionCount(r)===36)koiFlag(g,t,r)
+  for(let i=0;i<5;i++){
+   const [x,y]=plotPoint([5,6,10,9,14][i])
+   gfIcon(g,x,y-7+Math.round(2*Math.sin(t*3+i)),i,0,t,1.2,r)
+  }
+ }
+}
+function sheet(title,body,back='',stat=''){
+ islandSheet.innerHTML='<div class="iskHead">'+(back?'<button data-a="'+back+'" aria-label="'+L('返回','Back')+'">‹</button>':'')+'<h2 id="isleTitle">'+title+'</h2>'+(stat?'<span>'+stat+'</span>':'')+'<button data-a="close" aria-label="'+L('关闭','Close')+'">×</button></div><div class="iskBody">'+body+'</div>'
+ icons(islandSheet)
+ if(!islandSheet.open)islandSheet.showModal()
+ lastIsleFrame=-1000;paintIsles(performance.now())
+}
+function islandMap(){
+ advance(Date.now())
+ const cards=islandNames.map((_,r)=>{
+  const unlocked=s.zones[r],ready=readyZone(r),now=s.isle===r
+  const todo=unlocked?[]:conditions(r),mature=localReady(r).length
+  const state=now?L('所在岛','Here'):unlocked?L('前往','Go'):ready?L('开岛','Unlock'):L('看条件','Goals')
+  const next=todo.find(x=>x[2]<x[3])
+  const desc=unlocked?(mature?L('可收获 ','Ready ')+mature:L('空田 ','Empty ')+fieldsIn(r).filter(i=>!s.plots[i]).length)
+       :ready?L('新岛赠送 2 块田','2 free fields'):!s.zones[r-1]?L('先解锁 ','Open ')+isleName(r-1):next?next[1]+' '+next[2]+'/'+next[3]:''
+  return `<button data-a="${unlocked?'visit':'gate'} ${r}" class="iskCard zone${r} ${now||ready?'now':''}">
+   <div class="iskScene"><canvas width="480" height="380" data-island="${r}"></canvas><b>${state} ›</b></div>
+   <div class="iskName"><strong>${regionCount(r)===36?'★ ':''}${isleName(r)}</strong><span>${desc}</span></div>
+   <div class="iskDesc">${L('土地','Fields')} ${fieldsIn(r).length}/16<span>${L('图鉴','Found')} ${regionCount(r)}/36</span></div></button>`
+ }).join('')
+ sheet(L('云海群岛','Cloud Islands'),'<div class="iskCards">'+cards+'</div><div class="iskFoot"><span>'+L('各岛作物同时生长，种子和花粉通用。','All islands grow together and share seeds and pollen.')+'</span><button data-a="atlas '+s.isle+'">'+L('图鉴','Album')+' ›</button></div>','',s.land+'/64 '+L('块田','fields'))
+}
+function listNeeds(rows){
+ return '<div class="iskNeeds">'+rows.map(([text,have,need])=>{
+  const ok=have>=need
+  return `<div class="${ok?'met':''}"><b>${ok?'✓':'·'}</b><div>${text}<i style="--progress:${Math.min(100,100*have/need)}%"></i></div><span>${num(have)} / ${num(need)}</span></div>`
+ }).join('')+'</div>'
+}
+function gate(r){
+ if(s.zones[r])return islandMap()
+ const rows=conditions(r).map(q=>q.slice(1))
+ if(!s.zones[r-1])rows.unshift([L('先解锁','Unlock ')+isleName(r-1),0,1])
+ const ready=readyZone(r)
+ sheet(isleName(r)+' · '+L('开岛条件','Island goals'),
+ `<div class="iskBanner zone${r}"><canvas width="480" height="380" data-island="${r}"></canvas>
+ <div><strong>${L('开岛赠送 2 块田','2 free fields')}</strong><p>${L('特产','Specialties')}</p>${fruitRows[r].map((_,n)=>fruitLabel(r,n)).join(' · ')}</div></div>`
+ +listNeeds(rows)+`<div class="iskFoot"><button data-a="atlas ${r}">${L('查看图鉴','Album')}</button><button class="iskGo" data-a="open ${r}" ${ready?'':'disabled'}>${ready?L('解锁并前往','Unlock & go'):L('尚未达成','Locked')}</button></div>`,'map')
+}
+function openAtlas(r){
+ const tabs=islandNames.map((_,i)=>`<button data-a="atlas ${i}" aria-pressed="${r===i}">${isleName(i)}<small>${regionCount(i)}/36</small></button>`).join('')
+ const rows=fruitRows[r].map((_,n)=>`<strong>${fruitLabel(r,n)}</strong>`+kinds.map((kind,k)=>{
+  const found=visits(r,n,k),target=recipeFor(r,n,k),inField=!found&&target.pending!=null
+  const cls=found?'found k'+k:inField?'waiting':target.ok?'available':'missing'
+  const text=found?L('已收获 ','Harvests ')+found:inField?L('已播种','Planted'):target.ok?L('可培育','Ready to grow'):L('未收集','Missing')
+  const label=fruitLabel(r,n)+' · '+L(kind,qualityEN[k])+' · '+text
+  return `<button class="${cls}" data-a="recipe ${r} ${n} ${k}" aria-label="${label}" title="${label}">${found?plotIcon(n,k,r):inField?'◷':target.ok?'+':'?'}</button>`
+ }).join('')).join('')
+ const tip=!s.zones[r]?L('开岛后可种植这里的特产。','Unlock this island to grow its fruit.'):regionCount(r)===36?L('★ 本岛图鉴已集齐，已升起锦鲤旗！','★ Complete! Your koi flag is flying.'):L('点暗格看配方，集齐本岛 36 格升起锦鲤旗。','Tap for recipes. Collect all 36 to fly a koi flag.')
+ sheet(L('变异图鉴','Crop album'),`<div class="iskTabs">${tabs}</div>
+ <div class="iskGrid"><strong>${L('作物','Fruit')}</strong>${kinds.map((name,k)=>'<b>'+L(name,['Base','Giant','Ice','Prism','Gold','Star'][k])+'</b>').join('')}${rows}</div>
+ <div class="iskLegend"><span><i>?</i> ${L('未收集','Missing')}</span><span><i>+</i> ${L('可培育','Ready')}</span><span><i>◷</i> ${L('田里已有','In field')}</span></div>
+ <div class="iskFoot"><span>${tip}</span><button data-a="${s.zones[r]?'map':'gate '+r}">${s.zones[r]?L('群岛','Islands'):L('开岛条件','Goals')} ›</button></div>`,'',totalCount()+'/144')
+}
+function recipe(r,n,k,changed=false){
+ const x=recipeFor(r,n,k),found=visits(r,n,k),pending=x.pending!=null,locked=!s.zones[r]
+ const title=L(kinds[k],qualityEN[k])+' '+fruitLabel(r,n)
+ let hint='',act='',body=''
+ if(found){
+  hint=L('已收获 '+found+' 次 · 图鉴已点亮','Harvested '+found+' times · Collected')
+  act=`<button class="iskGo" data-a="atlas ${r}">${L('回到图鉴','Album')}</button>`
+ }else if(locked){
+  hint=L('解锁'+isleName(r)+' 后可培育。','Unlock '+isleName(r)+' to grow this fruit.')
+  act=`<button class="iskGo" data-a="gate ${r}">${L('开岛条件','Goals')}</button>`
+ }else if(pending){
+  hint=L('第 '+fieldNumber(x.pending)+' 块田已有这株作物，收获后点亮。','Already planted in field '+fieldNumber(x.pending)+'. Harvest to collect.')
+  act=`<button class="iskGo" data-a="visit ${r} ${x.pending}">${L('查看田块','View field')}</button>`
+ }else{
+  hint=r&&k>=4?L('首次获得该品质需要定向培育，之后可自然变异。','Grow this quality once with a recipe to unlock natural mutations.'):L('可自然长出，也可按配方定向培育。','Grow naturally or follow this recipe.')
+  body=listNeeds(x.needs)
+  const lack=n===5&&!s.bag[5]
+  const explain=changed?L('种子价格有变化，请重新确认。','Seed price changed. Please check again.'):x.land==null?L('本岛没有空地，先收获或开垦。','Harvest or clear a field first.'):lack?L('杂交种子需要两种不同花粉。','Breed a seed from two kinds of pollen.'):!x.ok?L('收获同类作物得花粉，货运列车带回木材和砖块。','Harvest for pollen. Send trains for wood and bricks.'):L('播种消耗所列材料和一粒种子，收获时点亮。','Uses the materials and one seed. Harvest to collect.')
+  body+='<div class="iskInfo">'+explain+'</div>'
+  const left=x.land==null?['visit '+r,L('去田里','Fields')]:lack?['mix '+r,L('去杂交','Breed')]:['atlas '+r,L('回到图鉴','Album')]
+  act=`<button data-a="${left[0]}">${left[1]}</button><button class="iskGo" data-a="sow ${r} ${n} ${k} ${x.need}" ${x.ok?'':'disabled'}>${L('定向播种','Grow')+(x.need?' · '+x.need+L(' 金币',' coins'):'')}</button>`
+ }
+ sheet(isleName(r)+' · '+(found?L('收集记录','Collection'):L('培育配方','Recipe')),
+ `<div class="iskHero">${plotIcon(n,k,r)}<div><strong>${title}</strong><div>${hint}</div></div></div>${body}<div class="iskFoot">${act}</div>`,'atlas '+r)
+}
+function sowRecipe(r,n,k,shown){
+ advance(Date.now())
+ const x=recipeFor(r,n,k)
+ if(!x.ok||x.need!==shown)return recipe(r,n,k,x.need!==shown)
+ enterFields(r,x.land);seed=n;ui()
+ action(false,k,x)
+ if(s.plots[x.land]?.aim!==k)return recipe(r,n,k,true)
+ islandSheet.close()
+}
+islandSheet.onclick=e=>{
+ if(e.target===islandSheet){
+  const box=islandSheet.getBoundingClientRect()
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)return islandSheet.close()
+ }
+ const target=e.target.closest('button[data-a]')
+ if(!target||target.disabled)return
+ const [a,...params]=target.dataset.a.split(' '),[r,n,k,fee]=params.map(Number)
+ if(a==='close')islandSheet.close()
+ if(a==='map')islandMap()
+ if(a==='gate')gate(r)
+ if(a==='open'&&discover(r))islandSheet.close()
+ if(a==='atlas')openAtlas(r)
+ if(a==='recipe')recipe(r,n,k)
+ if(a==='sow')sowRecipe(r,n,k,fee)
+ if(a==='visit'||a==='mix'){
+  islandSheet.close();enterFields(r,n);refresh()
+  if(a==='mix')mix()
+ }
+}
+$('isleGo').onclick=islandMap
+function koiFlag(ctx,t,r){
+ const colors=[['#fb5948','#be383f'],['#ffb637','#db6326'],['#58deef','#3974cc'],['#ec94fc','#8650ca']][r]
+ const ink='#453046',cream='#fff4bc'
+ const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+ ctx.save();ctx.translate(130,61)
+ box(-2,1,4,67,ink);box(-1,1,2,66,'#f5b661')
+ box(-4,-2,8,5,ink);box(-2,-4,4,9,ink);box(-2,-2,4,5,'#ffc730');box(-1,-2,2,2,cream)
+ for(let j=0;j<7;j++){
+  box(-1-j,9-j*.6,1,2,ink)
+  box(-1-j,9+j*.75,1,2,ink)
+ }
+ for(let i=0;i<30;i++){
+  const y=10+Math.round(Math.sin(t*4-i*.22)*i*.13)
+  const rad=i<5?5:i<12?6:i<24?Math.round(6-(i-12)*.28):3+i-24
+  const x=-7-i,edge=i===0||i===29
+  box(x,y-rad,1,2*rad+1,ink)
+  if(!edge){
+   box(x,y-rad+1,1,rad*2-1,i<3?cream:colors[0])
+   box(x,y+1,1,rad-1,i<3?cream:colors[1])
+   if(i>9&&i<22){let a=(i-10)%5;box(x,y-3+(a===2?2:a===1||a===3?1:0),1,2,cream)}
+  }
+  if(i>25)box(x,y-i+26,1,(i-26)*2+1,'#fff3be')
+ }
+ box(-15,6,5,5,ink);box(-14,7,3,3,'white');box(-13,8,2,2,ink)
+ for(let j=0;j<3;j++){
+  const a=t*2.3+j*2.1,u=-32+10*j,v=-2+4*Math.sin(a)
+  if(Math.sin(a)>0){box(u-2,v,5,1,cream);box(u,v-2,1,5,'#fff7cc')}
+ }
+ ctx.restore()
+}
 
 const journey=(()=>{
 // The sunrise island. The opaque landscape is tiled once, with the weather and mill above it.
@@ -6487,7 +7692,7 @@ function info(){
  if(staleBook){x.textContent=tr('其他页面已领取奖励，请刷新','Refresh to sync with your other tab.');return}
  if(!canStore){x.textContent=tr('自动保存不可用，请在游戏内导出存档','Cannot save here. Export a copy in game.');return}
  x.innerHTML=j.started?
-  `<span>${tr('上次','Last')} · ${zoneName(j.scene)}</span><em></em>${tile('spade')}${s.land}/16<em></em>${tile('coin')}${num(s.cash)}`:
+  `<span>${tr('上次','Last')} · ${zoneName(j.scene)}</span><em></em>${tile('spade')}${s.land}/64<em></em>${tile('coin')}${num(s.cash)}`:
   `<svg width="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3H14L17 6V17H3Z M7 3V8H13V3 M7 17V11H13V17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>${tr('进度自动保存在本机','Saved on this device')}`
  paintTiles(x)
 }
@@ -6633,13 +7838,13 @@ function go(id){
  }
  let ripeId=order.slice(0,s.land).find(i=>s.plots[i]?.g===1)
  if((id!=='sow'||free()==null)&&ripeId!=null){
-  selected=ripeId;ui();guide('action',tr('已选中成熟作物，出售或入库都算收获。','Sell or store the selected crop.'));return
+  enterFields(isleOf(ripeId),ripeId);ui();guide('action',tr('已选中成熟作物，出售或入库都算收获。','Sell or store the selected crop.'));return
  }
  if((id==='sow'||!s.plots.some(Boolean))&&free()!=null){
   selected=free();const n=s.bag.findIndex(k=>k>0)
   pickSeed(n<0?0:n);guide('action',tr('空地已经选好，点击播种。','The field is ready. Plant a seed.'));return
  }
- selected=s.plots.findIndex(Boolean);ui();guide('water',tr('等作物成熟后再收获，浇水可以加速。','Water your crops and wait for the harvest.'))
+ let waiting=s.plots.findIndex(Boolean);if(waiting>=0)enterFields(isleOf(waiting),waiting);ui();guide('water',tr('等作物成熟后再收获，浇水可以加速。','Water your crops and wait for the harvest.'))
 }
 function nav(event){
  let b=event.target.closest('[data-nav]')
@@ -6702,6 +7907,7 @@ journey.init()
 if(transferred)note('庄园已接回，点击「小镇」开启第一趟运输。',3700)
 setInterval(()=>{let ready=s.plots.map(p=>p?.g===1),old=s.stock;advance(Date.now());stock();if(old!==s.stock)buttons()
 let newly=ix.filter(i=>!ready[i]&&s.plots[i]?.g===1)
+if(!newly.length&&s.plots.some((p,i)=>!ready[i]&&p?.g===1))save()
 if(newly.length){ding(784);for(let i of newly)burst(i,'bloom');save()}ui()},450)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else wake()})
 window.addEventListener('pagehide',save)
@@ -6710,7 +7916,7 @@ let liveHandle=0
 function frame(ms){
 liveHandle=requestAnimationFrame(frame)
 if(ms-last<(reduce?52:30))return
-last=ms;journey.frame(sceneClock(ms),ms);if(journey.home())return;render(ms);animatedCards(sceneClock(ms),ms);market.paint(sceneClock(ms),ms);portTick()
+last=ms;journey.frame(sceneClock(ms),ms);paintIsles(ms);if(journey.home())return;render(ms);animatedCards(sceneClock(ms),ms);market.paint(sceneClock(ms),ms);portTick()
 }
 function startMotion(){
 cancelAnimationFrame(liveHandle);last=-1000;liveHandle=requestAnimationFrame(frame)
@@ -6727,11 +7933,11 @@ printing=true;W.width=screenW=560;W.height=screenH=420
 render(t)
 g.fillStyle='#fff1cb';g.fillRect(0,0,1440,1080)
 g.drawImage(W,20,20,1400,980);g.drawImage(C,120,27,1200,950)
-g.fillStyle='#69412c';g.font='bold 31px "Microsoft YaHei",sans-serif';g.fillText(inTown?'奇迹庄园　·　云海小镇':grazing?'奇迹庄园　·　云朵牧场':'奇迹庄园　·　云海风铃岛',45,1051)
+g.fillStyle='#69412c';g.font='bold 31px "Microsoft YaHei",sans-serif';g.fillText(inTown?'奇迹庄园　·　云海小镇':grazing?'奇迹庄园　·　云朵牧场':'奇迹庄园　·　'+islandNames[s.isle],45,1051)
 g.textAlign='right';g.font='26px "Microsoft YaHei",sans-serif'
 g.fillText(sky[weather(dt)]+'　/　'+new Date(dt).toLocaleDateString('zh-CN'),1395,1050)
 }finally{printing=false;resize();render(t)}
-modal(inTown?'云海小镇明信片':grazing?'牧场明信片':'风铃岛明信片','<div id="shot"></div><button class="mainbtn export" id="downloadPic">保存明信片 · PNG</button>')
+modal(inTown?'云海小镇明信片':grazing?'牧场明信片':isleName(s.isle)+'明信片','<div id="shot"></div><button class="mainbtn export" id="downloadPic">保存明信片 · PNG</button>')
 postcard.className='postcard';$('shot').appendChild(postcard)
 $('downloadPic').onclick=()=>{let a=document.createElement('a');a.download='奇迹庄园-'+Date.now()+'.png';a.href=postcard.toDataURL();a.click()}}
 
