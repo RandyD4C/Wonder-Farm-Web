@@ -29,7 +29,7 @@ let last = -1000
 let liveHandle = 0
 function frame(ms) {
   liveHandle = requestAnimationFrame(frame)
-  if (ms - last < (reduce ? 52 : 30)) return
+  if (journey.home() && ms - last < (reduce ? 52 : 30)) return
   last = ms
   journey.frame(sceneClock(ms), ms)
   paintIsles(ms)

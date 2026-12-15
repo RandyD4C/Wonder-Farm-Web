@@ -143,7 +143,22 @@ function tThumb(cv, k, t = 1.2) {
     g.restore()
   } else townBuilding(g, 40, cv.height - 17, k, t, false, 0)
 }
+// Road markings depend on the tile index, and junctions change when a neighbor is edited.
+const roadTiles = new Map()
 function tRoadShape(g, x, y, k, night, bridge) {
+  const key = k * 2 + Number(night)
+  let tile = roadTiles.get(key)
+  if (!tile) {
+    tile = document.createElement('canvas')
+    tile.width = 80
+    tile.height = 48
+    paintRoadTile(tile.getContext('2d'), 40, 24, k, night, bridge)
+    roadTiles.set(key, tile)
+  }
+  g.drawImage(tile, x - 40, y - 24)
+}
+
+function paintRoadTile(g, x, y, k, night, bridge) {
   let [a, b] = [k % 12, Math.floor(k / 12)],
     mid = night ? '#a29384' : '#edcb92',
     edge = night ? '#69505a' : '#b98858'

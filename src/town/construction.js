@@ -48,7 +48,8 @@ function tCatalog() {
 function tPosView() {
   tView.x = Math.max(-460, Math.min(460, tView.x))
   tView.y = Math.max(-10, Math.min(480, tView.y))
-  $('zoomText').textContent = Math.round((tView.z / 0.5) * 100) + '%'
+  const zoom = Math.round((tView.z / 0.5) * 100) + '%'
+  if ($('zoomText').textContent !== zoom) $('zoomText').textContent = zoom
 }
 function tFocus(i) {
   if ($('modal').open) closeModal()
@@ -116,6 +117,7 @@ function tPaintRoad(i) {
     return note('只能在绿地上铺路，铁路和桥梁固定。')
   T.grid[i] = T.grid[i]?.k === 'road' ? null : { k: 'road' }
   pathState = null
+  roadTiles.clear()
   tSel = i
   tFlash(i)
   townCommit()

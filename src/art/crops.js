@@ -943,6 +943,35 @@ function gfIcon(ctx, x, y, n, k = 0, t = 0, scale = 1, region = 0) {
   }
   ctx.restore()
 }
+// Wind and growth select discrete leaf shapes. Keep placement and sway live.
+const cropLeaves = new Map()
+function cropLeaf(w, d, r) {
+  const key = w + '/' + d + '/' + r
+  let tile = cropLeaves.get(key)
+  if (tile) return tile
+
+  tile = document.createElement('canvas')
+  tile.width = w * 2
+  tile.height = (w + abs(r)) * 2
+  const g = tile.getContext('2d')
+  g.translate(w, tile.height / 2)
+  const px = (x, y, width, height, color) => rect(g, x, y, width, height, color)
+  for (let i = 0; i < w; i++) {
+    let q = i / (w - 1),
+      h = round(w * 0.26 * Math.sin(Math.PI * q))
+    let ly = round(-q * r - Math.sin(Math.PI * q) * (w * 0.13)),
+      lx = i * d
+    px(lx, ly - h - 1, 1, h * 2 + 3, '#164437')
+    if (i === 0 || i === w - 1) continue
+    px(lx, ly - h, 1, h * 2 + 1, '#39823b')
+    px(lx, ly - h, 1, h, q < 0.38 ? '#5fae3e' : '#9bd649')
+    if (h > 2) px(lx, ly, 1, 1, '#205c36')
+    if (i > w * 0.5 && i < w * 0.77) px(lx, ly - h, 1, 1, '#daee69')
+  }
+  cropLeaves.set(key, tile)
+  return tile
+}
+
 function gfCrop(ctx, x, y, p, t = 0, selected = false) {
   if (!p) return
   const { sin, cos, round, abs } = Math,
@@ -977,18 +1006,8 @@ function gfCrop(ctx, x, y, p, t = 0, selected = false) {
   px(-rw + 4, 5, rw * 2 - 8, 2, '#3d1d392a')
   px(-rw + 5, 1, rw * 2 - 10, 3, '#32172c66')
   const leaf = (x, y, w, d, r) => {
-    for (let i = 0; i < w; i++) {
-      let q = i / (w - 1),
-        h = round(w * 0.26 * Math.sin(PI_local * q))
-      let ly = round(y - q * r - Math.sin(PI_local * q) * (w * 0.13)),
-        lx = x + i * d
-      px(lx, ly - h - 1, 1, h * 2 + 3, '#164437')
-      if (i === 0 || i === w - 1) continue
-      px(lx, ly - h, 1, h * 2 + 1, '#39823b')
-      px(lx, ly - h, 1, h, q < 0.38 ? '#5fae3e' : '#9bd649')
-      if (h > 2) px(lx, ly, 1, 1, '#205c36')
-      if (i > w * 0.5 && i < w * 0.77) px(lx, ly - h, 1, 1, '#daee69')
-    }
+    const tile = cropLeaf(w, d, r)
+    ctx.drawImage(tile, x - w, y - tile.height / 2)
   }
   const PI_local = Math.PI
   if (g < 0.29) {

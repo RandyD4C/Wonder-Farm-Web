@@ -9,8 +9,7 @@ function townDraw(t, ms, night, w) {
   g.translate(-cam.x, -cam.y)
   townGround(g, t, night, w)
   townWaterlife(g, t, night)
-  let roads = [],
-    actors = [],
+  let actors = [],
     tgt = tCandidate >= 0 ? tCandidate : tHover
   for (let id of tTiles) {
     let b = T.grid[id],
@@ -19,10 +18,7 @@ function townDraw(t, ms, night, w) {
       townTrack(g, x, y, night, isWater(id))
       continue
     }
-    if (b?.k === 'road') {
-      tRoadShape(g, x, y, id, night, isWater(id))
-      roads.push(id)
-    }
+    if (b?.k === 'road') tRoadShape(g, x, y, id, night, isWater(id))
     if (
       !printing &&
       ((tChoice && tEmpty(id)) ||

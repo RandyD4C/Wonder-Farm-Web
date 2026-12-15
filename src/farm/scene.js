@@ -8,29 +8,48 @@ const ix = sortedFields(s.isle)
 function px(x, y, w, h, col) {
   rect(c, x, y, w, h, col)
 }
-function diamond(x, y, h, col) {
+
+function diamond(x, y, h, col, ctx = c) {
   for (let j = -h; j <= h; j++) {
     let w = 2 * (h - abs(j))
-    px(x - w, y + j, 2 * w + 2, 1, col)
+    rect(ctx, x - w, y + j, 2 * w + 2, 1, col)
   }
 }
+
+// The soil pattern repeats every four plots, with wet and dry palettes.
+const soilTiles = new Map()
+function soilTile(i, wet) {
+  const key = (i % 4) * 2 + Number(wet)
+  let tile = soilTiles.get(key)
+  if (tile) return tile
+
+  tile = document.createElement('canvas')
+  tile.width = 78
+  tile.height = 41
+  const g = tile.getContext('2d')
+  const x = 38, y = 19
+  diamond(x, y + 2, 19, '#6c4027', g)
+  diamond(x, y, 19, '#e8a457', g)
+  diamond(x, y, 17, wet ? '#5f3c30' : '#99502f', g)
+  for (let a = -3; a <= 3; a++)
+    for (let j = -3; j <= 3; j++) {
+      let u = x + a * 5 + j * 4 - 2,
+        v = y + a * 2 - j * 2,
+        light = (j + 9) % 2
+      rect(g, u, v, 6, 2, wet ? (light ? '#724533' : '#693c32') : light ? '#ad6136' : '#ba7140')
+      if ((j * a + i) % 4 === 0) rect(g, u + 1, v, 2, 1, wet ? '#a37556' : '#da8e54')
+    }
+  soilTiles.set(key, tile)
+  return tile
+}
+
 function field(i, t, night) {
   let [x, y] = plotPoint(i),
     sel = selected === i,
     over = hover === i,
     p = s.plots[i]
   if (owned(i)) {
-    diamond(x, y + 2, 19, '#6c4027')
-    diamond(x, y, 19, '#e8a457')
-    diamond(x, y, 17, p?.wet ? '#5f3c30' : '#99502f')
-    for (let a = -3; a <= 3; a++)
-      for (let j = -3; j <= 3; j++) {
-        let u = x + a * 5 + j * 4 - 2,
-          v = y + a * 2 - j * 2,
-          light = (j + 9) % 2
-        px(u, v, 6, 2, p?.wet ? (light ? '#724533' : '#693c32') : light ? '#ad6136' : '#ba7140')
-        if ((j * a + i) % 4 === 0) px(u + 1, v, 2, 1, p?.wet ? '#a37556' : '#da8e54')
-      }
+    c.drawImage(soilTile(i, !!p?.wet), x - 38, y - 19)
     if (!p && !printing) {
       px(x - 5, y - 1, 11, 3, '#f6d795')
       px(x - 1, y - 5, 3, 11, '#f6d795')
