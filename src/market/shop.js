@@ -369,18 +369,39 @@ const market = (() => {
     door.title = '云朵商城 · ' + num(wallet.gems) + ' 钻石'
   }
   function draw(t) {
+    const eventPet = preview && goods[preview].slot === 'pet' ? '' : farmClub.worn('pet')
     const pet = preview && goods[preview].slot === 'pet' ? preview : wallet.wear.pet
     const fx = preview && goods[preview].slot === 'fx' ? preview : wallet.wear.fx
-    if (!pet && !fx) return
+    const bells = farmClub.worn('decor')
+    if (!pet && !fx && !eventPet && !bells) return
     c.save()
     c.imageSmoothingEnabled = false
     if (inTown) c.scale(2, 2)
     if (fx) scenery(t, fx)
-    if (pet) companion(t, pet)
+    if (bells && !inTown && !grazing) {
+      for (let j = 0; j < 2; j++) {
+        for (let k = 0; k <= 86; k++) {
+          const x = j ? 475 - k : 5 + k
+          const y = 145 + k * 0.65 + sin(k * PI / 86) * 12
+          rect(c, x, y, 2, 2, '#604376')
+          if (k % 21 === 0) {
+            lantern(c, x, y + 10, .34, t + j + k)
+            shine(c, x + 6, y + 8, round(1.4 + sin(t * 3 + k)), '#fff6ae')
+          }
+        }
+      }
+    }
+    if (eventPet) {
+      const x = 319 + 42 * sin(t * .62), y = 54 + 6 * cos(t * 1.9)
+      oval(c, x, 81, 18, 4, '#4d3d682f')
+      for (let j = 0; j < 4; j++)
+        shine(c, x + 27 * cos(t + j * 1.57), y + 21 * sin(t + j * 1.57), 1 + round(sin(t * 3 + j)), '#fff6ad')
+      drawClubSprite(c, eventPet, x, y, t, 1)
+    } else if (pet) companion(t, pet)
     c.restore()
   }
   function art(el, t) {
-    for (let cv of el.querySelectorAll('canvas:not(#liveLook)')) {
+    for (let cv of el.querySelectorAll('canvas:not(#liveLook):not([data-club-art])')) {
       const g = cv.getContext('2d')
       g.imageSmoothingEnabled = false
       g.clearRect(0, 0, cv.width, cv.height)
@@ -417,7 +438,9 @@ const market = (() => {
   }
   function log(delta, type, i) {
     wallet.gems += delta
-    wallet.records.unshift({ at: Date.now(), type, i, delta, balance: wallet.gems })
+    const record = { at: Date.now(), type, i, delta, balance: wallet.gems }
+    if (type === 'topup' || type === 'first') record.currency = 'RM'
+    wallet.records.unshift(record)
     wallet.records.length = Math.min(80, wallet.records.length)
     updateDoor()
     save()
@@ -456,11 +479,11 @@ const market = (() => {
  <span class="price ${using(id) ? 'worn' : ''}">${state || gem + num(cost)}</span></span></button>`
   }
   function packCard({ price, base, gift, name }, i) {
-    return `<button class="packCard pack${i}" data-m="pack:${i}" aria-label="模拟充值 ${price} 元，获得 ${base + gift} 钻石">
+    return `<button class="packCard pack${i}" data-m="pack:${i}" aria-label="模拟充值 RM ${price}，获得 ${base + gift} 钻石">
  <strong>${name}</strong>${diamonds(i + 1)}
  <span class="packSum">${num(base + gift)} <small>钻石</small></span>
  <small>${gift ? base + ' ＋ 赠 ' + gift : '基础档'}</small>
- <span class="mallButton mint">模拟 ¥${price}</span></button>`
+ <span class="mallButton mint">模拟 RM ${price}</span></button>`
   }
   function emptyList(history) {
     return `<div class="emptyShop">${history ? diamonds(1) : product('panda')}<div><b>${history ? '暂无收支记录' : '还没有收藏的装扮'}</b>
@@ -469,15 +492,16 @@ const market = (() => {
   }
   function ledger() {
     const rows = wallet.records
-      .map(({ at, type, i, delta, balance }) => {
+      .map(({ at, type, i, delta, balance, currency }) => {
+        if (type.startsWith('club-')) return clubPanel.ledger(at, type, delta, balance)
         const incoming = type === 'topup' || type === 'first'
-        const earned = type === 'daily' || type === 'quest'
+        const earned = type === 'daily' || type === 'quest' || type === 'pasture'
         let name = earned
           ? type === 'daily'
             ? '七日签到'
-            : '新手任务'
+            : type === 'pasture' ? labelOf('牧场伙伴回礼', 'Ranch pal gift') : '新手任务'
           : incoming
-            ? '模拟充值 ¥' + packs[i].price + (type === 'first' ? ' · 赠金冠小鸡' : '')
+            ? '模拟充值 ' + (currency === 'RM' ? 'RM ' : '¥') + packs[i].price + (type === 'first' ? ' · 赠金冠小鸡' : '')
             : '购买 · ' + goods[i].name
         let stamp = new Date(at).toLocaleString('zh-CN', {
           month: '2-digit',
@@ -496,10 +520,11 @@ const market = (() => {
   }
   function contents() {
     if (tab === 'ledger') return ledger()
-    if (tab === 'topup') return hero() + `<div class="packGrid">${packs.map(packCard).join('')}</div>`
+    if (tab === 'topup') return hero() + clubPanel.promos() + `<div class="packGrid">${packs.map(packCard).join('')}</div>`
     const items = tab === 'shop' ? Object.keys(goods).filter((id) => goods[id].cost) : wallet.owned
     return (
-      hero() + (items.length ? `<div class="mallGrid">${items.map(card).join('')}</div>` : emptyList(false))
+      (tab === 'shop' ? clubPanel.promos() : hero() + clubPanel.wardrobeLink()) +
+      (items.length ? `<div class="mallGrid">${items.map(card).join('')}</div>` : emptyList(false))
     )
   }
   function page(dest, keep = false) {
@@ -516,6 +541,7 @@ const market = (() => {
   <div id="mallScroll">${contents()}</div>
   <div class="mallFoot">${returnItem ? `<button data-m="item:${returnItem}">‹ 返回${goods[returnItem].name}</button>` : ''}${tab === 'topup' || tab === 'ledger' ? '本地模拟 · 不连接支付平台' : tab === 'owned' ? '点击装扮即可使用或卸下' : '点击商品预览 · 三个场景通用'}</div>`
     art(mall, sceneClock(performance.now()))
+    clubPanel.paint(performance.now(), true)
     if (!mall.open) mall.showModal()
     $('mallScroll').scrollTop = pos
     if (!trade.open) mall.querySelector('[aria-pressed=true]').focus({ preventScroll: true })
@@ -569,6 +595,7 @@ const market = (() => {
     )
   }
   function purchase(buy) {
+    if (staleBook || olderJournal()) return note(labelOf('存档已更新，请刷新。', 'Reload to sync your save.'))
     const id = preview
     if (!id || !trade.open) return
     let item = goods[id]
@@ -578,6 +605,8 @@ const market = (() => {
     } else if (!has(id)) return
     const equip = buy || !using(id)
     wallet.wear[item.slot] = equip ? id : ''
+    if (equip && item.slot === 'pet') delete farmClub.state.wear.pet
+    bookState.revision++
     if (buy) log(-item.cost, 'buy', id)
     else save()
     returnItem = ''
@@ -600,7 +629,7 @@ const market = (() => {
     openTrade(
       '确认模拟充值',
       `<div class="packAsk">
- ${diamonds(i + 1)}<h3>${name} · ¥${price}</h3>
+ ${diamonds(i + 1)}<h3>${name} · RM ${price}</h3>
  <p>获得 <b>${total} 钻石</b>${gift ? '（含赠送 ' + gift + '）' : ''}</p>
  <p>余额　${num(wallet.gems)} → ${num(wallet.gems + total)} 钻石</p>
  ${has('chick') ? '' : `<div class="packBonus">${product('chick')}首次模拟充值赠送金冠小鸡</div>`}
@@ -609,6 +638,7 @@ const market = (() => {
     )
   }
   function completePack() {
+    if (staleBook || olderJournal()) return note(labelOf('存档已更新，请刷新。', 'Reload to sync your save.'))
     if (!trade.open || pending < 0) return
     const i = pending,
       { base, gift } = packs[i],
@@ -616,6 +646,7 @@ const market = (() => {
       total = base + gift
     pending = -1
     if (first) wallet.owned.push('chick')
+    bookState.revision++
     log(total, first ? 'first' : 'topup', i)
     page('topup', true)
     chime([523, 659, 784, 1047, 1319, 1568])
@@ -635,6 +666,10 @@ const market = (() => {
     if (!b || b.disabled || !event.currentTarget.contains(b)) return
     const [action, value] = b.dataset.m.split(':')
     switch (action) {
+      case 'club':
+        exitShop()
+        clubPanel.open(value, tab)
+        break
       case 'page':
         page(value)
         break
@@ -694,5 +729,5 @@ const market = (() => {
   window.addEventListener('hashchange', landing)
 
   updateDoor()
-  return { landing, draw, paint, earn: (amount, type) => log(amount, type, 0), drawGem: diamondArt }
+  return { landing, draw, paint, page, earn: (amount, type) => log(amount, type, 0), drawGem: diamondArt }
 })()

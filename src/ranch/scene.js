@@ -8,6 +8,7 @@ function ranchClick(x, y) {
   let t = sceneClock(performance.now()),
     hit = -1,
     best = 1.25
+  if (pastureUI.petAt(x, y, t)) return
   for (let i of [5, 2, 1, 4, 0, 3]) {
     let [u, v] = barnAt(i, t),
       k = animalType(i),
@@ -40,6 +41,7 @@ function ranchScene(t, ms, night, w) {
     let happy = petFx.some((e) => e.i === i && ms - e.t < 650)
     ranchAnimal(c, x, y, type, t, happy ? 'happy' : mode, i, Math.cos(t * 0.76 + i * 2.5) >= 0 ? 1 : -1)
     if (printing) continue
+    if (a.treat) pastureUI.doubleBadge(x + 16, y - (type ? 48 : 34))
     let h = y - (type ? 57 : 43) + round(1.6 * sin(t * 3 + i))
     if (mode === 'ready' || mode === 'hungry') {
       let color = mode === 'ready' ? '#fff19e' : '#fff8dd'
@@ -59,6 +61,7 @@ function ranchScene(t, ms, night, w) {
       )
     }
   }
+  pastureUI.drawPal(t, ms)
   if (w === 1 || w === 2 || w === 3)
     for (let i = 0; i < 62; i++)
       px(

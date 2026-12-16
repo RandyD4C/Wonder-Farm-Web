@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createHash, randomBytes } = require('node:crypto')
 const { DatabaseSync } = require('node:sqlite')
+const visits = require('./src/social/visit.js')
 
 const root = fs.realpathSync(__dirname)
 // Keep scores outside the website and Git checkout, even if the site is later served statically.
@@ -31,6 +32,14 @@ function cleanProfile(data) {
 
   // Only these fields ever leave the browser for a leaderboard profile.
   const profile = { name, avatar, album, best: null }
+  if (data.frame !== undefined) {
+    if (!visits.validFrame(data.frame)) throw new ApiError()
+    profile.frame = data.frame
+  }
+  if (data.visit !== undefined) {
+    if (!visits.valid(data.visit)) throw new ApiError()
+    profile.visit = data.visit
+  }
   if (typeof data.cardId === 'string' && /^c[a-f0-9]{12}$/.test(data.cardId)) profile.cardId = data.cardId
   if (best !== null) {
     const { w, n, k, r } = best ?? {}
@@ -94,7 +103,7 @@ function openStore(file) {
   const weights = board('weight')
   const albums = board('unlocked')
   const publicPlayer = (row) => {
-    const { cardId, ...publicInfo } = JSON.parse(row.profile)
+    const { cardId, visit, ...publicInfo } = JSON.parse(row.profile)
     return { id: row.id, ...publicInfo }
   }
 
@@ -111,8 +120,8 @@ function openStore(file) {
     if (me) {
       for (const row of contacts.all(me.id, me.id, me.id)) {
         const list = row.accepted ? 'friends' : row.sender === me.id ? 'outgoing' : 'incoming'
-        const player = publicPlayer(row)
-        if (row.accepted) player.cardId = JSON.parse(row.profile).cardId
+        // Only mutual friends receive the optional garden snapshot.
+        const player = row.accepted ? { id: row.id, ...JSON.parse(row.profile) } : publicPlayer(row)
         result[list].push(player)
       }
     }

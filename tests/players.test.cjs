@@ -5,7 +5,8 @@ const { join } = require('node:path')
 const { once } = require('node:events')
 const vm = require('node:vm')
 const { createFarmServer } = require('../server.cjs')
-const script = new vm.Script(readFileSync(join(__dirname, '../src/social/players.js'), 'utf8') + '\n;farmPlayers')
+const script = new vm.Script(['visit', 'players'].map((name) =>
+  readFileSync(join(__dirname, '../src/social/' + name + '.js'), 'utf8')).join('\n') + '\n;farmPlayers')
 
 // Use separate storage per browser and the same crop records as the harvest handler.
 function browser({ mass = 0, album = 0, storage = new Map(), server, embedded = null } = {}) {
@@ -21,7 +22,8 @@ function browser({ mass = 0, album = 0, storage = new Map(), server, embedded = 
       setItem: (k, v) => storage.set(k, v),
       removeItem: (k) => storage.delete(k),
     },
-    s: { records }, labelOf: (cn) => cn, $: () => ({}),
+    s: { records, plots: [], cash: 12345678 }, owned: (i) => i < 6,
+    labelOf: (cn) => cn, $: () => ({}),
     islandNames: [0, 1, 2, 3], regionCount: (n) => n === 0 ? album : 0,
     fetch: (route, options) => {
       requests.push(options)
@@ -88,4 +90,40 @@ test('online contacts supersede snapshots and exports stay disconnected', async 
   const exported = browser({ embedded: { records: [] }, server })
   await assert.rejects(exported.players.request('join'), /unavailable/)
   assert.equal(exported.requests.length, 0)
+})
+
+test('only shared farms appear on scorecards and accepted friend lists', async (t) => {
+  const server = createFarmServer(':memory:')
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const a = browser({ mass: 4.56, server })
+  const owner = a.players
+  const friend = browser({ mass: 3, server }).players
+  assert.equal(owner.sharing(), false)
+  const noVisit = owner.card()
+  assert.ok(!friend.decode(noVisit).visit)
+  owner.setVisits(true, [49])
+  const card = owner.card()
+  const view = friend.decode(card).visit
+  assert.equal(view[0], '_'.repeat(6) + '.'.repeat(58))
+  assert.deepEqual(Array.from(view[1][0]), [49, 456])
+  assert.equal(card.length < 644, true)
+  const raw = JSON.parse(Buffer.from(card.slice(4), 'base64url').toString())
+  raw[7][1][0][0] = 144
+  assert.throws(() => friend.decode('WF1.' + Buffer.from(JSON.stringify(raw)).toString('base64url')), /card/)
+  await owner.request('join')
+  await friend.request('join')
+  assert.ok(!JSON.stringify(a.requests).includes('12345678'))
+  assert.ok(!JSON.stringify(friend.online).includes('visit'))
+  await friend.request('request', owner.me().id)
+  assert.ok(!friend.online.outgoing[0].visit)
+  await owner.request('accept', friend.me().id)
+  await friend.request('refresh')
+  assert.equal(friend.friends()[0].visit[1][0][1], 456)
+  owner.setVisits(false, [49])
+  await owner.request('sync')
+  await friend.request('refresh')
+  assert.ok(!friend.friends()[0].visit)
+  assert.ok(!friend.decode(owner.card()).visit)
 })

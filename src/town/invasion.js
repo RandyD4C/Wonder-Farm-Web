@@ -62,7 +62,10 @@ const invasion = (() => {
       result: won ? 'win' : state.alert ? 'missed' : 'loss',
       damage: won ? [] : destroy(),
     }
-    if (won) s.cash += reward
+    if (won) {
+      s.cash += reward
+      if (typeof farmClub !== 'undefined') farmClub.gain(60)
+    }
     state.battle = null
     state.alert = false
     state.remaining = 120000 + Math.random() * 180000

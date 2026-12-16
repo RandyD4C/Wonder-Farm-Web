@@ -132,6 +132,23 @@ function effects(ms) {
       a = Math.min(1, u * 2)
     c.save()
     c.globalAlpha = Math.min(1, (1 - u) * 3)
+    if ((type === 'gold' || type === 'stock') && farmClub.worn('harvest') === 'spark') {
+      for (let j = 0; j < 14; j++) {
+        const v = u * 1.42 - j * 0.026
+        if (v <= 0 || v > 1) continue
+        const cx = x + sin(j * 2.3) * v * 68, cy = y - 13 - (55 + j % 4 * 9) * sin(v * PI)
+        shine(c, cx, cy + 7, 2, '#ffffc6')
+        oval(c, cx, cy, round(1 + 3 * abs(cos(v * 19))), 5, '#b95a22')
+        oval(c, cx, cy, round(1 + 2 * abs(cos(v * 19))), 4, '#ffdc39')
+        px(cx - 1, cy - 2, 1, 4, '#fff8a7')
+      }
+    }
+    if (type === 'sow' && farmClub.worn('seed') === 'sprout') {
+      for (let j = 0; j < 12; j++) {
+        const angle = j * PI / 6 + u * 9
+        shine(c, x + 26 * cos(angle), y - u * 63 + sin(angle) * 10, round(4 * (1 - u)), j % 2 ? '#c0ffff' : '#f7b9ff')
+      }
+    }
     if (type === 'rain') {
       for (let j = 0; j < 30; j++) {
         let v = u * 1.65 - j * 0.02

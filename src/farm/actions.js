@@ -16,6 +16,39 @@ $('expand').onclick = () => {
   ui()
   note('选中想开的草地，确认后花费 ' + price() + ' 金币。')
 }
+// Shared single-plot operations. The caller handles inventory, feedback and saving once per batch.
+function sowField(i, aim = null) {
+  s.plots[i] = plant(seed)
+  if (aim != null) s.plots[i].aim = aim
+  if (s.newField === i) s.newField = null
+  bookState.planted++
+  farmClub.planted(i)
+  burst(i, 'sow')
+}
+function harvestField(i, store) {
+  const p = s.plots[i]
+  if (store) stash(p)
+  else s.cash += p.value
+  s.mat[p.n]++
+  const tag = bookKey(p.region || 0, p.n, p.kind)
+  const fresh = !s.book[tag]
+  s.book[tag] = (s.book[tag] || 0) + 1
+  const record = { name: nameOf(p), w: p.w, v: p.value, n: p.n, k: p.kind, region: p.region }
+  s.records.push(record)
+  farmClub.harvest(record, i)
+  s.records.sort((a, b) => b.w - a.w || b.v - a.v)
+  s.records.length = Math.min(10, s.records.length)
+  barn.feed++
+  P.harvests++
+  const prevCharge = s.charge
+  s.charge = Math.min(5, s.charge + (P.owned[2] && P.harvests % 3 === 0 ? 2 : 1))
+  const charging = prevCharge < 5 && s.charge === 5
+  const complete = fresh && regionCount(s.isle) === 36
+  if (complete) flashStart = performance.now()
+  burst(i, store ? 'stock' : 'gold', p)
+  s.plots[i] = null
+  return { fresh, charging, complete }
+}
 function action(store = false, aim = null, materials = null) {
   let p = s.plots[selected],
     was = p?.g === 1
@@ -32,11 +65,7 @@ function action(store = false, aim = null, materials = null) {
       T.wood -= materials.timber
       T.brick -= materials.bricks
     }
-    s.plots[selected] = plant(seed)
-    bookState.planted++
-    if (aim != null) s.plots[selected].aim = aim
-    if (s.newField === selected) s.newField = null
-    burst(selected, 'sow')
+    sowField(selected, aim)
     ding(420)
     note(
       '第 ' +
@@ -53,21 +82,8 @@ function action(store = false, aim = null, materials = null) {
       chime([523, 659])
     }
   } else if (was) {
-    if (store) stash(p)
-    else s.cash += p.value
-    s.mat[p.n]++
-    let tag = bookKey(p.region || 0, p.n, p.kind),
-      fresh = !s.book[tag]
-    s.book[tag] = (s.book[tag] || 0) + 1
-    s.records.push({ name: nameOf(p), w: p.w, v: p.value, n: p.n, k: p.kind, region: p.region })
-    s.records.sort((a, b) => b.w - a.w || b.v - a.v)
-    s.records.length = Math.min(10, s.records.length)
+    const { fresh, charging, complete } = harvestField(selected, store)
     farmPlayers.harvested()
-    barn.feed++
-    P.harvests++
-    let prevCharge = s.charge
-    s.charge = Math.min(5, s.charge + (P.owned[2] && P.harvests % 3 === 0 ? 2 : 1))
-    let charging = prevCharge < 5 && s.charge === 5
     note(
       store
         ? '已入库 · ' + nameOf(p) + '，点击热气球查看订单。'
@@ -75,7 +91,7 @@ function action(store = false, aim = null, materials = null) {
           ? '风铃充满了！选一株正在生长的作物许愿。'
           : (fresh ? '图鉴新发现 · ' : '收获 ') + nameOf(p) + '　花粉 +1 · 饲料 +1',
     )
-    if (fresh && regionCount(s.isle) === 36) {
+    if (complete) {
       note(
         labelOf(
           isleName(s.isle) + '图鉴集齐，锦鲤旗升起来了！',
@@ -83,10 +99,7 @@ function action(store = false, aim = null, materials = null) {
         ),
         4300,
       )
-      flashStart = performance.now()
     }
-    burst(selected, store ? 'stock' : 'gold', p)
-    s.plots[selected] = null
     chime(p.kind > 1 ? [523, 659, 784, 988, 1046] : [523, 659, 784])
   }
   refresh()

@@ -9,6 +9,7 @@ function barnFeed(i) {
   a.start = Date.now()
   a.end = a.start + seconds[type] * 1000
   a.pet = false
+  a.treat = false
   barnFX(i, 'hay')
   return true
 }
@@ -16,17 +17,21 @@ function barnTake(i, sell = false) {
   let a = barn.pens[i],
     type = animalType(i)
   if (stateOf(a) !== 'ready') return
-  let v = yieldPrice(i)
-  if (sell) s.cash += v
-  else P.store.push({ name: goods[type], id: P.serial++, n: 10 + type, v })
-  barn.counts[type]++
+  const v = yieldPrice(i), count = a.treat ? 2 : 1
+  for (let j = 0; j < count; j++) {
+    if (sell) s.cash += v
+    else P.store.push({ name: goods[type], id: P.serial++, n: 10 + type, v })
+    farmClub.produced()
+  }
+  barn.counts[type] += count
   a.start = a.end = 0
-  a.pet = false
+  a.pet = a.treat = false
   a.bond = Math.min(20, a.bond + 1)
   barnFX(i, sell ? 'coin' : type ? 'milk' : 'egg')
-  return v
+  return { amount:v * count, count }
 }
 function tend(i, expected, second = false) {
+  if (!pastureUI.current()) return
   let a = barn.pens[i],
     mode = stateOf(a),
     type = animalType(i)
@@ -37,6 +42,16 @@ function tend(i, expected, second = false) {
   if (second && mode === 'empty') {
     penSelect(type * 3)
     return
+  }
+  if (second && mode === 'fed' && !a.pet && !a.treat) {
+    if (!pastureFair.state.snacks) return pastureUI.open()
+    pastureFair.state.snacks--
+    a.treat = true
+    barnFX(i, 'heart')
+    chime([523, 659, 784, 1046])
+    note(labelOf('点心 −1，本轮' + goods[type] + '产量翻倍！', 'Treat −1 · Double yield this cycle!'))
+    bookState.revision++
+    return refresh()
   }
   if (second && mode !== 'ready') {
     ranchManual()
@@ -54,10 +69,10 @@ function tend(i, expected, second = false) {
     chime([392, 523, 659])
   } else if (mode === 'hungry') {
     if (!barnFeed(i)) return note('饲料不足，收获作物或购买饲料即可补充。')
-    note(petNames[i] + '吃饱了，摸摸可以加速生产。')
+    note(labelOf('摸摸加速或喂点心翻倍，每轮选一种。', 'Choose a speed boost or a double yield this cycle.'))
     chime([392, 523])
   } else if (mode === 'fed') {
-    if (a.pet) return
+    if (a.pet || a.treat) return
     a.pet = true
     a.bond = Math.min(a.bond + 1, 20)
     a.end -= seconds[type] * 250
@@ -65,13 +80,12 @@ function tend(i, expected, second = false) {
     chime([659, 880])
     note(petNames[i] + '很开心！本轮缩短 ' + seconds[type] / 4 + ' 秒。')
   } else {
-    let amount = barnTake(i, second)
-    note(
-      second
-        ? '卖出' + goods[type] + '，获得 ' + amount + ' 金币。'
-        : goods[type] + '已入库，去云港商行制作布丁吧！',
-    )
+    const { count, amount } = barnTake(i, second)
+    const item = labelOf(goods[type],type ? 'Milk' : 'Egg') + ' ×' + count
+    note(item + (second ? labelOf(' · 金币 +', ' · Coins +') + amount : labelOf(' 已入库', ' stored')) +
+      pastureUI.collect(count))
     chime([523, 659, 784])
   }
+  bookState.revision++
   refresh()
 }

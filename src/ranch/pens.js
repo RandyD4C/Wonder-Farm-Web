@@ -48,6 +48,8 @@ function ranchManual() {
       barnPic('egg') +
       '母鸡吃 1 份饲料，18 秒产 1 枚蛋。<br>奶牛吃 2 份饲料，35 秒产 1 瓶奶。</div><article><b>喂食与照料</b><br>每只动物每轮只需喂一次。进食后可摸摸一次，生产时间缩短四分之一。切换到种植或离开游戏也能继续生产。产物会一直留到收取，收取后才能开始下一轮。</article><article><b>亲密度</b><br>摸摸和收取都会各增加 1 点亲密度。每 4 点升一颗心，下次产物增值 10%，最多加成 50%。</article><article><b>云港商行</b><br>产物可直接出售，或收进仓库。鸡蛋和牛奶可以交给早餐店，也能在工坊做成布丁，交给甜品店。一键收取会全部入库。</article><article><b>扩建畜群</b><br>点击空栏位可添购动物。种植园每收获一株，就能获得 1 份饲料。</article>',
   )
+  $('body').insertAdjacentHTML('beforeend', '<article data-intl-ignore>' +
+    labelOf('<b>游园会与点心</b><br>每轮进食后可以摸摸加速，或用 1 块点心换双份产物。游园会翻牌配对能赢点心和四叶草。用四叶草领养伙伴，带它出门，每收取 4 份蛋奶就能收到一次回礼。', '<b>Ranch Fair & treats</b><br>After feeding, either pet for speed or spend 1 treat to double this yield. Match pairs at the fair for treats and clovers. Adopt a pal with clovers and bring it along for a gift every 4 products.') + '</article>')
   ranchDrawIcons($('body'))
 }
 function ranchSwitch(show, change = true, town = false) {
@@ -132,6 +134,7 @@ function penUI() {
   let ready = penList('ready')
   $('ranchReady').textContent = ready.length || ''
   if (!grazing) return
+  pastureUI.status()
   let a = barn.pens[spot],
     type = animalType(spot),
     mode = stateOf(a),
@@ -165,11 +168,16 @@ function penUI() {
     $('animalInfo').textContent = (type ? '产奶中' : '下蛋中') + ' · 还有 ' + left(a) + ' 秒'
     $('produceProgress').firstElementChild.style.width =
       Math.min(100, (100 * (Date.now() - a.start)) / (a.end - a.start)) + '%'
-    main.textContent = a.pet ? '已摸摸 · 生产加速中' : '摸摸 · 加速 25%'
-    main.disabled = a.pet
-    extra.textContent = '手册'
+    main.textContent = a.treat ? labelOf('已喂点心 · 产量 ×2', 'Double yield ×2') :
+      a.pet ? '已摸摸 · 生产加速中' : '摸摸 · 加速 25%'
+    main.disabled = a.pet || !!a.treat
+    extra.textContent = main.disabled ? '手册' : pastureFair.state.snacks ?
+      labelOf('点心翻倍', 'Treat ×2') : labelOf('赢点心', 'Win treats')
+    extra.title = main.disabled ? '' : labelOf('用 1 块点心让本轮产量翻倍，不能同时摸摸。', '1 treat doubles this yield instead of petting.')
   } else {
-    $('animalInfo').textContent = goods[type] + '准备好了 · 价值 ' + yieldPrice(spot) + ' 金币'
+    $('animalInfo').textContent = a.treat ?
+      labelOf(goods[type] + ' ×2 · 价值 ' + yieldPrice(spot) * 2 + ' 金币', (type ? 'Milk' : 'Egg') + ' ×2 · ' + yieldPrice(spot) * 2 + ' coins') :
+      goods[type] + '准备好了 · 价值 ' + yieldPrice(spot) + ' 金币'
     main.textContent = (type ? '挤奶' : '收蛋') + '入库'
     extra.textContent = '出售'
   }
@@ -189,6 +197,7 @@ function penUI() {
             ? '可挤奶'
             : '可收蛋'
   })
+  if (mode !== 'fed') extra.title = ''
   main.dataset.mode = mode
   extra.dataset.mode = mode
 }

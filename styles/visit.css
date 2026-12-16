@@ -1,0 +1,103 @@
+/* Social portraits keep their space when a frame is equipped. */
+.sfFace.fvFrame { position:relative; border:2px solid var(--trim); box-shadow:0 0 0 2px var(--rim), 0 2px 0 2px #573544 }
+.fvFrame.gold { --trim:#fff8a3; --rim:#cb7412 }
+.fvFrame.mint { --trim:#c0ffee; --rim:#239878 }
+.fvFrame.cosmos { --trim:#f2caff; --rim:#8344c9 }
+.fvFrame::before, .fvFrame::after {
+  content:""; position:absolute; z-index:1;
+  width:10px; height:12px;
+  clip-path:polygon(50% 0,66% 34%,100% 50%,66% 67%,50% 100%,34% 67%,0 50%,34% 34%);
+  background:radial-gradient(white 20%,var(--trim) 33%,var(--rim) 68%);
+}
+.fvFrame::before { right:-4px; top:-6px }
+.fvFrame::after { left:-4px; bottom:-6px }
+@media (prefers-reduced-motion:no-preference){
+  .fvFrame::before, .fvFrame::after { animation:fvTwinkle 2.6s ease-in-out infinite }
+  .fvFrame::after { animation-delay:-1.3s }
+  @keyframes fvTwinkle { 0%,100% { transform:scale(.5); opacity:.5 } 48% { transform:scale(1.45) rotate(90deg) } }
+}
+.fvEntry,.fvHost {
+  width:100%; display:flex; align-items:center; text-align:left;
+  gap:10px; padding:6px 12px; border:2px solid #6b402c; border-radius:11px;
+  background:linear-gradient(115deg,#ffefb4,#ffce77);
+  box-shadow:inset 0 2px #fffacc,inset 0 -3px #efa84e,0 2px #a56932;
+}
+.fvEntry { margin-bottom:12px; line-height:1.3; color:#75411d; font-size:22px }
+.fvEntry canvas { width:43px; filter:drop-shadow(0 2px #74462450) }
+.fvEntry small { display:block }
+.fvEntry span,.fvHost b { font-size:15px; flex:1 }
+.fvHost b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:900 }
+.fvHost .sfFace { width:38px }
+.fvHost+.sfHint { margin:9px 1px }
+.fvTabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:8px 0 }
+.fvTabs button { padding:6px 2px; border:2px solid #976340; background:#ffe098; box-shadow:inset 0 -3px #c38b4c; line-height:1.2 }
+.fvTabs button[aria-pressed=true] { background:#177762; color:#fff9d7; border-color:#513339; box-shadow:inset 0 -3px #145043 }
+.fvTabs button:disabled { background:#ecdcbd; color:#78614f; border-color:#c7aa82; box-shadow:inset 0 -3px #ccab7b }
+#social .fvTabs small { color:inherit; display:block; margin-top:2px }
+.fvScene {
+  --sky:#60c3eb; --soil:#fff0a5;
+  position:relative; overflow:hidden; border-radius:14px; border:2px solid #593c3e;
+  background:radial-gradient(circle at 18% 25%,#fff5cc 0 14px, #fff4d281 15px, transparent 35px),
+    linear-gradient(var(--sky), var(--soil));
+  box-shadow:inset 0 3px #ffffff62,0 2px #b17d4b;
+}
+.fvZone1 { --sky:#ff9274; --soil:#fff2bc }
+.fvZone2 { --sky:#579ce0; --soil:#befde9 }
+.fvZone3 { --sky:#7756d7; --soil:#ffb0cf }
+.fvScene.fvMoon { --sky:#1f2366; --soil:#905ec2 }
+#fvIsland { width:100%; height:clamp(175px,34dvh,308px); object-fit:contain; filter:drop-shadow(0 5px #41305825) }
+#fvPet { position:absolute; width:clamp(40px,13%,62px); top:8%; right:8%; filter:drop-shadow(0 4px #31284a33) }
+.fvScene span,#social .fvScene small {
+  position:absolute; border-radius:9px; background:#332d45e0; color:#fffbde;
+  font-weight:800; padding:4px 10px; font-size:12px;
+}
+.fvScene span { top:7px; left:7px }
+.fvScene small { bottom:7px; right:7px }
+.fvShelf,.fvGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px }
+.fvShelf {
+  border:2px solid #643625; border-radius:12px; padding:7px 7px 11px;
+  background:linear-gradient(#7e4a34,#b96b38);
+  box-shadow:inset 0 2px #e19850, inset 0 -4px #ffbd65, 0 3px #854024;
+}
+.fvTile {
+  position:relative; border-radius:8px; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; font-size:14px; font-weight:750; line-height:1.15; gap:3px;
+  background:linear-gradient(#fffae0,#ffe9ab); border:2px solid #ac6331;
+  box-shadow:inset 0 3px #ffffff75,inset 0 -4px #97400025;
+  min-height:97px; padding:4px 2px 8px;
+}
+.fvTile canvas { width:48px; filter:drop-shadow(0 2px #73453344) }
+.fvTile span { font-size:13px; font-variant-numeric:tabular-nums }
+.fvQ1 { background:linear-gradient(#fff4bf,#ffbf8c) }
+.fvQ2 { background:linear-gradient(#efffff,#a5e1f6) }
+.fvQ3 { background:linear-gradient(130deg,#ffc3c4,#fff9b3,#beffdf,#d5bbff) }
+.fvQ4 { background:linear-gradient(130deg,#fff4c5,#ffbe37); border-color:#fff279 }
+.fvQ5 { background:linear-gradient(#312566,#8156ac); border-color:#c9a2ef; color:#fff3b3 }
+.fvTile.fvEmpty { background:#5e342e77; color:#fff0c7; border:2px dashed #dda163 }
+.fvEmpty b { font-size:26px; color:#ffc15d }
+.fvGrid button[aria-pressed=true] { border:3px solid #198171; box-shadow:inset 0 0 0 2px #fffdcd }
+.fvGrid button[aria-pressed=true]::after {
+  position:absolute; top:0; right:0; content:'✓'; background:#198171; border-radius:0 0 0 8px;
+  padding:2px 6px 4px; font-weight:950; color:#fffbe4;
+}
+.fvArrange { position:sticky; top:-3px; padding:1px 0 2px; z-index:1; background:#fff2ce }
+.fvArrange .sfMeta { margin-top:3px }
+@media (max-width:500px){
+  .fvHost,.fvEntry { gap:7px; padding-inline:7px }
+  .fvTabs button,.fvEntry span,.fvHost b { font-size:13px }
+  .fvShelf,.fvGrid { gap:4px }
+  .fvTile { font-size:12px; min-height:85px }
+  .fvTile span { font-size:11px }
+  .fvTile canvas { width:42px }
+  #fvIsland { height:auto }
+  .fvScene span,#social .fvScene small { font-size:10px; padding:3px 6px }
+}
+@media (max-width:360px){
+  .fvTabs button,.fvTile { font-size:11px }
+  .fvShelf { padding:4px 4px 8px }
+  .fvTile canvas { width:38px }
+}
+@media (max-height:480px) {
+  .fvArrange { position:static }
+}

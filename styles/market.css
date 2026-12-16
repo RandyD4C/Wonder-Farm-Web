@@ -989,6 +989,17 @@
     font-size: 12px;
   }
 }
+@media (max-width: 425px) {
+  .enFarm .mallTabs {
+    grid-template-columns: .78fr .88fr 1.35fr .93fr;
+  }
+  .enFarm .mallTabs button {
+    white-space: normal;
+    font-size: 11px;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+}
 @media (max-width: 367px) {
   .mallHead > canvas {
     display: none;

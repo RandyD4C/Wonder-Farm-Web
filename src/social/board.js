@@ -5,11 +5,15 @@
   const t = labelOf
   let tab = 'weight', scope = 'friends', page = '', subject = null, avatar = 0
   let sharing = '', message = '', busy = false, revision = 0
+  let visiting = null, region = 0, choices = []
   const safe = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
   const badge = (kind, i = 0) =>
     `<canvas width="64" height="64" data-badge="${kind}" data-index="${i}" aria-hidden="true"></canvas>`
-  const face = (p) => `<span class="sfFace av${p.avatar}">${badge('avatar', p.avatar)}</span>`
+  const face = (p) => {
+    const frame = farmVisits.validFrame(p.frame) && p.frame ? ' fvFrame ' + p.frame : ''
+    return `<span class="sfFace av${p.avatar}${frame}">${badge('avatar', p.avatar)}</span>`
+  }
   const bookCount = (p) => players.points(p, 'album')
   const kg = (p) => p.best ? p.best.w.toFixed(2) + ' kg' : '—'
   const cropName = (p) => {
@@ -135,7 +139,10 @@
     const intro = !members.length && !data?.incoming.length && !data?.outgoing.length
       ? `<div class="sfBlank">${badge('pals')}<b>${t('还没有好友', 'No friends yet')}</b>
           ${hint(t('把成绩名片发给朋友，互相导入就能一起排名。', 'Exchange scorecards to appear on each other’s boards.'))}</div>` : ''
-    return code + `<div class="sfPair">${btn('add',t('＋ 添加好友','+ Add friend'),'green') +
+    const garden = `<button data-s="garden" class="fvEntry">${plotIcon(5, 4, 0)}
+      <span><b>${t('我的庄园与展示柜','My farm & trophy case')}</b>
+      <small>${players.sharing() ? t('已开放好友参观','Visits enabled') : t('仅自己可见','Private')}</small></span>›</button>`
+    return garden + code + `<div class="sfPair">${btn('add',t('＋ 添加好友','+ Add friend'),'green') +
       btn('share', t('分享成绩名片','Share scorecard'))}</div>` +
       group(data?.incoming, 'incoming', t('好友申请','Requests')) +
       group(data?.outgoing, 'outgoing', t('等待对方同意','Sent')) +
@@ -156,7 +163,7 @@
   }
   function addForm() {
     return `<form id="sfAddForm"><label for="sfInput">${t('好友码或成绩名片','Friend code or scorecard')}</label>
-      <textarea id="sfInput" rows="3" maxlength="350" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="${t('输入 8 位好友码，或粘贴 WF1. 开头的名片','8-character code or a WF1. scorecard')}"></textarea>
+      <textarea id="sfInput" rows="3" maxlength="660" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="${t('输入 8 位好友码，或粘贴 WF1. 开头的名片','8-character code or a WF1. scorecard')}"></textarea>
       ${hint(t('好友码需双方在同一服务器加入全服榜。名片可以离线添加，导入新版名片即可更新成绩。',
         'Codes require both players to join the same server. Offline cards update when imported again.'))}
       <button class="sfBtn green">${t('下一步','Continue')} ›</button></form>`
@@ -172,9 +179,10 @@
       const exists = is(players.friends())
       actions = btn('import', exists ? t('更新名片','Update card') : t('添加名片好友','Add card friend'), 'green')
     } else if (p.id === players.me().id) {
-      actions = btn('edit',t('编辑资料','Edit profile')) + btn('share',t('分享成绩名片','Share scorecard'),'green')
+      actions = btn('garden',t('我的庄园','My farm'),'green') + btn('edit',t('编辑资料','Edit profile')) + btn('share',t('分享成绩名片','Share scorecard'))
     } else if (is(players.friends())) {
-      actions = btn('confirm', t('移除好友','Remove friend'))
+      actions = (p.visit ? btn('visit', t('参观庄园','Visit farm'),'green') :
+        hint(t('未开放参观','Private farm'))) + btn('confirm', t('移除好友','Remove friend'))
     } else if (is(data?.incoming)) {
       actions = btn('accept ' + p.id, t('接受申请','Accept'), 'green') + btn('reject ' + p.id, t('拒绝','Decline'))
     } else if (is(data?.outgoing)) {
@@ -185,12 +193,26 @@
     const desc = p.time ? t('名片生成于 ','Card dated ') + new Date(p.time).toLocaleString(t('zh-CN','en-GB'))
       : p.id === players.me().id && !data ? t('本机玩家','Local player') : t('好友码 ','Code ') + p.id
     return `<div class="sfPlayer">${face(p)}<div><h3 dir="auto">${safe(p.name)}</h3><small>${desc}</small></div></div>
+      ${mode === 'import' && p.visit ? hint(t('内含庄园快照，添加后可参观。','Includes a farm to visit after adding.')) : ''}
       <div class="sfRow">${cropIcon(p)}<span class="sfText"><small>${t('最重单株','Heaviest crop')}</small><b>${cropName(p)}</b></span><b class="sfAmount">${kg(p)}</b></div>
       <div class="sfMeta"><b>${t('图鉴进度','Album progress')}</b><b>${bookCount(p)}/144</b></div>
       ${islands(p)}<div class="sfActions">${actions}</div>`
   }
   function subPage() {
     switch (page) {
+      case 'arrange': return farmVisits.edit(choices)
+      case 'visit':
+      case 'garden': {
+        const self = page === 'garden'
+        const p = self ? players.me() : subject
+        const summary = `<div class="fvHost">${face(p)}<b dir="auto">${safe(p.name)}</b>
+          ${self ? btn('visits',players.sharing() ? t('关闭参观', 'Make private') : t('开放参观', 'Enable visits'), 'refresh' + (players.sharing() ? '' : ' green'))
+            : tag(p.time ? t('名片好友','Card friend') : t('好友','Friend'))}</div>`
+        const tip = !self ? t('仅供参观，无法改动好友的庄园。','You can look around without changing this farm.')
+          : players.sharing() ? t('仅好友及收到新名片的人可参观。已发送的名片仍保留快照。','Only friends and new card recipients see your farm. Sent cards keep their snapshot.')
+          : t('仅自己可见。开放后，好友和新名片接收者可看到田地、作物、装扮和展示柜。','Private. Enable visits to share plots, crops, style and trophies with friends and new card recipients.')
+        return summary + hint(tip) + farmVisits.display(visiting, region, self)
+      }
       case 'add': return addForm()
       case 'edit': return profileEditor()
       case 'view':
@@ -199,8 +221,10 @@
       case 'share':
         return `<div class="sfPlayer">${face(players.me())}<div><h3 dir="auto">${safe(players.me().name)}</h3>
           <small>${kg(players.me())} · ${bookCount(players.me())}/144</small></div></div>
-          ${hint(t('发送给朋友，让对方在「添加好友」粘贴。名片只包含公开昵称、头像、名片编号、时间和当前成绩。更新时需要重新分享。',
-            'Ask friends to paste this in Add friend. Cards contain only a name, avatar, card ID, date and score snapshot. Share again to update.'))}
+          ${hint(t('发送给朋友，让对方在「添加好友」粘贴。名片包含昵称、头像、名片编号、时间和当前成绩。',
+            'Ask friends to paste this in Add friend. Cards include your name, portrait, ID, date and scores.'))}
+          ${hint(players.sharing() ? t('这张名片含庄园与展示柜快照，发出后无法撤回。','This card includes your farm and trophy case. Sent cards cannot be revoked.')
+            : t('当前未分享庄园，可在「我的庄园与展示柜」开放参观。','Enable visits in My farm & trophy case to include your farm.'))}
           <textarea id="sfShare" rows="3" readonly aria-label="${t('我的名片','My card')}">${sharing}</textarea>
           ${btn('copy',t('复制名片','Copy card'),'green')}`
       case 'leave':
@@ -211,6 +235,7 @@
   }
   function title() {
     return ({
+      visit: t('参观庄园','Visit farm'), garden: t('我的庄园','My farm'), arrange: t('布置展示柜','Arrange trophies'),
       add: t('添加好友','Add friend'), edit: t('编辑资料','Edit profile'), view: t('庄园名片','Profile'),
       share: t('分享成绩名片','Share scorecard'), import: t('确认名片','Review card'),
       remove: t('移除好友','Remove friend'), leave: t('退出全服榜','Leave server'),
@@ -233,6 +258,10 @@
       <div id="sfScroll">${body}</div>`
     if (page) panel.querySelector('[data-s=back]').setAttribute('aria-label',t('返回','Back'))
     paint(panel)
+    if (page === 'garden' || page === 'visit') {
+      const p = page === 'garden' ? players.me() : subject
+      farmVisits.draw(visiting, region, p.album[region] === 36)
+    }
     flash(message || (players.offline && players.member ? t('暂时无法同步，显示本机或上次成绩。','Offline. Showing local or last known scores.') : ''))
     $('sfScroll').scrollTop = top || 0
   }
@@ -276,7 +305,18 @@
       openTab('weight')
       scope = 'world'
     }
-    if (action === 'back') page = ''
+    if (action === 'back') page = page === 'visit' ? 'view' : page === 'arrange' ? 'garden' : ''
+    if (action === 'garden' || action === 'visit') {
+      visiting = action === 'garden' ? players.myFarm() : subject?.visit
+      if (!farmVisits.valid(visiting)) throw Error('invalid')
+      region = action === 'garden' ? s.isle : 0
+      page = action
+    }
+    if (action === 'visitIsland') region = Number(arg)
+    if (action === 'arrange') {
+      choices = visiting[1].map(([id]) => id)
+      page = 'arrange'
+    }
     if (action === 'edit') {
       avatar = players.me().avatar
       page = 'edit'
@@ -294,6 +334,22 @@
     if (action === 'confirm') page = 'remove'
   }
   async function task(action, arg) {
+    if (action === 'visits' || action === 'saveShelf') {
+      const share = action === 'visits' ? !players.sharing() : players.sharing()
+      const ids = action === 'saveShelf' ? choices : visiting[1].map(([id]) => id)
+      players.setVisits(share, ids)
+      visiting = players.myFarm()
+      page = 'garden'
+      if (players.member) {
+        try { await players.request('sync') }
+        catch {
+          return share ? t('已在本地保存，联网后同步。','Saved locally. Will sync when connected.')
+            : t('服务器尚未收到关闭请求，请恢复联网后刷新。','Server may still allow visits. Refresh once connected.')
+        }
+      }
+      return action === 'saveShelf' ? t('展示柜已更新。','Display updated.') :
+        share ? t('已开放好友参观。','Visits enabled.') : t('已关闭好友参观。','Visits disabled.')
+    }
     if (action === 'save') {
       players.personalize($('sfName').value.trim(), avatar)
       page = ''
@@ -352,6 +408,16 @@
   async function handle(action, arg) {
     if (action === 'close') return panel.close()
     if (busy) return
+    if (action === 'pickTrophy') {
+      const id = Number(arg)
+      if (choices.includes(id)) choices = choices.filter((code) => code !== id)
+      else if (choices.length === 3) return flash(t('展示柜已满，请先撤下一件。','Remove a trophy to make room.'))
+      else choices.push(id)
+      flash('')
+      $('fvTotal').textContent = choices.length + '/3'
+      panel.querySelector(`[data-s="pickTrophy ${id}"]`).setAttribute('aria-pressed', choices.includes(id))
+      return
+    }
     if (action === 'album') {
       panel.close()
       return openAtlas(s.isle)
@@ -406,6 +472,7 @@
     panel.replaceChildren()
     sharing = ''
     subject = null
+    visiting = null
   })
   panel.addEventListener('click', (event) => {
     const control = event.target.closest('button[data-s]')

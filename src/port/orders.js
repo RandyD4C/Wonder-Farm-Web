@@ -210,6 +210,7 @@ function deliver(i) {
   useGoods(deal.items)
   P.stamps += deal.marks
   P.jobs[i]++
+  farmClub.gain(25)
   s.cash += deal.total
   friendVisit = performance.now()
   chime([392, 494, 659, 784])

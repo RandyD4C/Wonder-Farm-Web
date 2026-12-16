@@ -65,6 +65,7 @@ function townTrack(ctx, x, y, night, bridge = false) {
   ctx.drawImage(tile, Math.round(x) - 40, Math.round(y) - 26)
 }
 function townTrain(ctx, x, y, t, night, moving, tour = false) {
+  const galaxy = s.club?.wear?.train === 'train'
   const { round, sin, cos, sqrt, floor, max, abs } = Math
   ctx.save()
   ctx.translate(round(x), round(y))
@@ -73,14 +74,14 @@ function townTrain(ctx, x, y, t, night, moving, tour = false) {
     butter = '#fff0ac',
     orange = '#e67e25',
     brass = '#ffc646',
-    dark = '#1e3448',
-    coal = '#38586a',
-    aqua = '#328891',
-    bright = '#85dccc',
-    red = '#c4333b',
-    scarlet = '#ff5b3b',
-    plum = '#89243b',
-    glass = night ? '#ffbf53' : '#91e5f8'
+    dark = galaxy ? '#35286b' : '#1e3448',
+    coal = galaxy ? '#6456ce' : '#38586a',
+    aqua = galaxy ? '#7756e3' : '#328891',
+    bright = galaxy ? '#ffacf1' : '#85dccc',
+    red = galaxy ? '#7457db' : '#c4333b',
+    scarlet = galaxy ? '#61daf2' : '#ff5b3b',
+    plum = galaxy ? '#33245f' : '#89243b',
+    glass = galaxy ? '#adfffa' : night ? '#ffbf53' : '#91e5f8'
   function px(x, y, w, h, c) {
     ctx.fillStyle = c
     ctx.fillRect(round(x), round(y), w, h)
@@ -264,6 +265,12 @@ function townTrain(ctx, x, y, t, night, moving, tour = false) {
   px(5, -30, 2, 1, scarlet)
   ctx.restore()
   let smokeAlpha = ctx.globalAlpha
+  if (galaxy) {
+    for (let i = 0; i < 16; i++) {
+      const dx = (i * 19 + t * 20) % 100
+      shine(ctx, 12 - dx, -22 - dx / 2 - 10 * sin(i * 2 + t), round(1.3 + sin(t * 4 + i)), i % 2 ? '#fffab6' : '#8cffff')
+    }
+  }
   for (let i = 0; i < 5; i++) {
     let f = (t * (moving ? 0.52 : 0.32) + i / 5) % 1
     let a = 11 + sin(i * 8 + t * 2) * f * 4 - f * (moving ? 34 : 11),
@@ -271,7 +278,7 @@ function townTrain(ctx, x, y, t, night, moving, tour = false) {
     let r = round(2 + 4 * f)
     ctx.globalAlpha = smokeAlpha * (1 - f) * 0.89
     oval(a, b, r + 1, r, night ? '#7f8da3' : '#c4c4c7')
-    oval(a - 1, b - 1, r, r - 1, night ? '#bdd1cf' : '#fff7dc')
+    oval(a - 1, b - 1, r, r - 1, galaxy ? '#bca4ff' : night ? '#bdd1cf' : '#fff7dc')
   }
   ctx.restore()
 }

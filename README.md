@@ -11,6 +11,24 @@ Wonder Farm is a pixel-art farming game set on four floating islands. Grow crops
 - Compare the weight of your biggest harvest and your album progress with friends. Choose a nickname and an animal portrait in **Ranks** or **Pals**.
 - Defend Cloud Town in turn-based UFO battles. A win earns 450 coins.
 
+## Shop and Harvest Pass
+
+All prices are simulated in RM. Confirming an offer updates the current save and shop history. The game never sends payment requests or renews a purchase automatically.
+
+- **Starter gift** (RM 3.90) grants 100 gems and three permanent cosmetics once per save. Any first simulated purchase also grants the crowned chick.
+- **Farm Club** (RM 12.90) lasts 30 local calendar days including the purchase date. Claim 10 gems each day. Batch harvesting, sowing, optional auto-feed and the club outfits last until expiry. The helpers only use existing seeds or feed.
+- **Harvest Pass** runs for 30 local calendar days per season, starting when a save first loads this version. Earn XP through farming, ranching, production, transport, check-ins and town defense. Both tracks share 50 levels. Unlocking premium (RM 19.90) adds the current season’s premium rewards, including earlier levels. Earned rewards are collected automatically when the season ends. Duplicate seasonal cosmetics grant 30 gems.
+
+Open the shop with `#shop`. Direct links include `#starter`, `#membership`, `#season` and `#outfits`.
+
+## Ranch Fair
+
+Open **Ranch → Fair** to match pairs across three meadows. Rice reveals the cards one extra time. Taffy adds two turns. Each course opens after clearing the previous one. Rounds save after every flip. Play as often as you like without spending coins, gems or tickets.
+
+Win treats and clovers by clearing a course. A perfect round earns two extra clovers, and one or two mistakes still earn one extra. Use clovers in **Pals** to adopt any of eight companions. Each brings a different gift every four products collected while active. Resting pals keep their progress.
+
+After feeding a hen or cow, choose either petting for a 25% time reduction or spending one treat for double output. Both units count when selling, storing or collecting a companion gift. Auto-feed only uses regular feed.
+
 ## Town Guard
 
 Open **Town → Guard** to choose up to four defenders in turn order. The Villager, Farmer, Cow, and Chicken are free. Recruit the Beekeeper for 1,200 coins or the Astronomer for 1,800 coins. Recruits stay unlocked across invasions.
@@ -43,7 +61,8 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Choose **EN** or **中文**
 - **Album** counts unique fruit and quality combinations on the four islands, up to 144. Zero scores stay off the board. Ties share the same place. The server shows the first 50 players and your own place even outside that list.
 - **Pals → Share scorecard** copies a snapshot of your name, portrait, card ID, timestamp and scores. Each friend can paste it into **Add friend**. Import a newer card to refresh a snapshot. Cards work offline and on static hosts.
 - **Ranks → Server → Agree and join** enables automatic score updates. Both friends must join the same server. Copy the eight-character code in **Pals**, send a request and accept it in the other browser. Live scores take precedence over a matching card. Test both players locally with separate browser profiles.
-- Enrolled players share their nickname, portrait, code, heaviest crop and per-island counts with other participants. Only accepted contacts receive a matching card ID. Browser storage holds the private credential separately from game exports. Clearing site data loses access. **Edit profile → Leave server** removes the server profile and friendships while retaining the farm.
+- Enrolled players share their nickname, portrait, frame, code, heaviest crop and per-island counts with other participants. Only accepted contacts receive a matching card ID. Browser storage holds the private credential separately from game exports. Clearing site data loses access. **Edit profile → Leave server** removes the server profile and friendships while retaining the farm.
+- **Pals → My farm & trophy case** lets you display up to three prize crops. Older saves start with their top ten records. Visits are private by default. Enable visits to share a read-only snapshot of plots, crops, event companion, theme and trophies with accepted friends and anyone receiving your scorecard. Turning visits off takes effect on the server after syncing. Cards already shared keep their snapshots.
 
 The server listens on `127.0.0.1:8000` by default. Configure `HOST`, `PORT` and `FARM_DB` as needed. The default SQLite file is in a sibling directory named after the checkout, e.g. `../.Wonder-Farm-Web-data/farm.sqlite`. Keep this data outside the web root. For shared play run the Node service behind HTTPS on a common origin with a persistent database and preserve the original Host header. Static hosting alone supports scorecards. Scores are reported by the game client and are intended for friendly play.
 
@@ -60,6 +79,7 @@ Keep the server running while exporting through **Manage save**. The game bundle
 - [index.html](index.html) contains the page markup and lists the stylesheets and scripts in load order.
 - [styles/](styles/) contains shared and screen-specific CSS.
 - [src/main.js](src/main.js) starts the game and runs the update and rendering loops.
+- [src/market/](src/market/) handles cosmetics, simulated purchases, member tools and season rewards.
 - [src/core/](src/core/) handles shared state, saves, exports, audio, motion settings, and common UI controls.
 - [src/art/](src/art/) draws the pixel artwork. [src/render/](src/render/) combines scenes and creates postcards.
 - [src/social/](src/social/) handles profiles, scorecards, rankings and contacts. [server.cjs](server.cjs) serves the game and its optional same-origin API.

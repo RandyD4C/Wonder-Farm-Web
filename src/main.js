@@ -2,8 +2,11 @@ setInterval(tTick, 300)
 soundUI()
 ranchSwitch(grazing, false, inTown)
 wake()
+farmClub.tick()
 journey.init()
+farmAssistant.tick()
 queueMicrotask(market.landing)
+queueMicrotask(clubPanel.landing)
 if (transferred) note('庄园已接回，点击「小镇」开启第一趟运输。', 3700)
 setInterval(() => {
   let ready = s.plots.map((p) => p?.g === 1),
@@ -19,6 +22,8 @@ setInterval(() => {
     save()
   }
   ui()
+  clubPanel.tick()
+  farmAssistant.tick()
 }, 450)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) save()
@@ -33,6 +38,8 @@ function frame(ms) {
   last = ms
   journey.frame(sceneClock(ms), ms)
   paintIsles(ms)
+  clubPanel.paint(ms)
+  pastureUI.paint(ms)
   if (townGuard.frame(ms)) return
   if (journey.home()) return
   render(ms)

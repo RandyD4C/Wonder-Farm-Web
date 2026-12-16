@@ -1,0 +1,102 @@
+#clubTools,
+#clubFeeder {
+  color: #4d4636;
+  margin-top: 11px;
+  border-top: 1px dashed #cc995e;
+  padding-top: 8px;
+}
+.clubToolHead,
+#clubFeeder:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.clubToolHead {
+  margin-bottom: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.3;
+}
+#clubTools b,
+#clubFeeder b {
+  color: #15685d;
+}
+#clubTools b::before,
+#clubFeeder b::before {
+  display: inline-block;
+  margin-right: 4px;
+  content: '✦';
+  color: #ffb525;
+  text-shadow: 0 1px #b3632e;
+}
+#clubStock { text-align: right }
+#clubStock.short { color: #a03e23 }
+.clubBatch {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: 6px;
+}
+.clubBatch button,
+#clubFeed {
+  border: 2px solid #234e4c;
+  border-radius: 9px;
+  box-shadow: inset 0 2px #a5edb6, inset 0 -3px #1b6b5a, 0 2px #37433b;
+  background: linear-gradient(#55bb8b, #268876);
+  color: #ffffe4;
+  text-shadow: 0 1px #21594f;
+  min-height: 35px;
+  line-height: 1.2;
+  font-size: 13px;
+  padding: 5px 2px 7px;
+}
+#clubSell {
+  background: linear-gradient(#ffda80, #f4a355);
+  color: #663b23;
+  border-color: #784229;
+  box-shadow: inset 0 2px #fff2b5, inset 0 -3px #da8334, 0 2px #87442b;
+  text-shadow: none;
+}
+#clubStore {
+  background: linear-gradient(#609fce, #3d6daa);
+  border-color: #344468;
+  box-shadow: inset 0 2px #a8ddec, inset 0 -3px #365886, 0 2px #30334d;
+  text-shadow: 0 1px #2a477f;
+}
+#clubTools button:disabled, #clubFeed[aria-checked=false] {
+  background: #ead8b6;
+  border-color: #aa8457;
+  color: #765b43;
+  text-shadow: none;
+  box-shadow: inset 0 2px #fff2ce, inset 0 -3px #e1c197, 0 2px #946742;
+}
+#clubFeed { min-width: 83px; padding-inline: 9px }
+#clubFeed::before {
+  content: '';
+  display: inline-block;
+  margin-right: 6px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #73543c;
+  border-radius: 50%;
+  background: #b8966f;
+}
+#clubFeed[aria-checked=true]::before {
+  border-color: #197662;
+  background: #fff686;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #clubFeed[aria-checked=true]::before,
+  #clubTools b::before {
+    animation: clubGlimmer 1.7s ease-in-out infinite alternate;
+  }
+  @keyframes clubGlimmer {
+    from { transform: scale(.88); opacity: .82 }
+    to { transform: scale(1.12); filter: drop-shadow(0 0 2px #ffdd82) }
+  }
+}
+@media (max-width: 375px) {
+  .clubToolHead { font-size: 11px }
+  .clubBatch button { font-size: 12px }
+  #clubFeed { min-width: 68px }
+}

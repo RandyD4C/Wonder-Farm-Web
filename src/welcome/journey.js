@@ -306,6 +306,7 @@ const journey = (() => {
       prize = week[j.total % 7]
       j.total++
       j.day = today()
+      farmClub.gain(40)
     } else if (kind === 'grad') {
       if (pane !== 'quests' || j.claims.grad || count() !== quests.length) return
       j.claims.grad = true

@@ -16,6 +16,7 @@ function tWork(i) {
     delete b.run
     T.xp++
     T.collected++
+    farmClub.gain(10)
     tFlash(i)
     chime([523, 659, 784])
     return item.name + '入库 · 经验 +1'

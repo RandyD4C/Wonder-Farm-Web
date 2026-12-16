@@ -21,7 +21,7 @@ var gameEnglish = (() => {
       .replace(/已选中第 (\d+) 块田/, 'Selected plot $1')
       .replace(/第 (\d+) 块田/, 'Plot $1')
       .replace(/累计收获 鸡蛋 (\d+) 枚 · 牛奶 (\d+) 瓶/, 'Total · Eggs $1 · Milk $2')
-      .replace(/模拟充值 (\d+) 元，获得 (\d+) 钻石/, 'Demo ¥$1 for $2 gems')
+      .replace(/模拟充值 RM (\d+)，获得 (\d+) 钻石/, 'Demo RM $1 for $2 gems')
       .replace(/买入一粒([^，]+)种子，放入种子袋/, 'Buy 1 $1 seed for later')
       .replace(/购买([^，]+)种子还差 ([\d,]+) 金币。/, 'Need $2 more coins for a $1 seed.')
       .replace(/(\d+) 位居民/, '$1 residents')

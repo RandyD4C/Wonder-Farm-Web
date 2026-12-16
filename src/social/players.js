@@ -16,7 +16,9 @@ const farmPlayers = (() => {
     p && validId(p.id) && validName(p.name) && slot(p.avatar) &&
     (p.best === null || validCrop(p.best)) && Array.isArray(p.album) && p.album.length === 4 &&
     p.album.every((n) => Number.isInteger(n) && n >= 0 && n <= 36) &&
-    Number.isSafeInteger(p.time) && p.time > 0 && p.time < 1e13
+    Number.isSafeInteger(p.time) && p.time > 0 && p.time < 1e13 &&
+    (p.frame === undefined || farmVisits.validFrame(p.frame)) &&
+    (p.visit === undefined || farmVisits.valid(p.visit))
   const web = /^https?:$/.test(location.protocol) && !embedded
   let account, token, live = null, offline = false
   let scheduled, lastSent = '', tail = Promise.resolve()
@@ -32,6 +34,11 @@ const farmPlayers = (() => {
   if (!slot(account.avatar)) account.avatar = 0
   if (!validName(account.name)) account.name = ''
   account.cards = Array.isArray(account.cards) ? account.cards.filter(validCard).slice(0, 100) : []
+  const sharing = () => account.allowVisits === true
+  const myFarm = () => farmVisits.snapshot(account.shelf)
+  function setVisits(enabled, shelf) {
+    write({ ...account, allowVisits: enabled, shelf: farmVisits.selected(shelf).map(([id]) => id) })
+  }
 
   function write(next) {
     try {
@@ -48,6 +55,7 @@ const farmPlayers = (() => {
     return {
       name: account.name || labelOf('庄园主', 'Farmer') + account.id.slice(-4).toUpperCase(),
       avatar: account.avatar,
+      frame: farmVisits.frame(),
       best: validCrop(crop) ? crop : null,
       album: islandNames.map((_, i) => regionCount(i)),
     }
@@ -61,23 +69,26 @@ const farmPlayers = (() => {
     const p = profile()
     write({ ...account, name: p.name })
     const crop = p.best && [Math.round(p.best.w * 100), p.best.n, p.best.k, p.best.r]
-    const raw = JSON.stringify([account.id, p.name, p.avatar, crop, p.album, Date.now()])
+    const fields = [account.id, p.name, p.avatar, crop, p.album, Date.now()]
+    if (sharing() || p.frame) fields.push(p.frame)
+    if (sharing()) fields.push(myFarm())
+    const raw = JSON.stringify(fields)
     return 'WF1.' + btoa(String.fromCharCode(...new TextEncoder().encode(raw)))
       .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
   }
   function decode(code) {
-    if (!/^WF1\.[\w-]{30,320}$/.test(code)) throw Error('card')
+    if (!/^WF1\.[\w-]{30,640}$/.test(code)) throw Error('card')
     let p
     try {
       const bytes = atob(code.slice(4).replaceAll('-', '+').replaceAll('_', '/'))
       const raw = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes, (ch) => ch.charCodeAt(0)))
       const data = JSON.parse(raw)
-      if (!Array.isArray(data) || data.length !== 6) throw Error('card')
-      const [id, name, avatar, crop, album, time] = data
+      if (!Array.isArray(data) || data.length < 6 || data.length > 8) throw Error('card')
+      const [id, name, avatar, crop, album, time, frame, visit] = data
       if (crop !== null && (!Array.isArray(crop) || crop.length !== 4 || !Number.isInteger(crop[0])))
         throw Error('card')
       const best = crop === null ? null : { w: crop[0] / 100, n: crop[1], k: crop[2], r: crop[3] }
-      p = { id, name, avatar, best, album, time }
+      p = { id, name, avatar, best, album, time, frame, visit }
     } catch {}
     if (!validCard(p)) throw Error('card')
     if (p.id === account.id) throw Error('self')
@@ -129,7 +140,7 @@ const farmPlayers = (() => {
     }
     if (!token) return
     if (token !== localStorage.getItem(credentialKey)) throw Error('changed')
-    const info = profile()
+    const info = sharedProfile()
     if (action === 'refresh') action = JSON.stringify(info) === lastSent ? 'read' : 'sync'
     const body = action === 'sync' ? { action, profile: { ...info, cardId: account.id } } : { action, target }
     try {
@@ -167,11 +178,16 @@ const farmPlayers = (() => {
     tail = next.catch(() => {})
     return next
   }
+  function sharedProfile() {
+    const info = profile()
+    if (sharing()) info.visit = myFarm()
+    return info
+  }
   function harvested() {
     if (!token || staleBook) return
     clearTimeout(scheduled)
     scheduled = setTimeout(() => {
-      if (token && JSON.stringify(profile()) !== lastSent) request('sync').catch(() => {})
+      if (token && JSON.stringify(sharedProfile()) !== lastSent) request('sync').catch(() => {})
     }, 750)
   }
   const points = (p, tab) => tab === 'album' ? p.album.reduce((a, b) => a + b, 0) : p.best?.w || 0
@@ -197,7 +213,7 @@ const farmPlayers = (() => {
   }
   return {
     web, me, profile, personalize, card, decode, importCard, removeCard, harvested, points, scores,
-    friends, request,
+    friends, request, sharing, setVisits, myFarm,
     get member() { return !!token },
     get online() { return live },
     get offline() { return offline },

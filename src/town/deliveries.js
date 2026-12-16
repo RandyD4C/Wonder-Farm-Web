@@ -50,6 +50,7 @@ function tDeliver(i) {
   if (!item) return tShowOrders()
   useGoods([item])
   T.jobs[i]++
+  farmClub.gain(25)
   T.xp += 2
   s.cash += item.v + bonus
   chime([523, 659, 988])
@@ -150,6 +151,7 @@ function tUnload() {
   T.wood += tr.wood
   T.brick += tr.brick
   T.trips++
+  farmClub.gain(40)
   T.train = null
   T.xp += 3
   closeModal()

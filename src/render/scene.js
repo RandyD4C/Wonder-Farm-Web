@@ -57,7 +57,17 @@ function baseRender(ms) {
     }
     c.restore()
   }
-  if (s.isle) {
+  if (farmClub.worn('theme') === 'moon') {
+    const sky = bg.createLinearGradient(0, 0, 0, W.height)
+    sky.addColorStop(0, '#150e4d')
+    sky.addColorStop(0.62, '#49319cc9')
+    sky.addColorStop(1, '#d291d76b')
+    bg.fillStyle = sky
+    bg.fillRect(0, 0, W.width, W.height)
+    for (let i = 0; i < 95; i++)
+      shine(bg, (i * 103) % W.width, (i * 53) % W.height, round(1 + sin(t * 2 + i)), '#fffbd0')
+    drawMoonFarm(c, t, night, w)
+  } else if (s.isle) {
     islandSky(s.isle, night)
     farmRegion(c, t, night, w, s.isle)
   } else giLandscape(c, t, night, w, 0.5)

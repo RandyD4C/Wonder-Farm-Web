@@ -115,7 +115,11 @@
     <link rel="stylesheet" href="styles/journal.css" />
     <link rel="stylesheet" href="styles/islands.css" />
     <link rel="stylesheet" href="styles/social.css" />
+    <link rel="stylesheet" href="styles/visit.css" />
+    <link rel="stylesheet" href="styles/club.css" />
+    <link rel="stylesheet" href="styles/assistant.css" />
     <link rel="stylesheet" href="styles/defense.css" />
+    <link rel="stylesheet" href="styles/pasture.css" />
     <canvas id="world"></canvas>
     <div class="wrap">
       <header class="hud">
@@ -152,6 +156,7 @@
             </div></nav>
           <nav class="dock ranchOnly" id="ranchBar"><div class="tray">
               <button id="feedAll"><canvas data-ranch="hay"></canvas>一键喂食</button><button id="takeAll"><canvas data-ranch="egg"></canvas>全部入库</button>
+              <button id="fairDoor" data-intl-ignore aria-haspopup="dialog"><canvas width="48" height="48"></canvas><span>游园会</span></button>
               <button id="toDairy"><canvas data-ranch="pudding"></canvas>工坊</button><button id="ware"><canvas data-icon="chest"></canvas>仓库</button>
             </div></nav><nav class="dock"><div class="tray" id="farmTray">
               <button id="water"><canvas data-icon="water"></canvas>浇水</button>
@@ -181,6 +186,9 @@
             <div class="flex" id="ranchHead"><canvas width="74" height="64" id="animalThumb"></canvas>
               <div id="penStatus"><div class="row"><h2 id="animalName"></h2><span id="affinity"></span></div><p id="animalInfo"></p><div class="bar" id="produceProgress"><span></span></div></div></div>
             <div id="animalActions"><button class="mainbtn" id="animalMain"></button><button id="animalExtra" class="secondary"></button></div>
+            <button id="pasturePals" data-intl-ignore aria-haspopup="dialog">
+              <canvas width="52" height="52"></canvas><span></span><b></b>
+            </button>
           </section>
           <section class="panel ranchOnly">
             <div class="row"><div class="flex"><canvas width="32" height="32" data-ranch="barn"></canvas><h2>我的牧场</h2></div><button id="ranchHelp">养殖手册 ›</button></div>
@@ -208,6 +216,8 @@
     <dialog id="trade" aria-labelledby="tradeName"></dialog>
     <dialog id="isleSheet" data-intl-ignore aria-labelledby="isleTitle"></dialog>
     <dialog id="social" data-intl-ignore aria-labelledby="socialTitle"></dialog>
+    <dialog id="clubSheet" data-intl-ignore aria-labelledby="clubTitle"></dialog>
+    <dialog id="pasture" data-intl-ignore aria-labelledby="pastureTitle"></dialog>
     <dialog id="defense" data-intl-ignore aria-labelledby="guardTitle"></dialog>
     <dialog id="modal"><div class="row"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div></dialog>
     <script type="application/json" id="save-data">
@@ -229,6 +239,8 @@
     <script defer src="src/art/koi.js"></script>
     <script defer src="src/art/port.js"></script>
     <script defer src="src/art/animals.js"></script>
+    <script defer src="src/art/pasture-pals.js"></script>
+    <script defer src="src/art/pasture-fair.js"></script>
     <script defer src="src/art/defenders.js"></script>
     <script defer src="src/art/aliens.js"></script>
     <script defer src="src/art/defense.js"></script>
@@ -244,6 +256,7 @@
     <script defer src="src/art/welcome.js"></script>
     <script defer src="src/art/mascot.js"></script>
     <script defer src="src/art/social.js"></script>
+    <script defer src="src/art/club.js"></script>
 
     <script defer src="src/islands/progression.js"></script>
     <script defer src="src/farm/growth.js"></script>
@@ -258,6 +271,7 @@
     <script defer src="src/port/workshop.js"></script>
     <script defer src="src/port/trading.js"></script>
     <script defer src="src/ranch/pens.js"></script>
+    <script defer src="src/ranch/fair.js"></script>
     <script defer src="src/ranch/care.js"></script>
     <script defer src="src/ranch/scene.js"></script>
     <script defer src="src/ranch/input.js"></script>
@@ -279,10 +293,15 @@
     <script defer src="src/render/scene.js"></script>
     <script defer src="src/render/postcard.js"></script>
     <script defer src="src/market/shop.js"></script>
+    <script defer src="src/market/club.js"></script>
+    <script defer src="src/market/benefits.js"></script>
+    <script defer src="src/market/assistant.js"></script>
+    <script defer src="src/ranch/festival.js"></script>
     <script defer src="src/i18n/phrases.js"></script>
     <script defer src="src/i18n/english.js"></script>
     <script defer src="src/welcome/scene.js"></script>
     <script defer src="src/welcome/journey.js"></script>
+    <script defer src="src/social/visit.js"></script>
     <script defer src="src/social/players.js"></script>
     <script defer src="src/social/board.js"></script>
 

@@ -22,12 +22,15 @@ $('feedAll').onclick = () => {
   )
 }
 $('takeAll').onclick = () => {
+  if (!pastureUI.current()) return
   let ids = penList('ready')
   if (!ids.length) return
-  ids.forEach((i) => barnTake(i))
+  const count = ids.reduce((n, i) => n + barnTake(i).count, 0)
+  const bonus = pastureUI.collect(count)
+  bookState.revision++
   refresh()
   chime([523, 659, 784, 1046])
-  note('已收取 ' + ids.length + ' 份牧场产品，全部放入仓库。')
+  note(labelOf('已入库 ' + count + ' 份牧场产品', count + ' ranch products stored') + bonus)
 }
 $('toDairy').onclick = () => port(1)
 $('ware').onclick = () => port(2)

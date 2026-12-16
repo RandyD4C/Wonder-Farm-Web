@@ -66,6 +66,9 @@ test('only serves the game and accepts bounded, same-origin JSON requests', asyn
     { avatar: -1 }, { album: [0, 0, 0, 37] }, { album: [1] }, { album: [0, 0, 0.1, 1] },
     { best: { w: 6.21, n: 0, k: 0, r: 0 } }, { best: { w: 1.011, n: 0, k: 0, r: 0 } },
     { best: { w: 1, n: 6, k: 0, r: 0 } }, { best: 'bad' },
+    { frame: 'unknown' }, { visit: { arbitrary: 'data' } }, { visit: ['_'.repeat(65), [], '', ''] },
+    { visit: ['_'.repeat(64), [[12, 750]], '', ''] }, { visit: ['_'.repeat(64), [[0, 111], [0, 120]], '', ''] },
+    { visit: ['_'.repeat(64), [], '<img>', ''] }, { visit: ['_'.repeat(64), [], '', 'unknown'] },
   ]) await command(key, 'sync', { ...valid.profile, ...invalid }, 'invalid')
   await command(key, 'read', null, 'unknown_player')
   const first = await command(key, 'sync', { ...valid.profile, privateSave: 'secret' })

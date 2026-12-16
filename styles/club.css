@@ -1,0 +1,182 @@
+/* Island rewards. Reuse the wooden shop shell on all three scenes. */
+.cb-gift { --start: #8b2947; --end: #e46835; --floor: #ffc05b }
+.cb-member { --start: #10505e; --end: #19a38e; --floor: #80efd3 }
+.cb-pass { --start: #342368; --end: #8251c9; --floor: #f6abf8 }
+.cbPromos,.cbPrizes,.cbCloset,.cbTabs,.cbTrack { display: grid; gap: 10px }
+.cbPromos { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 1px 1px 9px }
+.mallHero+.cbPromos { margin-top: 12px }
+.cbPromo,.cbBanner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff9dd;
+  background:
+    radial-gradient(ellipse at 85% 100%,#fff5b048,transparent 51%),
+    linear-gradient(130deg,var(--start),var(--end));
+  border: 2px solid #4c2c3a;
+  box-shadow: inset 0 3px #fff1ae4a,inset 0 -4px #291f4b44,0 3px #c18545;
+  border-radius: 14px;
+  text-align: left;
+}
+.cbPromo::before,.cbBanner::before,.cbBanner::after {
+  content: '';
+  position: absolute;
+  top: 17%;
+  left: 60%;
+  width: 4px;
+  height: 4px;
+  background: #ffeca5;
+  box-shadow: 0 -4px #ffeca5,0 4px #ffeca5,4px 0 #ffeca5,-4px 0 #ffeca5,16px -8px #fff8,
+    58px 37px #ffe399,81px 7px #fff6,-40px 52px #fff7,-88px -9px #ffe393ad,-64px 67px #fff7;
+  pointer-events: none;
+  z-index: -1;
+}
+.cbBanner::after { left: 92%; top: 72% }
+.cbPromo { min-height: 105px; padding: 13px 6px 15px 15px }
+.cbPromo canvas { position: absolute; right: 4%; width: 33%; max-width: 88px; top: 50%; transform: translateY(-50%); filter: drop-shadow(0 5px #3719364d) }
+.cbPromo strong,.cbPromo span { display:block; max-width: 63% }
+.cbPromo strong { font-size: clamp(16px,2vw,22px); line-height: 1.25; text-shadow: 0 2px #421936 }
+.cbPromo span { color: #fff1a3; font-size: 14px; margin-top: 6px }
+.cbWardrobe { width:100%; background:#ffe9a1; padding:6px; color:#672d33; display:flex; justify-content:center; gap:8px; align-items:center; margin:10px 0; border:2px solid #995d37 }
+.cbWardrobe canvas { width:34px }
+#clubSheet {
+  width:min(96vw,650px);
+  max-width:none;
+  max-height:calc(100dvh - 32px);
+  padding:13px 17px 10px;
+  overflow:hidden;
+  background:#fff0c7;
+  color:#4c2c38;
+  box-shadow: inset 0 0 0 4px #efae54,inset 0 0 0 7px #ffe6a3,0 4px #a15b36,0 8px #442334,0 12px 40px #27163777;
+}
+#clubSheet[open] { display:flex; flex-direction:column }
+#clubSheet::backdrop { background: #1921438c; backdrop-filter:blur(4px) }
+#clubScroll { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; margin:0 -5px; padding:4px 5px 7px }
+.cbHead,.cbHead span,.cbBanner,.cbXp,.cbPager,.cbActions { display:flex; align-items:center; gap:10px }
+.cbHead { margin:0 0 10px }
+.cbHead h2 { flex:1; font-size:22px }
+.cbHead span { background:#352444; color:#fff9cc; padding:5px 12px; border-radius:20px; font:bold 16px/1.15 Consolas,monospace; gap:5px }
+.cbHead canvas { width:27px }
+.cbButton,.cbTabs button {
+  background:linear-gradient(#fff1b8,#ffc969);
+  box-shadow: inset 0 2px #ffffff6b,inset 0 -4px #df9249,0 2px #875033;
+  color:#633331;
+  border:2px solid #613835;
+  min-height:41px;
+  padding:7px 12px 10px;
+  font-size:15px;
+  line-height:1.2;
+  font-weight:900;
+}
+.cbTabs { grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:9px }
+.cbTabs button { padding-inline:2px }
+.cbTabs button[aria-pressed=true],.cbButton.accept {
+  background:linear-gradient(#2bb492,#167366);
+  color:#fffde7;
+  text-shadow:0 2px #225855;
+  box-shadow:inset 0 2px #aaf8d685,inset 0 -4px #135e51,0 2px #583533;
+  border-color:#453137;
+}
+.cbButton.buy { color:#fffde0; text-shadow:0 2px #92341d; background:linear-gradient(#ff9249,#e14431); box-shadow:inset 0 2px #ffbf71,inset 0 -4px #ad382a,0 2px #602d31 }
+.cbButton.small { min-height:32px; padding:4px 10px 7px; font-size:13px }
+.cbHead .cbButton.small,.cbPager button:first-child,.cbPager button:nth-child(3) { min-width:35px; font:900 24px/1 Arial; padding:0 8px 4px }
+.cbButton:disabled { background:#eadab8; box-shadow:inset 0 -4px #cfb184,0 2px #9a714f; color:#705541; text-shadow:none; border-color:#93704e }
+.cbBanner { justify-content:space-between; padding:10px 5%; min-height:126px; margin-bottom:14px }
+.cbBanner>div { flex:1 }
+.cbBanner h3 { font-size:clamp(23px,4vw,29px); color:#fff2a6; font-weight:1000; text-shadow:0 3px #4f2245; line-height:1.26; margin:4px 0 }
+.cbBanner small { font-size:13px; color:white; font-weight:800 }
+.cbBanner p { font-size:14px; font-weight:700 }
+.cbBanner>span { width:27%; display:grid; place-items:center }
+.cbBanner canvas { width:min(100%,110px); filter:drop-shadow(0 7px #44213d40) }
+.cbPrizes,.cbCloset { grid-template-columns:repeat(3,minmax(0,1fr)); margin:9px 0 12px }
+.cbCloset { grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:3px }
+.cbMini,.cbCloset button,.cbCell {
+  min-width:0;
+  background:#fffbe2;
+  border:2px solid #deaf69;
+  box-shadow:0 2px #d9aa6d;
+  border-radius:11px;
+  text-align:center;
+  font-size:14px;
+  padding:8px 3px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  line-height:1.22;
+}
+.cbMini canvas,.cbCloset canvas { height:58px; width:min(85%,65px); object-fit:contain }
+.cbCloset button.on,.cbCell.ready { background:#e3ffcd; border-color:#298157; box-shadow:0 2px #5d9055 }
+.cbCloset .on small { color:#14685e }
+.cbCloset button.have { background:#ffeb9f; border-color:#a0642c }
+.cbCopy,.cbPerks { color:#684633; font-size:14px; font-weight:650; margin:12px 1px }
+.cbPerks { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; padding:10px 13px; background:#f6dba1; border-radius:10px }
+.cbPerks b { color:#195c57 }
+.cbActions { align-items:stretch; margin-top:14px }
+.cbActions button { flex:1 }
+#clubScroll>.cbButton,.cbActions button { min-height:46px; font-size:16px; width:100% }
+.cbNote { margin-top:5px; font-size:13px; text-align:center; color:#764a3d; font-weight:bold }
+.cbTrack { grid-template-columns: .61fr repeat(5,minmax(0,1fr)); gap:6px; text-align:center; align-items:stretch }
+.cbTrack>b,.cbTrack>strong { display:grid; place-items:center; font-size:14px }
+.cbTrack>strong:last-of-type { color:#7d3e97 }
+.cbTrack .here { background:#277969; border-radius:7px; color:white }
+.cbCell { position:relative; gap:2px; font-size:12px; padding:5px 0 }
+.cbCell canvas { width:min(95%,50px); height:44px; object-fit:contain }
+.cbCell.premium:not(.ready) { background:#f5e6ff; border-color:#b68acd; box-shadow:0 2px #a381ab }
+.cbCell i { position:absolute; right:-2px; top:-3px; width:19px; border-radius:50%; color:white; font:bold 14px/19px Arial; background:#df572b }
+.cbCell.taken { opacity:.76 }
+.cbCell.taken i { background:#13765c }
+.cbXp,.cbPager { margin:11px 0; font-size:14px; font-weight:750 }
+.cbXp span { background:#e2ba81; flex:1; height:14px; border:2px solid #76493b; border-radius:10px; overflow:hidden }
+.cbXp i { display:block; background:linear-gradient(#74efd3,#10a592); height:100% }
+.cbPager { justify-content:center }
+.cbPager button:nth-child(2) { min-width:108px }
+.cbConfirm,.cbLoot { padding:16px; background:#fffbe5; text-align:center; border:2px solid #d89847; border-radius:14px }
+.cbConfirm>canvas { width:95px; margin:auto }
+.cbConfirm h3,.cbLoot h3 { font-size:21px }
+.cbConfirm>strong { color:#bb492e; font-size:28px }
+.cbConfirm p { margin:8px auto; font-size:15px; max-width:31em }
+.cbConfirm b { display:block; color:#176653; font-size:14px }
+.cbConfirm small { display:block; margin-top:8px; font-size:14px; color:#924322 }
+@media(max-width:690px) {
+  .cbPromos { gap:6px }
+  .cbPromo { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 2px 9px; border-radius:11px; text-align:center }
+  .cbPromo canvas { position:static; transform:none; width:57px; margin-bottom:5px }
+  .cbPromo strong,.cbPromo span { max-width:100%; margin:0 }
+  .cbPromo strong { font-size:14px }
+  .cbPromo span { font-size:11px; margin-top:4px; line-height:1.15 }
+  #clubSheet { padding:11px 10px 8px }
+  .cbHead { gap:6px; margin-bottom:8px }
+  .cbHead h2 { font-size:18px }
+  .cbHead span { font-size:14px; padding:4px 8px }
+  .cbTabs { gap:4px; margin-bottom:6px }
+  .cbTabs button { font-size:13px; min-height:39px }
+  .cbBanner { min-height:96px; padding:9px 12px }
+  .cbBanner small,.cbBanner p,.cbCopy,.cbNote,.cbPerks { font-size:12px }
+  .cbBanner h3 { font-size:21px }
+  .cbPrizes,.cbCloset { gap:6px }
+  .cbCloset { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .cbMini,.cbCloset button { font-size:13px }
+  .cbMini canvas,.cbCloset canvas { height:46px }
+  .cbCloset small { font-size:11px }
+  .cbPerks { padding:8px; gap:6px }
+  .cbXp,.cbPager { gap:7px; font-size:13px }
+  .cbTrack { gap:4px; grid-template-columns: .78fr repeat(5,minmax(0,1fr)) }
+  .cbCell { font-size:11px; border-radius:8px }
+  .cbCell canvas { height:35px }
+  .cbTrack>strong,.cbTrack>b { font-size:12px }
+  .cbActions button,#clubScroll>.cbButton { padding-inline:4px; font-size:14px }
+}
+@media (max-width:365px) {
+  .cbTabs button,.cbMini,.cbCloset button { font-size:12px }
+  .cbPromo strong { font-size:12px }
+  .enFarm .cbPromo strong { font-size:11px }
+  .cbPromo span { font-size:10px }
+  .cbCell { font-size:10px; overflow-wrap:anywhere }
+  .cbTrack { gap:3px }
+  .cbTrack>strong { font-size:10px }
+  .cbXp,.cbPager { gap:4px; font-size:12px }
+  .cbHead h2 { font-size:16px }
+  .cbHead span { padding:3px 5px }
+}

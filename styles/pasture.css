@@ -1,0 +1,153 @@
+#ranchBar .tray button { width:clamp(68px,6.4vw,95px) }
+#ranchBar .tray #fairDoor {
+  color:#fffbdb; text-shadow:0 2px #275758;
+  background:linear-gradient(#50caa0,#1b8876 90%); box-shadow:inset 0 2px #a6f5ae,inset 0 -3px #115657,0 1px #773d2b;
+}
+#pasturePals {
+  display:flex; align-items:center; gap:6px; width:100%; margin-top:10px;
+  text-align:left; font-size:14px; color:#633528; padding:3px 8px 5px 4px;
+  border:2px solid #bd7d43; border-radius:12px; box-shadow:inset 0 -3px #e8bc72;
+  background:linear-gradient(#fff8df,#ffe4aa);
+}
+#pasturePals canvas { width:43px; flex-shrink:0 }
+#pasturePals span { flex:1 }
+#pasturePals small { display:block; color:#795035; font-size:12px; font-weight:600 }
+#pasturePals b { display:flex; align-items:center; font-size:13px; gap:2px }
+#pasturePals i { font-size:22px; font-style:normal; margin-left:4px }
+.pfIcon { display:inline-block; width:1.38em; height:1.38em; flex:none; vertical-align:middle }
+#pasture {
+  color:#562f32; width:min(440px,96vw); padding:14px; font-weight:700; font-size:14px;
+  max-height:calc(100dvh - 26px); overflow:auto; scrollbar-width:thin;
+  background:linear-gradient(#fff6da,#ffebbc);
+  box-shadow:inset 0 0 0 3px #eeab55,inset 0 0 0 6px #fffbd8,0 4px #a05230,0 7px #412838;
+}
+#pasture header, .pfRow, .pfOptions, #pasture header span, .pfBtn, .pfGuides button, .pfMeter, .pfPrizes {
+  display:flex; align-items:center; gap:7px;
+}
+#pasture header { margin:0 0 10px; gap:6px }
+#pasture h2 { flex:1; font-size:20px; color:#563239 }
+#pasture header span {
+  gap:4px; padding:4px 7px; border-radius:10px; color:#fffae8;
+  background:#553348; box-shadow:inset 0 2px #38243e,0 1px white;
+}
+#pasture header button {
+  color:white; min-width:34px; height:34px; font:900 22px/1 system-ui; border:2px solid #73352e;
+  background:linear-gradient(#ff9962,#d94737); box-shadow:inset 0 -3px #b7322e,inset 0 2px #ffd48b;
+}
+#pfView { width:100%; border:2px solid #734238; border-radius:12px; margin-block:10px }
+.pfOptions > * { flex:1; min-width:0 }
+.pfOptions button, .pfBtn {
+  background:linear-gradient(#fffce4,#ffda8c); border:2px solid #915236; padding:7px 3px 9px;
+  box-shadow:inset 0 2px #ffffe6,inset 0 -3px #e8ac58,0 2px #784530; border-radius:11px;
+  font-weight:800; color:#663631; line-height:1.35;
+}
+.pfOptions button:disabled, .pfBtn:disabled { filter:grayscale(.58); opacity:.75 }
+.pfBtn { justify-content:center; min-height:42px; gap:5px; width:100%; font-size:15px }
+#pasture .pfGo {
+  background:linear-gradient(#46c8a2,#16846f); color:white; text-shadow:0 1px #235449;
+  border-color:#31584c; box-shadow:inset 0 2px #91eba8,inset 0 -3px #13645c,0 2px #603a33;
+}
+#pasture nav .pfBtn { min-height:36px }
+.pfLevels,.pfGuides,.pfPets { align-items:stretch }
+#pasture button[aria-pressed=true] {
+  border-color:#18755a; background:linear-gradient(#f8ffcf,#b2e997); color:#135643;
+  box-shadow:inset 0 2px white,inset 0 -3px #7bc68a,0 2px #215b46;
+}
+.pfOptions b, .pfOptions small { display:block }
+.pfOptions small { font-size:12px; margin-top:2px }
+.pfLevels span { display:block; margin-top:3px; font-size:12px }
+.pfStars { color:#ffba25; letter-spacing:2px; text-shadow:1px 1px #9b5221 }
+.pfLevels .pfStars { font-size:15px; line-height:16px }
+.pfStars i { font-style:normal; color:#b99262; text-shadow:0 1px #fff5d0 }
+.pfRow { justify-content:space-between; margin:13px 0 7px; color:#764137 }
+.pfRow span { font-size:13px }
+.pfGuides button { justify-content:center; gap:2px; padding:4px 3px 7px; text-align:left }
+.pfGuides canvas { width:38%; max-width:64px }
+.pfTip, .pfBio, .pfMessage { text-align:center; font-size:13px; color:#744933; line-height:1.5 }
+.pfTip, .pfBio { margin:11px auto 9px; font-weight:600 }
+.pfBio strong { color:#185e51; font-size:15px; font-weight:900 }
+.pfMeter { justify-content:center; color:#176450; margin-top:5px }
+.pfMeter progress { accent-color:#268861; height:12px; width:120px }
+.pfMessage:not(:empty) { padding:5px; margin:6px 0; background:#ffdf98; border-radius:9px }
+.pfPets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 6px }
+.pfPets button { padding:3px 0 5px; font-size:13px }
+.pfPets canvas { width:75%; max-width:60px; margin:auto }
+.pfPets small { min-height:18px; font-weight:800 }
+.pfPets .pfIcon { margin-top:-2px; width:16px }
+.pfStats { margin:9px 0; text-align:center }
+.pfStats strong { padding:4px 9px; background:#644058; color:#fff4be; border-radius:7px }
+.pfBoard {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:7px;
+  padding:9px; background:#905135; box-shadow:inset 0 3px #643534,0 2px #fffbdd;
+  border-radius:14px;
+}
+.pfBoard.grid3 { grid-template-columns:repeat(3,1fr) }
+.pfCard { position:relative; height:min(18vw,86px,11dvh); perspective:500px }
+.grid3 .pfCard { height:min(23vw,100px,15dvh) }
+.grid8 .pfCard { height:min(18vw,76px,10.2dvh) }
+.pfBack,.pfFace {
+  display:grid; place-items:center; position:absolute; inset:0; backface-visibility:hidden;
+  transition:transform .28s ease-out; border:2px solid #ffe295; border-radius:9px;
+  box-shadow:0 3px #532d3b,inset 0 0 0 2px #fff8db52,inset 0 -4px #3c235737;
+}
+.pfBack {
+  color:#fff3a2;
+  background:repeating-linear-gradient(45deg,#fff2 0 2px,transparent 2px 9px),linear-gradient(#56c5ac,#187673);
+}
+#pasture[data-course="1"] .pfBack {
+  background:repeating-linear-gradient(45deg,#fff2 0 2px,transparent 2px 9px),linear-gradient(#ff9570,#bc4752);
+}
+#pasture[data-course="2"] .pfBack {
+  background:repeating-linear-gradient(45deg,#fff2 0 2px,transparent 2px 9px),linear-gradient(#8e78de,#47397d);
+}
+.pfBack svg { width:46%; fill:#ffeca0; filter:drop-shadow(0 2px #53304370) }
+.pfFace { transform:rotateY(180deg); background:#fff7cd; overflow:hidden }
+.pfFace canvas { width:83%; max-height:94%; object-fit:contain; position:absolute; inset:0; margin:auto }
+.pfFace i { display:none }
+.pfCard.show .pfBack { transform:rotateY(-180deg) }
+.pfCard.show .pfFace { transform:rotateY(0) }
+.pfCard.found .pfFace { background:#d4f9a6; border-color:#56b96e }
+.pfCard.miss .pfFace { background:#ffd1af; border-color:#ea805b }
+.pfCard.found i {
+  display:block; position:absolute; right:1px; top:1px; border-radius:50%; color:white; font:900 12px/17px system-ui;
+  width:17px; background:#20846a;
+}
+.pfControls { margin-top:13px; text-align:center; color:#1a6759 }
+.pfResult { text-align:center; padding:6px }
+.pfResult .pfStars { font-size:34px; letter-spacing:5px }
+.pfResult h3 { font-size:20px; margin-bottom:12px }
+.pfPrizes { padding:10px; border-radius:12px; background:#ffe09b; justify-content:center }
+@media (max-width:900px) {
+  #ranchBar .tray button { width:clamp(50px,17.4vw,79px) }
+}
+@media (max-width:400px),(max-height:680px) {
+  #pasture { padding:11px; font-size:13px }
+  #pasture header { gap:4px; margin-bottom:7px }
+  #pasture h2 { font-size:16px }
+  #pasture header span { font-size:12px; padding:4px 5px }
+  #pasture header button { min-width:31px; height:31px }
+  #pfView { margin-block:7px }
+  .pfBtn { font-size:13px; min-height:37px }
+  .pfLevels button { padding:5px 2px 7px }
+  .pfOptions { gap:5px }
+  .pfPets { row-gap:7px }
+  .pfPets button,.pfOptions small,.pfLevels span { font-size:11px }
+  .pfTip,.pfBio,.pfMessage,.pfRow span { font-size:12px }
+  .pfTip,.pfBio { margin-block:8px }
+  .pfGuides canvas { width:34% }
+  .pfBoard { padding:7px; gap:6px }
+  .pfControls { margin-top:10px }
+  #pasturePals { font-size:13px; gap:4px; padding-right:5px }
+  #pasturePals canvas { width:37px }
+  #pasturePals b,#pasturePals small { font-size:11px }
+  #pasturePals i { margin-left:1px }
+}
+@media (max-height:600px) {
+  #pasture[data-screen="game"] #pfView { display:none }
+}
+@media (max-width:365px) {
+  .enFarm #ranchBar .tray button { font-size:10.5px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pfBack,.pfFace { transition:none }
+}
