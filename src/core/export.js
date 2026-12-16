@@ -26,7 +26,7 @@ async function snapshot() {
     typeof gameEnglish === 'function' && gameEnglish.copySource
       ? gameEnglish.copySource()
       : document.documentElement.cloneNode(true)
-  doc.querySelector('body').classList.remove('onStage')
+  doc.querySelector('body').classList.remove('onStage', 'gameReady')
   doc.querySelector('#welcome').hidden = true
   for (let id of ['welcome', 'travelTools']) doc.querySelector('#' + id).replaceChildren()
   for (let id of ['mall', 'trade', 'journal', 'isleSheet']) {

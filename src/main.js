@@ -42,7 +42,10 @@ function frame(ms) {
 function startMotion() {
   cancelAnimationFrame(liveHandle)
   last = -1000
-  liveHandle = requestAnimationFrame(frame)
+  liveHandle = requestAnimationFrame((ms) => {
+    frame(ms)
+    document.body.classList.add('gameReady')
+  })
 }
 window.addEventListener('pageshow', startMotion)
 document.addEventListener('visibilitychange', () => {
