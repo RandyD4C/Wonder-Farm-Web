@@ -71,24 +71,6 @@ function breed() {
   note(speciesName(5) + '种子已放进种子袋。')
 }
 $('book').onclick = () => openAtlas(s.isle)
-$('rank').onclick = () =>
-  modal(
-    '群岛重量纪录',
-    s.records
-      .map(
-        (r, i) =>
-          '<article class="row"><div class="flex">' +
-          (i + 1) +
-          (r.n != null ? plotIcon(r.n, r.k, r.region || 0) : '') +
-          r.name +
-          '</div><div><b>' +
-          r.w +
-          ' kg</b><br><small>' +
-          num(r.v) +
-          ' 金币</small></div></article>',
-      )
-      .join('') || '收获第一株作物，留下你的纪录。',
-  )
 $('climate').onclick = () =>
   modal(
     '群岛天气预报',

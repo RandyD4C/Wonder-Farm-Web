@@ -62,6 +62,7 @@ function action(store = false, aim = null, materials = null) {
     s.records.push({ name: nameOf(p), w: p.w, v: p.value, n: p.n, k: p.kind, region: p.region })
     s.records.sort((a, b) => b.w - a.w || b.v - a.v)
     s.records.length = Math.min(10, s.records.length)
+    farmPlayers.harvested()
     barn.feed++
     P.harvests++
     let prevCharge = s.charge
