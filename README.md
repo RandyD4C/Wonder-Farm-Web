@@ -9,6 +9,17 @@ Wonder Farm is a pixel-art farming game set on four floating islands. Grow crops
 - Sell your harvest or store it for recipes and orders. Spend stamps on decorations and permanent upgrades.
 - Save progress automatically in your browser. Use **Manage save** to export an HTML copy with your progress included.
 - Compare the weight of your biggest harvest and your album progress with friends. Choose a nickname and an animal portrait in **Ranks** or **Pals**.
+- Defend Cloud Town in turn-based UFO battles. A win earns 450 coins.
+
+## Town Guard
+
+Open **Town → Guard** to choose up to four defenders in turn order. The Villager, Farmer, Cow, and Chicken are free. Recruit the Beekeeper for 1,200 coins or the Astronomer for 1,800 coins. Recruits stay unlocked across invasions.
+
+The first UFO arrives after 20–40 seconds in Town. Later visits come 2–5 minutes apart. Tap the UFO within 30 seconds, choose your squad, and select **Defend town**. Timers pause in menus, outside Town, in hidden tabs, and while the map or incoming UFO is offscreen.
+
+Select a foe and choose a basic move or a skill. Skills need time to recharge. Try the Villager's **Firefly Mark** followed by the Chicken's **Double Peck** to trigger the bonus twice. Battles resume when you return to Town.
+
+Missing the UFO, retreating, or losing destroys one or two eligible buildings. Wheat plots, the town hall, and the station are safe. Choose **Find ruins** or tap the rubble to rebuild for half the original coin price with no materials. Interrupted production resumes after repairs.
 
 ## Run locally
 

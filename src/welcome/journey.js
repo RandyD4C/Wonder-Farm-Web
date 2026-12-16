@@ -170,7 +170,7 @@ const journey = (() => {
     const x = $('entryInfo')
     if (!x || !home()) return
     if (staleBook) {
-      x.textContent = tr('其他页面已领取奖励，请刷新', 'Refresh to sync with your other tab.')
+      x.textContent = tr('其他页面已更新存档，请刷新', 'Refresh to sync with your other tab.')
       return
     }
     if (!canStore) {
@@ -475,7 +475,7 @@ const journey = (() => {
       if (e.key === key && olderJournal()) {
         staleBook = true
         info()
-        note(tr('其他页面已领取奖励，请刷新。', 'Rewards changed in another tab. Refresh to sync.'), 7600)
+        note(tr('其他页面已更新存档，请刷新。', 'Another tab saved progress. Refresh to sync.'), 7600)
       }
     })
     route()

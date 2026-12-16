@@ -34,6 +34,8 @@ function tGoSource(n) {
   if (!k) return port(1)
   let ids = tTiles.filter((i) => T.grid[i]?.k === k)
   if (!ids.length) {
+    const ruin = invasion.ruins().find(i => T.grid[i].building.k === k)
+    if (ruin != null) return tFocus(ruin)
     tPick(k)
     return note('先找一块空地建造' + townKinds[k][0] + '。')
   }

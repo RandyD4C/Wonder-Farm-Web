@@ -31,7 +31,8 @@ async function snapshot() {
   for (let id of ['welcome', 'travelTools']) doc.querySelector('#' + id).replaceChildren()
   doc.querySelector('#friendAlert').hidden = true
   doc.querySelector('#friendAlert').textContent = ''
-  for (let id of ['mall', 'trade', 'journal', 'isleSheet', 'social']) {
+  doc.querySelector('#townUfo').hidden = true
+  for (let id of ['mall', 'trade', 'journal', 'isleSheet', 'social', 'defense']) {
     const panel = doc.querySelector('#' + id)
     panel.removeAttribute('open')
     panel.replaceChildren()

@@ -193,6 +193,12 @@ function tSelection() {
         tCandidate < 0,
       )
     buttons += tOp('tCancel', tChoice === 'road' ? '完成' : '取消', false)
+  } else if (k === 'ruin') {
+    glyph = b.building.k
+    label = townKinds[glyph][0] + labelOf(' · 废墟', ' · Ruins')
+    subtitle = labelOf('半价重建，无需建材。', 'Rebuild at half price without materials.')
+    const price = invasion.cost(b)
+    buttons = tOp('tRebuild', labelOf('重建 · ', 'Rebuild · ') + price + labelOf(' 金币', ' coins'), true, s.cash < price)
   } else if (tEmpty(tSel)) {
     label = '可建造的绿地'
     glyph = 'tree'
@@ -241,6 +247,7 @@ function tSelection() {
     if ($(id)) $(id).onclick = fun
   }
   bind('tConfirm', tBuild)
+  bind('tRebuild', () => invasion.rebuild(tSel))
   bind('tCancel', () => {
     tReset()
     townUI()
@@ -292,6 +299,8 @@ function townUI() {
           : n
             ? n + ' 件产品可入库'
             : '查看居民订单 · 已交付 ' + tUnlock() + ' 单'
+  const damage = invasion.ruins().length
+  if (damage) task = labelOf('待重建建筑 · ', 'Find ruins · ') + damage
   tMarkup('townHint', task + '<span>›</span>')
   $('townMsg').textContent =
     tChoice === 'road'

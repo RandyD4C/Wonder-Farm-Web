@@ -10,7 +10,7 @@ function olderJournal() {
 function save() {
   if (staleBook || olderJournal()) {
     staleBook = true
-    $('save').textContent = '其他页面已领取奖励，请刷新'
+    $('save').textContent = '其他页面已更新存档，请刷新'
     return
   }
   try {

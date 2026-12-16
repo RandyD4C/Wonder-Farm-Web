@@ -33,6 +33,7 @@ function frame(ms) {
   last = ms
   journey.frame(sceneClock(ms), ms)
   paintIsles(ms)
+  if (townGuard.frame(ms)) return
   if (journey.home()) return
   render(ms)
   animatedCards(sceneClock(ms), ms)

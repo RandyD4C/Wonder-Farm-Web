@@ -72,14 +72,15 @@ function townDraw(t, ms, night, w) {
       g.transform(1, 0, sin(t * 2 + x * 0.043 + y * 0.007) * 0.048, 1, 0, 0)
       g.translate(-x, -y)
     }
-    if (b.k === 'wheat') tWheat(g, x, y, tReady(b) ? 2 : b.run ? 1 : 0, t)
+    if (b.k === 'ruin') drawTownRuin(g, x, y, t, night)
+    else if (b.k === 'wheat') tWheat(g, x, y, tReady(b) ? 2 : b.run ? 1 : 0, t)
     else townBuilding(g, x, y, b.k, t, night, b.run && !tReady(b) ? 1 : 0)
     if (b.k === 'tree') g.restore()
     if (a.ghost || (id === tMove && tChoice)) g.restore()
     if (!printing && !a.ghost && !tChoice) {
       if (tReady(b) || (b.k === 'station' && T.train && T.train.end <= tNow()))
         tags.push([x, y - (b.k === 'wheat' ? 42 : 72), true])
-      else if (id === tSel) tags.push([x, y - (b.k === 'wheat' ? 40 : 71), false])
+      else if (id === tSel) tags.push([x, y - (b.k === 'wheat' || b.k === 'ruin' ? 40 : 71), false])
     }
   }
   townLife(g, t, night)

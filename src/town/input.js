@@ -103,6 +103,8 @@ $('townStock').onclick = () => port(2)
 $('townWorks').onclick = () => tOpenWorks()
 $('townRoad').onclick = () => tPick('road')
 $('townHint').onclick = () => {
+  const ruins = invasion.ruins()
+  if (ruins.length) return tFocus(ruins[(ruins.indexOf(tSel) + 1) % ruins.length])
   if (T.train || (!T.trips && P.store.length)) return tRail()
   if (!T.trips) return tGoSource(12)
   if (!T.built) return tPick('home')

@@ -43,7 +43,7 @@ function defineEnglishPhrases(define) {
 奖金=bonus
 赠=bonus
 返回首页=Title screen
-其他页面已领取奖励，请刷新=Rewards updated in another tab. Refresh to sync.
+其他页面已更新存档，请刷新=Another tab saved progress. Refresh to sync.
 本机存档不可用=Local save unavailable
 种子价格已刷新，请确认新价格。=Seed prices changed. Check the price again.
 点「买种并播种」确认。=Tap Buy & plant to confirm.
@@ -408,6 +408,7 @@ function defineEnglishPhrases(define) {
 `)
   define(`
 红瓦住宅=Cottage
+卫队=Guard
 每栋容纳 5 位居民，增加订单收入。=Houses 5 and boosts order payouts.
 麦田=Wheat plot
 免费播种，12 秒收获小麦。=Free to plant. Wheat grows in 12s.

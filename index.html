@@ -115,8 +115,7 @@
     <link rel="stylesheet" href="styles/journal.css" />
     <link rel="stylesheet" href="styles/islands.css" />
     <link rel="stylesheet" href="styles/social.css" />
-  </head>
-  <body>
+    <link rel="stylesheet" href="styles/defense.css" />
     <canvas id="world"></canvas>
     <div class="wrap">
       <header class="hud">
@@ -134,6 +133,10 @@
           <div id="field"><canvas id="farm" width="480" height="380" aria-label="云海风铃岛，点击田块选中，选中后再点可播种或收获"></canvas>
             <button id="airship" title="打开云港商行" aria-label="云港商行"><canvas id="balloon" width="80" height="106"></canvas><strong id="airLabel">云港商行</strong><span class="mark" id="airMark" hidden></span></button><div id="sceneTools" class="townPart"><button class="sq" id="zoomIn" aria-label="放大地图">+</button><small id="zoomText">100%</small><button class="sq" id="zoomOut" aria-label="缩小地图">−</button><button class="sq" id="recenter" title="全岛视角" aria-label="全岛视角"><svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z M12 9 15 12 12 15 9 12Z"/></svg></button></div>
             <div class="townPart" id="townMsg"></div>
+            <button id="townUfo" data-intl-ignore aria-haspopup="dialog" hidden>
+              <canvas width="84" height="54" aria-hidden="true"></canvas>
+              <strong></strong>
+            </button>
             <button id="isleGo" data-intl-ignore></button><button id="marketDoor" aria-label="打开云朵商城" title="云朵商城 · 模拟充值">
               <canvas id="stallIcon" width="56" height="42"></canvas><span>商城</span>
               <small><canvas width="94" height="62" id="doorGem"></canvas><b id="doorAmount">0</b></small></button>
@@ -145,6 +148,7 @@
               <button id="townWorks"><canvas data-item="flour"></canvas>生产</button>
               <button id="townRoad"><canvas data-item="road"></canvas>铺路</button>
               <button id="townStock"><canvas data-icon="chest"></canvas>仓库</button>
+              <button id="townGuard" aria-haspopup="dialog"><canvas width="48" height="48"></canvas>卫队</button>
             </div></nav>
           <nav class="dock ranchOnly" id="ranchBar"><div class="tray">
               <button id="feedAll"><canvas data-ranch="hay"></canvas>一键喂食</button><button id="takeAll"><canvas data-ranch="egg"></canvas>全部入库</button>
@@ -204,6 +208,7 @@
     <dialog id="trade" aria-labelledby="tradeName"></dialog>
     <dialog id="isleSheet" data-intl-ignore aria-labelledby="isleTitle"></dialog>
     <dialog id="social" data-intl-ignore aria-labelledby="socialTitle"></dialog>
+    <dialog id="defense" data-intl-ignore aria-labelledby="guardTitle"></dialog>
     <dialog id="modal"><div class="row"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div></dialog>
     <script type="application/json" id="save-data">
       { "key": "windbell-town-v4", "embedded": null }
@@ -224,6 +229,9 @@
     <script defer src="src/art/koi.js"></script>
     <script defer src="src/art/port.js"></script>
     <script defer src="src/art/animals.js"></script>
+    <script defer src="src/art/defenders.js"></script>
+    <script defer src="src/art/aliens.js"></script>
+    <script defer src="src/art/defense.js"></script>
     <script defer src="src/art/ranch-landscape.js"></script>
     <script defer src="src/art/buildings.js"></script>
     <script defer src="src/art/railway.js"></script>
@@ -262,6 +270,10 @@
     <script defer src="src/town/scene.js"></script>
     <script defer src="src/town/construction.js"></script>
     <script defer src="src/town/input.js"></script>
+    <script defer src="src/town/combat.js"></script>
+    <script defer src="src/town/invasion.js"></script>
+    <script defer src="src/town/battle.js"></script>
+    <script defer src="src/town/guard.js"></script>
 
     <script defer src="src/render/sky.js"></script>
     <script defer src="src/render/scene.js"></script>
