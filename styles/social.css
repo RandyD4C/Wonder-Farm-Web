@@ -1,0 +1,283 @@
+/* The farm toolbar stays on a single row even on narrow phones. */
+#farmTray button { min-width: 0 }
+#farmTray #atlasNo { right: 0 }
+#farmTray #friends { position: relative }
+#friendAlert, .sfTabs mark {
+  background: #d94b39;
+  color: white;
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 20px;
+  border: 1px solid #ffeeb6;
+}
+#friendAlert { position: absolute; top: -7px; right: 0 }
+#social {
+  width: min(596px, 96vw);
+  max-width: 96vw;
+  max-height: calc(100dvh - 32px);
+  padding: 12px 17px 14px;
+  color: #563530;
+  overflow: hidden;
+  background: #fff2ce;
+}
+#social[open] { display: flex; flex-direction: column }
+#social::backdrop { background: #18204388; backdrop-filter: blur(4px) }
+#social[aria-busy="true"] { cursor: wait }
+#social small { font-size: 13px; font-weight: 650; line-height: 1.25 }
+.sfHead, .sfHero, .sfEdit, .sfRow, .sfMeta, .sfPlayer, .sfContact button,
+.sfPair, .sfCode, .sfInvite, .sfText>span:first-child, .sfActions, .sfScopes {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.sfHead { padding-bottom: 9px; flex: none }
+.sfHead canvas { width: 40px; filter: drop-shadow(0 2px 0 #7a422644) }
+#socialTitle { flex: 1; font-size: 22px; font-weight: 950; text-shadow: 0 2px #ffdf97 }
+#sfScroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin: 0 -5px;
+  padding: 2px 5px 6px;
+}
+.sfX, .sfBtn, .sfTabs button {
+  background: linear-gradient(#ffe6a2,#ffc771);
+  color: #633431;
+  font-weight: 850;
+  border: 2px solid #69382f;
+  box-shadow: inset 0 2px #fff3bd85, inset 0 -3px #e39240, 0 2px #8c4e2a;
+  min-height: 38px;
+  font-size: 14px;
+  line-height: 1.25;
+  border-radius: 10px;
+  padding: 6px 13px 9px;
+}
+.sfBtn.green, .sfTabs button[aria-pressed=true] {
+  color: #fffde5;
+  background: linear-gradient(#29a78a,#127168);
+  box-shadow: inset 0 2px #91ebba7d,inset 0 -3px #155c52,0 2px #493339;
+  text-shadow: 0 1px #1e5e54;
+  border-color: #3d3939;
+}
+.sfX, .sfBtn.danger {
+  background: linear-gradient(#ff9c61,#e7523e);
+  border-color: #823a2c;
+  box-shadow: inset 0 2px #ffd7a570,inset 0 -3px #bf3d32,0 2px #613036;
+  color: #fffadd;
+}
+.sfX,.sfBtn.back {
+  font: bold 25px/1 Arial,sans-serif;
+  width: 36px;
+  min-height: 35px;
+  padding: 0 0 3px;
+}
+.sfBtn.refresh { padding: 4px 11px 6px; min-height: 32px; font-size: 13px }
+.sfBtn.link { color: #944031; background: none; box-shadow: none; border: none; text-decoration: underline }
+#sfMessage {
+  font-size: 13px;
+  font-weight: 700;
+  background: #ffe2a0;
+  color: #833824;
+  padding: 7px 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.sfHero {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #483640;
+  border-radius: 14px;
+  padding: 14px 15px;
+  color: white;
+  background: radial-gradient(circle at 87% 160%,#69d59566,transparent 56%),linear-gradient(110deg,#244b69,#15847e);
+  box-shadow: inset 0 2px #67d6d972,inset 0 -4px #12334c55,0 3px #d8a761;
+  margin-bottom: 14px;
+}
+.sfHero::before,.sfHero::after {
+  position: absolute;
+  content: "";
+  right: 7%;
+  top: 12%;
+  width: 3px;
+  height: 3px;
+  background: #ffebb9;
+  box-shadow: 0 3px #ffebb9,0 -3px #ffebb9,3px 0 #ffebb9,-3px 0 #ffebb9,12px 6px #fff8,16px 20px #fff8,-100px 2px #fffb;
+  pointer-events: none;
+}
+.sfHero::after { left: 48%; top: 80%; opacity: .55 }
+.sfHero>div { min-width: 22%; padding-left: 9px; border-left: 1px solid #b3fadc69; text-align: center }
+.sfHero strong { display: block; font-size: 20px; font-weight: 950; color: #ffe88a; text-shadow: 0 2px #28384c; white-space: nowrap }
+.sfHero em { font-size: 13px; font-style: normal }
+#social .sfHero small { display: block; color: #e0fff2 }
+.sfEdit { flex: 1; min-width: 0; text-align: left }
+.sfEdit>span:last-child { min-width: 0 }
+.sfEdit b { display: block; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: 17px; margin-bottom: 4px }
+.sfFace {
+  width: 43px;
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #ffe395;
+  border: 2px solid #825038;
+  border-radius: 12px;
+  box-shadow: inset 0 3px #fff6c899, inset 0 -4px #a3543622;
+}
+.sfFace.av1 { background: #b0efda }
+.sfFace.av2 { background: #bfddff }
+.sfFace.av3 { background: #f5c8de }
+.sfFace.av4 { background: #e5d6ff }
+.sfFace.av5 { background: #bfeaa4 }
+.sfFace canvas { width: 95% }
+.sfEdit .sfFace, .sfPlayer .sfFace { width: 61px; border: 2px solid #fff1b9; box-shadow: 0 2px 0 2px #413240 }
+.sfTabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin: 2px 0 13px }
+.sfTabs button { min-height: 42px; padding: 6px 1px 9px; font-size: 16px }
+.sfScopes {
+  background: #f3d7a0;
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: inset 0 2px 0 #e2b776;
+  gap: 2px;
+}
+.sfScopes button { flex: 1; min-height: 32px; font-size: 14px; color: #80492f }
+.sfScopes [aria-pressed=true] { background: #fff8db; color: #176759; box-shadow: 0 2px #c39359 }
+.sfMeta { justify-content: space-between; font-size: 13px; margin: 13px 1px 9px }
+.sfMeta b { color: #146f61; white-space: nowrap }
+.sfRow {
+  width: 100%;
+  min-height: 60px;
+  margin-top: 7px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  background: #fffbdf;
+  border: 2px solid #e6ba79;
+  box-shadow: 0 2px #f2d399;
+  text-align: left;
+}
+.sfRow.self { border-color: #2e8a6d; background: #e3f7c9; box-shadow: 0 2px #93bf7a }
+.sfPlace { flex: 0 0 37px; font: bold 18px Consolas,monospace; text-align: center }
+.sfPlace canvas { width: 100% }
+.sfRow>canvas { width: 43px }
+.sfText { flex: 1; min-width: 0; display: grid; gap: 3px; font-weight: 750 }
+.sfText>span:first-child { min-width: 0; gap: 4px }
+.sfText strong,.sfText b,.sfText small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sfTag { background: #176f5e; color: #fffddb; line-height: 1.6; font-size: 11px; border-radius: 5px; padding: 0 5px; flex: none }
+.sfAmount { font-size: 18px; color: #9c4521; font-weight: 950; font-variant-numeric: tabular-nums }
+.self .sfAmount { color: #12624e }
+.sfArrow { font: 900 23px Arial; color: #885537 }
+.sfProgress { display: block; width: 100%; height: 8px; background: #ecd9ab; border-radius: 6px; overflow: hidden; box-shadow: inset 0 2px #ac7b4a36 }
+.sfProgress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(#6ed78a,#209376) }
+.sfBlank,.sfJoin {
+  margin-top: 10px;
+  background: #fffbde;
+  border: 2px dashed #dfb772;
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+}
+.sfBlank>canvas,.sfJoin>canvas { width: 64px; margin: 0 auto 5px }
+.sfBlank>b,.sfJoin>b { display: block; font-size: 17px; margin-bottom: 6px }
+.sfHint, .sfInvite { font-size: 14px; font-weight: 600; line-height: 1.55; color: #77503d; margin: 11px 0 }
+.sfInvite {
+  margin: 14px 0 0;
+  background: #f9dea5;
+  padding: 9px 10px;
+  border-radius: 12px;
+}
+.sfInvite span { flex: 1 }
+.sfInvite canvas { width: 44px }
+.sfBtn+.sfBtn { margin-left: 6px }
+.sfPair .sfBtn+.sfBtn, .sfRow .sfBtn+.sfBtn { margin-left: 0 }
+.sfPair button { flex: 1 }
+.sfCode { padding: 7px 10px; background: #f9dda6; font-weight: 750; margin-bottom: 10px; border-radius: 10px }
+.sfCode b { font: bold 20px Consolas,monospace; letter-spacing: 2px; color: #106356; flex: 1; text-align: center; user-select: all }
+.sfGroup { margin: 17px 0 7px }
+.sfContact>button:first-child { flex: 1; min-width: 0; text-align: left }
+.sfContact>.sfBtn { font-size: 13px; padding: 4px 8px 6px }
+#social form label { font-weight: 800; font-size: 16px }
+#social input,#social textarea {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  width: 100%;
+  margin: 8px 0 4px;
+  background: #fffdf0;
+  border: 2px solid #96603c;
+  border-radius: 10px;
+  padding: 10px;
+  color: var(--ink);
+  resize: vertical;
+}
+#social textarea { overflow-wrap: anywhere }
+#social input:focus,#social textarea:focus { outline: 3px solid #58b4a0 }
+.sfAvatars { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; margin: 8px 1px 16px }
+.sfAvatars button { padding: 4px; border: 2px solid transparent; border-radius: 14px }
+.sfAvatars [aria-pressed=true] { background: #b5eda4; border-color: #206a57; box-shadow: 0 2px #206a57 }
+.sfAvatars .sfFace { width: 100% }
+.sfPlayer { margin: 8px 3px 18px }
+.sfPlayer h3 { font-size: 20px; overflow-wrap: anywhere }
+.sfIslands { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0 }
+.sfIslands>div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  font-weight: 800;
+  background: #e5f2bb;
+  border: 2px solid #97633c;
+  padding: 11px;
+  border-radius: 11px;
+}
+.sfIslands .sfProgress { grid-column: 1/-1; background: #0002 }
+.sfIslands .sfZone1 { background: #ffe3a4 }
+.sfIslands .sfZone2 { background: #c6edfa }
+.sfIslands .sfZone3 { background: #eedcff }
+.sfActions { justify-content: flex-end; gap: 2px; flex-wrap: wrap }
+@media (max-width: 900px) {
+  #farmTray { width: min(96vw,560px) }
+  #farmTray button { flex: 1; width: auto }
+}
+@media (max-width: 520px) {
+  #social { padding: 10px 10px 9px }
+  .sfHead { padding-bottom: 7px; gap: 7px }
+  .sfHead canvas { width: 33px }
+  #socialTitle { font-size: 19px }
+  .sfHero { padding: 10px 7px; gap: 6px }
+  .sfHero>div { padding-left: 5px; min-width: 21% }
+  .sfHero strong { font-size: 16px }
+  .sfHero em { font-size: 12px }
+  .sfEdit { gap: 7px }
+  .sfEdit b { font-size: 14px }
+  .sfEdit .sfFace { width: 44px }
+  .sfTabs { gap: 4px; margin-bottom: 10px }
+  .sfTabs button,.sfScopes button,.sfBtn { font-size: 13px }
+  .sfBtn { padding: 6px 8px 9px }
+  .sfScopes button { padding: 0 3px }
+  #social small,.sfMeta,.sfHint,.sfInvite { font-size: 12px }
+  .sfRow,.sfContact>button:first-child { gap: 6px; font-size: 14px }
+  .sfRow { padding: 5px 6px; min-height: 55px }
+  .sfFace { width: 37px }
+  .sfPlace { flex-basis: 30px }
+  .sfRow>canvas { width: 33px }
+  .sfAmount { font-size: 15px }
+  .sfArrow { font-size: 18px }
+  .sfIslands>div { font-size: 13px; padding: 8px 6px }
+  .sfAvatars { gap: 3px }
+  .sfAvatars button { padding: 2px }
+  .sfCode b { font-size: 18px; letter-spacing: 1px }
+}
+@media (max-width: 380px) {
+  #farmTray #atlasNo { font-size: 9px; padding-inline: 2px }
+  .enFarm #farmTray button { font-size: 10px }
+  .sfHead { gap: 4px }
+  #socialTitle { font-size: 17px }
+  .enFarm #socialTitle { font-size: 15px; letter-spacing: 0 }
+  .enFarm .sfBtn.refresh { font-size: 12px; padding-inline: 6px }
+  .sfHero .sfFace { width: 35px }
+  .sfHero strong,.sfAmount { font-size: 14px }
+  .sfRow .sfArrow { display: none }
+  .sfContact .sfBtn { font-size: 12px; padding-inline: 5px }
+  .sfText small,.sfText strong { font-size: 12px }
+  .sfAvatars { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 220px }
+  .sfCode b { font-size: 16px; letter-spacing: 0 }
+}

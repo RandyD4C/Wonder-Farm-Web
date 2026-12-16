@@ -88,6 +88,8 @@ function defineEnglishPhrases(define) {
 育种=Cross
 图鉴=Album
 纪录=Best
+排行=Ranks
+好友=Pals
 风铃镇=Windbell
 镇志=Log
 木材=Wood

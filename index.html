@@ -114,7 +114,9 @@
     <link rel="stylesheet" href="styles/welcome.css" />
     <link rel="stylesheet" href="styles/journal.css" />
     <link rel="stylesheet" href="styles/islands.css" />
-
+    <link rel="stylesheet" href="styles/social.css" />
+  </head>
+  <body>
     <canvas id="world"></canvas>
     <div class="wrap">
       <header class="hud">
@@ -147,13 +149,14 @@
           <nav class="dock ranchOnly" id="ranchBar"><div class="tray">
               <button id="feedAll"><canvas data-ranch="hay"></canvas>一键喂食</button><button id="takeAll"><canvas data-ranch="egg"></canvas>全部入库</button>
               <button id="toDairy"><canvas data-ranch="pudding"></canvas>工坊</button><button id="ware"><canvas data-icon="chest"></canvas>仓库</button>
-            </div></nav><nav class="dock"><div class="tray">
+            </div></nav><nav class="dock"><div class="tray" id="farmTray">
               <button id="water"><canvas data-icon="water"></canvas>浇水</button>
               <button id="expand"><canvas data-icon="spade"></canvas>开垦</button>
               <button id="pet"><canvas data-icon="cat"></canvas>橘猫</button>
               <button id="mix"><canvas data-icon="pollen"></canvas>育种</button>
               <button id="book"><canvas data-icon="book"></canvas>图鉴<small id="atlasNo" data-intl-ignore></small></button>
-              <button id="rank"><canvas data-icon="medal"></canvas>纪录</button>
+              <button id="rank" aria-haspopup="dialog"><canvas width="64" height="64" data-badge="cup"></canvas>排行</button>
+              <button id="friends" aria-haspopup="dialog"><canvas width="64" height="64" data-badge="pals"></canvas>好友<small id="friendAlert" hidden></small></button>
             </div></nav>
         </div>
         <div class="side"><section id="townHead" class="panel townPart">
@@ -200,6 +203,7 @@
     <dialog id="mall" aria-labelledby="mallName"></dialog>
     <dialog id="trade" aria-labelledby="tradeName"></dialog>
     <dialog id="isleSheet" data-intl-ignore aria-labelledby="isleTitle"></dialog>
+    <dialog id="social" data-intl-ignore aria-labelledby="socialTitle"></dialog>
     <dialog id="modal"><div class="row"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div></dialog>
     <script type="application/json" id="save-data">
       { "key": "windbell-town-v4", "embedded": null }
@@ -231,6 +235,7 @@
     <script defer src="src/art/companions.js"></script>
     <script defer src="src/art/welcome.js"></script>
     <script defer src="src/art/mascot.js"></script>
+    <script defer src="src/art/social.js"></script>
 
     <script defer src="src/islands/progression.js"></script>
     <script defer src="src/farm/growth.js"></script>
@@ -266,6 +271,8 @@
     <script defer src="src/i18n/english.js"></script>
     <script defer src="src/welcome/scene.js"></script>
     <script defer src="src/welcome/journey.js"></script>
+    <script defer src="src/social/players.js"></script>
+    <script defer src="src/social/board.js"></script>
 
     <script defer src="src/main.js"></script>
   </body>
