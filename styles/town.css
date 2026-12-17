@@ -18,11 +18,7 @@ body.inTown #airship,
 body.inTown .dock:not(.townPart) {
   display: none;
 }
-.inTown #farm {
-  touch-action: none;
-  cursor: grab;
-}
-.inTown #farm.panning {
+#farm.panning {
   cursor: grabbing;
 }
 .inTown .side > .townPart {
@@ -31,7 +27,7 @@ body.inTown .dock:not(.townPart) {
 .inTown .dock.townPart {
   display: flex;
 }
-.inTown #sceneTools {
+#sceneTools {
   position: absolute;
   top: 4%;
   left: 1.5%;

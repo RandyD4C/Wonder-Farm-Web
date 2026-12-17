@@ -104,6 +104,38 @@ function pickSeed(i) {
   ui()
   ding(390 + i * 44)
 }
+const narrowHeader = matchMedia('(max-width: 580px)')
+const compactCoins = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
+const balanceButton = $('coinBalance')
+const balancePopup = $('coinPopup')
+let balanceTimer
+const balancePosition = new ResizeObserver(() => {
+  const box = balanceButton.getBoundingClientRect()
+  balancePopup.style.left = box.left + box.width / 2 + 'px'
+  balancePopup.style.top = box.bottom + 9 + 'px'
+})
+balancePopup.onbeforetoggle = ({ newState }) => {
+  if (newState === 'closed') {
+    clearTimeout(balanceTimer)
+    balancePosition.disconnect()
+    return
+  }
+  balancePosition.observe(balanceButton)
+  balancePosition.observe(document.documentElement)
+  balanceTimer = setTimeout(() => balancePopup.hidePopover(), 3000)
+}
+function showCoins() {
+  const amount = $('money')
+  const full = num(s.cash)
+  const label = full + labelOf(' 金币', ' coins')
+  amount.textContent = narrowHeader.matches ? compactCoins.format(s.cash) : full
+  amount.classList.toggle('long', !narrowHeader.matches && s.cash >= 100000)
+  if (balancePopup.textContent !== label) {
+    balancePopup.textContent = label
+    balanceButton.setAttribute('aria-label', label)
+  }
+}
+narrowHeader.addEventListener('change', showCoins)
 let lastImg = '',
   lastClimate = ''
 function ui() {
@@ -116,8 +148,7 @@ function ui() {
     open = owned(selected),
     n = p ? p.n : seed,
     ready = p?.g === 1
-  $('money').textContent = num(s.cash)
-  money.classList.toggle('long', s.cash >= 100000)
+  showCoins()
   let climate = sky[w] + ' · ' + (isNight(t) ? '夜晚' : '白昼')
   $('weather').innerHTML =
     climate +

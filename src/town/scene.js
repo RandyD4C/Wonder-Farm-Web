@@ -1,10 +1,13 @@
+// Town renders at two canvas pixels per world pixel before camera zoom.
+const townMidY = () => C.height / 4
+
 function townDraw(t, ms, night, w) {
   let g = c,
     cam = tView,
     z = cam.z
   g.save()
   g.scale(2, 2)
-  g.translate(240, 190)
+  g.translate(240, townMidY())
   g.scale(z, z)
   g.translate(-cam.x, -cam.y)
   townGround(g, t, night, w)

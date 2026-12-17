@@ -11,6 +11,12 @@ Wonder Farm is a pixel-art farming game set on four floating islands. Grow crops
 - Compare the weight of your biggest harvest and your album progress with friends. Choose a nickname and an animal portrait in **Ranks** or **Pals**.
 - Defend Cloud Town in turn-based UFO battles. A win earns 450 coins.
 
+## Map controls
+
+Drag to pan in Farm, Ranch, or Town. Pinch, scroll the mouse wheel, or use **+** and **−** to zoom. This browser remembers your zoom and position separately for each map. The diamond button resets the current view. On mobile, Farm and Ranch start zoomed in to fit all plots or pens.
+
+On mobile, tap a plot, animal, or building to see its actions. Swipe up on the card or tap the handle for all panels. Swipe down or tap empty space to close them. Tap the coin counter to see your exact balance.
+
 ## Shop and Harvest Pass
 
 All prices are simulated in RM. Confirming an offer updates the current save and shop history. The game never sends payment requests or renews a purchase automatically.

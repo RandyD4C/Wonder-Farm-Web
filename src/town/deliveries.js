@@ -143,6 +143,7 @@ function tWatchTrain() {
   tView.z = 0.62
   tView.x = 0
   tView.y = 280
+  tPosView()
 }
 function tUnload() {
   let tr = T.train

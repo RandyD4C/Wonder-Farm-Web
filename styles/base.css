@@ -169,6 +169,7 @@ h1 {
 .pill b {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 19px;
+  white-space: nowrap;
 }
 .pill#climate {
   text-align: left;
@@ -213,11 +214,7 @@ h1 {
   touch-action: manipulation;
   outline-offset: -6px;
 }
-#toast {
-  position: absolute;
-  left: 50%;
-  bottom: 5%;
-  transform: translateX(-50%);
+#toast, #coinPopup {
   width: max-content;
   max-width: 96%;
   border-radius: 12px;
@@ -229,6 +226,18 @@ h1 {
   font-size: 14px;
   text-align: center;
   pointer-events: none;
+}
+#coinPopup {
+  margin: 0;
+  inset: auto;
+  translate: -50% 0;
+  font-weight: 700;
+}
+#toast {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -705,6 +714,7 @@ dialog::backdrop {
   }
   .mast {
     gap: 2px;
+    container-type: inline-size;
   }
   h1 {
     font-size: 23px;
@@ -807,14 +817,17 @@ dialog::backdrop {
     bottom: 9%;
   }
 }
-@media (max-width: 400px) {
+/* Fit the title in the space left by the balance and header controls. */
+@container (max-width: 235px) {
   .mast > canvas {
     width: 35px;
   }
   h1 {
-    font-size: 19px;
+    font-size: clamp(15px, 14cqw - 6px, 23px);
     letter-spacing: 0;
   }
+}
+@media (max-width: 400px) {
   .tools {
     gap: 5px;
   }
@@ -903,35 +916,13 @@ dialog::backdrop {
 .hud .tools {
   min-width: 0;
 }
-.pill b {
-  max-width: 15ch;
-  overflow-wrap: anywhere;
-}
 #money.long {
   font-size: 14px;
-}
-@media (max-width: 450px) {
-  #money.long {
-    font-size: 11px;
-    max-width: 12ch;
-  }
-  .hud {
-    gap: 4px;
-  }
-  .mast:has(+ .tools #money.long) > canvas {
-    display: none;
-  }
 }
 @media (max-width: 343px) {
   .tools .sq {
     width: 26px;
     padding: 1px;
-  }
-  #money.long {
-    font-size: 10px;
-  }
-  .pill:has(#money.long) canvas {
-    display: none;
   }
 }
 @media (min-width: 901px) and (min-height: 791px) {

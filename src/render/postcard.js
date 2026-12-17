@@ -1,3 +1,8 @@
+// Postcards and shop previews share the original landscape framing.
+function drawScenePreview(g, x, y, width, height) {
+  const crop = C.width * 19 / 24
+  g.drawImage(C, 0, (C.height - crop) / 2, C.width, crop, x, y, width, height)
+}
 $('photo').onclick = () => {
   let postcard = document.createElement('canvas'),
     g = postcard.getContext('2d'),
@@ -15,7 +20,7 @@ $('photo').onclick = () => {
     g.fillStyle = '#fff1cb'
     g.fillRect(0, 0, 1440, 1080)
     g.drawImage(W, 20, 20, 1400, 980)
-    g.drawImage(C, 120, 27, 1200, 950)
+    drawScenePreview(g, 120, 27, 1200, 950)
     g.fillStyle = '#69412c'
     g.font = 'bold 31px "Microsoft YaHei",sans-serif'
     g.fillText(

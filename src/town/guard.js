@@ -290,7 +290,7 @@ const townGuard = (() => {
       const kind = T.grid[i].k
       const height = kind === 'mill' ? 28 : kind === 'park' ? 12 : 21
       const a = 240 + (u - tView.x) * tView.z
-      const b = 190 + (v - height - tView.y) * tView.z
+      const b = townMidY() + (v - height - tView.y) * tView.z
       // Avoid firing behind the pinned UFO, map controls, or outside the viewport.
       if (document.elementFromPoint(map.left + a * scale, map.top + b * scale) !== C) return
       return [a, b]
@@ -328,7 +328,7 @@ const townGuard = (() => {
         if (state.report) report()
       } else return true
     }
-    if (!document.querySelector('dialog[open]')) {
+    if (!sceneDetails.open() && !document.querySelector('dialog[open]')) {
       if (state.alert ? shipVisible && !ufo.hidden : mapVisible) {
         previous = ms
         if (arrival) {

@@ -376,7 +376,10 @@ const market = (() => {
     if (!pet && !fx && !eventPet && !bells) return
     c.save()
     c.imageSmoothingEnabled = false
-    if (inTown) c.scale(2, 2)
+    if (inTown) {
+      c.scale(2, 2)
+      c.translate(0, townMidY() - 190)
+    }
     if (fx) scenery(t, fx)
     if (bells && !inTown && !grazing) {
       for (let j = 0; j < 2; j++) {
@@ -430,9 +433,8 @@ const market = (() => {
         let g = cv.getContext('2d')
         g.imageSmoothingEnabled = false
         g.drawImage(W, 0, 0, cv.width, cv.height)
-        const r = Math.min(cv.width / C.width, cv.height / C.height)
-        let width = round(C.width * r)
-        g.drawImage(C, round((cv.width - width) / 2), 0, width, cv.height)
+        const width = round(Math.min(cv.width, (cv.height * 24) / 19))
+        drawScenePreview(g, round((cv.width - width) / 2), 0, width, cv.height)
       }
     }
   }

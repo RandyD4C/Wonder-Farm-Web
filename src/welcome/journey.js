@@ -350,7 +350,7 @@ const journey = (() => {
     setTimeout(() => fx.remove(), 1150)
   }
   function guide(id, msg) {
-    const el = $(id)
+    const el = sceneDetails.visibleTarget($(id))
     note(msg, 4250)
     guideEl?.classList.remove('questFocus')
     if (el) {

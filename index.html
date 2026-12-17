@@ -106,10 +106,10 @@
       <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
 
-    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/base.css?v=map-3" />
     <link rel="stylesheet" href="styles/port.css" />
     <link rel="stylesheet" href="styles/ranch.css" />
-    <link rel="stylesheet" href="styles/town.css" />
+    <link rel="stylesheet" href="styles/town.css?v=map-2" />
     <link rel="stylesheet" href="styles/market.css" />
     <link rel="stylesheet" href="styles/welcome.css" />
     <link rel="stylesheet" href="styles/journal.css" />
@@ -120,13 +120,14 @@
     <link rel="stylesheet" href="styles/assistant.css" />
     <link rel="stylesheet" href="styles/defense.css?v=guard-2" />
     <link rel="stylesheet" href="styles/pasture.css" />
+    <link rel="stylesheet" href="styles/details.css?v=map-3" />
     <canvas id="world"></canvas>
     <div class="wrap">
       <header class="hud">
         <div class="mast" id="homeLink" role="button" tabindex="0" aria-label="返回首页" title="返回首页"><canvas data-icon="logo"></canvas><h1>奇迹庄园</h1></div>
         <div id="switcher"><button id="toFarm"><canvas data-icon="logo"></canvas>种植园</button><button id="toRanch"><canvas data-ranch="barn"></canvas>牧场<span id="ranchReady"></span></button><button id="toTown"><canvas data-item="engine"></canvas>小镇<span id="townCount"></span></button></div><div class="tools">
           <button id="climate" class="pill"><canvas data-icon="cloud"></canvas><span id="weather"></span></button>
-          <div class="pill"><canvas data-icon="coin"></canvas><b id="money"></b></div>
+          <button id="coinBalance" class="pill" type="button" popovertarget="coinPopup"><canvas data-icon="coin"></canvas><b id="money"></b></button><span id="coinPopup" popover role="status"></span>
           <button class="sq" id="audio" title="音乐与音效" aria-label="音乐与音效"></button>
           <button class="sq" id="photo" title="保存庄园明信片" aria-label="保存庄园明信片"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
           <button class="sq" id="full" title="全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
@@ -134,8 +135,8 @@
       </header>
       <main class="board">
         <div class="play">
-          <div id="field"><canvas id="farm" width="480" height="380" aria-label="云海风铃岛，点击田块选中，选中后再点可播种或收获"></canvas>
-            <button id="airship" title="打开云港商行" aria-label="云港商行"><canvas id="balloon" width="80" height="106"></canvas><strong id="airLabel">云港商行</strong><span class="mark" id="airMark" hidden></span></button><div id="sceneTools" class="townPart"><button class="sq" id="zoomIn" aria-label="放大地图">+</button><small id="zoomText">100%</small><button class="sq" id="zoomOut" aria-label="缩小地图">−</button><button class="sq" id="recenter" title="全岛视角" aria-label="全岛视角"><svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z M12 9 15 12 12 15 9 12Z"/></svg></button></div>
+          <div id="field"><div id="mapViewport"><canvas id="farm" width="480" height="380" aria-label="云海风铃岛，点击田块选中，选中后再点可播种或收获"></canvas></div>
+            <button id="airship" title="打开云港商行" aria-label="云港商行"><canvas id="balloon" width="80" height="106"></canvas><strong id="airLabel">云港商行</strong><span class="mark" id="airMark" hidden></span></button><div id="sceneTools"><button class="sq" id="zoomIn" aria-label="放大地图">+</button><small id="zoomText">100%</small><button class="sq" id="zoomOut" aria-label="缩小地图">−</button><button class="sq" id="recenter" title="全岛视角" aria-label="全岛视角"><svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z M12 9 15 12 12 15 9 12Z"/></svg></button></div>
             <div class="townPart" id="townMsg"></div>
             <div class="ufoLayer">
               <button id="townUfo" data-intl-ignore aria-haspopup="dialog" hidden>
@@ -170,21 +171,25 @@
               <button id="friends" aria-haspopup="dialog"><canvas width="64" height="64" data-badge="pals"></canvas>好友<small id="friendAlert" hidden></small></button>
             </div></nav>
         </div>
-        <div class="side"><section id="townHead" class="panel townPart">
+        <div id="detailSheet">
+          <button id="detailHandle" type="button" aria-controls="detailPanels" aria-expanded="false" data-intl-ignore>
+            <svg viewBox="0 0 24 12" aria-hidden="true"><path d="m3 10 9-7 9 7"/></svg>
+          </button>
+          <div class="side" id="detailPanels"><section id="townHead" class="panel townPart">
             <div class="row"><div class="flex"><h2 id="townTitle">风铃镇</h2><button id="townLog">镇志</button></div>
               <div id="materials"><span title="木材"><canvas data-item="wood"></canvas><b id="woodAmt"></b></span><span title="砖块"><canvas data-item="brick"></canvas><b id="brickAmt"></b></span></div></div>
             <div class="bar"><span id="townXPBar"></span></div>
             <div class="row" id="townStatus"><span id="townPopulation"></span><span id="townExp"></span></div>
             <button id="townHint"></button>
           </section>
-          <section id="townNow" class="panel townPart">
+          <section id="townNow" class="panel townPart selection">
             <div class="labelTown"><canvas id="nowThumb" width="80" height="82"></canvas><div id="nowText"><h2 id="townLabel"></h2><small id="townDetail"></small></div></div>
             <div id="nowOps"></div>
           </section>
           <section id="townBuild" class="panel townPart">
             <div class="row"><h2>建造工坊</h2><button id="townGuide">小镇手册 ›</button></div>
             <div id="catalog" class="tiles"></div></section>
-          <section class="panel ranchOnly">
+          <section class="panel ranchOnly selection">
             <div class="flex" id="ranchHead"><canvas width="74" height="64" id="animalThumb"></canvas>
               <div id="penStatus"><div class="row"><h2 id="animalName"></h2><span id="affinity"></span></div><p id="animalInfo"></p><div class="bar" id="produceProgress"><span></span></div></div></div>
             <div id="animalActions"><button class="mainbtn" id="animalMain"></button><button id="animalExtra" class="secondary"></button></div>
@@ -200,7 +205,7 @@
             <div class="row"><canvas data-ranch="hay"></canvas><div style="flex:1"><h3 id="feedCount"></h3><small>每收获一株作物，饲料 +1</small></div><button id="buyFeed" class="secondary">买 5 份<br>60 金币</button></div>
           </section>
 
-          <section class="panel">
+          <section class="panel selection">
             <div id="focus"><canvas width="54" height="54" id="preview"></canvas>
               <div><div class="row"><h2 id="plotName"></h2><button id="fields" class="muted"></button></div><div id="detail"></div><div id="progress" class="bar"><span></span></div></div></div>
             <div id="take"><button class="mainbtn" id="action"></button><button id="keep" class="secondary" hidden>收进仓库</button></div>
@@ -210,6 +215,7 @@
             <div class="tiles" id="seeds"></div><div class="seedBar"><div id="seedHint"></div><button class="secondary" id="buySeed" title="只买入种子袋，不会自动播种"></button></div></section>
           <section id="magic"><canvas data-icon="bell"></canvas><div><h3>风铃许愿</h3><div id="dots"></div><small id="charge"></small></div><button class="secondary" id="wish">许愿</button></section>
           <button id="save"></button>
+          </div>
         </div>
       </main></div>
     <section id="welcome" data-intl-ignore hidden></section>
@@ -268,40 +274,42 @@
     <script defer src="src/art/club.js"></script>
 
     <script defer src="src/islands/progression.js"></script>
+    <script defer src="src/core/details.js?v=map-2"></script>
     <script defer src="src/farm/growth.js"></script>
-    <script defer src="src/farm/controls.js"></script>
+    <script defer src="src/farm/controls.js?v=map-3"></script>
     <script defer src="src/farm/actions.js"></script>
     <script defer src="src/farm/dialogs.js"></script>
     <script defer src="src/farm/scene.js"></script>
-    <script defer src="src/farm/input.js"></script>
+    <script defer src="src/farm/input.js?v=map-2"></script>
     <script defer src="src/islands/map.js"></script>
 
     <script defer src="src/port/orders.js"></script>
     <script defer src="src/port/workshop.js"></script>
     <script defer src="src/port/trading.js"></script>
-    <script defer src="src/ranch/pens.js"></script>
+    <script defer src="src/ranch/pens.js?v=mobile-1"></script>
     <script defer src="src/ranch/fair.js"></script>
     <script defer src="src/ranch/care.js"></script>
-    <script defer src="src/ranch/scene.js"></script>
+    <script defer src="src/ranch/scene.js?v=map-2"></script>
     <script defer src="src/ranch/input.js"></script>
 
     <script defer src="src/farm/setup.js"></script>
     <script defer src="src/town/state.js"></script>
     <script defer src="src/town/production.js"></script>
-    <script defer src="src/town/deliveries.js"></script>
+    <script defer src="src/town/deliveries.js?v=map-3"></script>
     <script defer src="src/town/animation.js?v=guard-2"></script>
-    <script defer src="src/town/scene.js?v=guard-2"></script>
-    <script defer src="src/town/construction.js"></script>
-    <script defer src="src/town/input.js"></script>
+    <script defer src="src/town/scene.js?v=mobile-1"></script>
+    <script defer src="src/town/construction.js?v=map-3"></script>
+    <script defer src="src/town/input.js?v=map-2"></script>
+    <script defer src="src/core/map.js?v=map-3"></script>
     <script defer src="src/town/combat.js?v=guard-2"></script>
     <script defer src="src/town/invasion.js?v=guard-2"></script>
     <script defer src="src/town/battle.js?v=guard-2"></script>
-    <script defer src="src/town/guard.js?v=guard-2"></script>
+    <script defer src="src/town/guard.js?v=mobile-1"></script>
 
     <script defer src="src/render/sky.js"></script>
     <script defer src="src/render/scene.js"></script>
-    <script defer src="src/render/postcard.js"></script>
-    <script defer src="src/market/shop.js"></script>
+    <script defer src="src/render/postcard.js?v=mobile-1"></script>
+    <script defer src="src/market/shop.js?v=mobile-1"></script>
     <script defer src="src/market/club.js"></script>
     <script defer src="src/market/benefits.js"></script>
     <script defer src="src/market/assistant.js"></script>
@@ -309,7 +317,7 @@
     <script defer src="src/i18n/phrases.js"></script>
     <script defer src="src/i18n/english.js"></script>
     <script defer src="src/welcome/scene.js"></script>
-    <script defer src="src/welcome/journey.js"></script>
+    <script defer src="src/welcome/journey.js?v=mobile-1"></script>
     <script defer src="src/social/visit.js"></script>
     <script defer src="src/social/players.js"></script>
     <script defer src="src/social/board.js"></script>

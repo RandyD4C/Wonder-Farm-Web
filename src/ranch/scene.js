@@ -19,9 +19,12 @@ function ranchClick(x, y) {
     }
   }
   if (hit >= 0) {
-    if (hit !== spot) penSelect(hit)
-    else tend(hit, $('animalMain').dataset.mode)
-  } else if (y < 137) ranchManual()
+    if (hit !== spot || !sceneDetails.canRepeat()) {
+      penSelect(hit)
+      sceneDetails.select()
+    } else tend(hit, $('animalMain').dataset.mode)
+  } else if (sceneDetails.card()) sceneDetails.close()
+  else if (y < 137) ranchManual()
 }
 function ranchScene(t, ms, night, w) {
   ranchLandscape(c, t, night, w)

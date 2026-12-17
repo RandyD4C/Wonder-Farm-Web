@@ -21,27 +21,25 @@ function pointer(e) {
   }
   return [hit, x, y]
 }
-C.onpointermove = (e) => {
-  hover = pointer(e)[0] ?? -1
-}
-C.onpointerleave = () => (hover = -1)
-C.onclick = (e) => {
-  if (inTown) return
+function farmTap(e) {
   let [i, x, y] = pointer(e)
   if (grazing) return ranchClick(x, y)
   if (i === undefined) {
+    if (sceneDetails.card()) return sceneDetails.close()
     if (s.pet && abs(x - 120) < 34 && abs(y - 213) < 24) {
       chime([784, 1046])
       note('小满轻轻蹭了蹭你。')
     } else if (abs(x - 173) < 43 && y < 105) fields()
     return
   }
-  let again = selected === i
+  let again = selected === i && sceneDetails.canRepeat()
   selected = i
   let p = s.plots[i]
   if (again && owned(i) && (p || s.bag[seed])) return action()
   ui()
   ding(395 + i * 13, 0.025)
+  sceneDetails.select()
+  if (sceneDetails.card() && !again) return
   if (!owned(i)) note('这里可以开垦，费用 ' + price() + ' 金币。')
   else if (i === selected && p?.g === 1)
     note(nameOf(p) + ' · ' + num(p.value) + ' 金币，再点一次出售，或选收进仓库。')
@@ -58,8 +56,9 @@ C.onclick = (e) => {
             : '点「' + a.textContent.split('　')[0] + '」确认。',
       )
       if (again) {
-        a.scrollIntoView({ block: 'nearest' })
-        a.focus({ preventScroll: true })
+        const target = sceneDetails.visibleTarget(a)
+        target.scrollIntoView({ block: 'nearest' })
+        target.focus({ preventScroll: true })
       }
     }
   }

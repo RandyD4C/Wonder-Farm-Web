@@ -60,6 +60,7 @@ function tFocus(i) {
   tView.y = y - 12
   tView.z = Math.max(0.8, tView.z)
   tPosView()
+  gameMap.remember()
   townUI()
 }
 function tPick(k, move = -1) {
@@ -74,9 +75,10 @@ function tPick(k, move = -1) {
   tChoice = k
   tMove = move
   if (tEmpty(start) && k !== 'road') tCandidate = start
+  if (tCandidate < 0) sceneDetails.close()
   townUI()
+  if (sceneDetails.open()) $('detailPanels').scrollTop = 0
   ding(494, 0.02)
-  if (innerWidth < 901 && scrollY > 55) window.scrollTo(0, 0)
 }
 function tBuild() {
   let k = tChoice,
@@ -128,6 +130,7 @@ function tCap(k) {
 }
 function tTap(i) {
   if (i < 0) {
+    sceneDetails.close()
     if (tChoice) {
       tCandidate = -1
       townUI()
@@ -145,21 +148,26 @@ function tTap(i) {
       tSel = i
       toast.className = ''
       townUI()
+      sceneDetails.select()
       ding(449, 0.025)
     } else {
       tCandidate = -1
+      sceneDetails.close()
       townUI()
       note('这里已有建筑或水道，请换一块绿地。')
     }
     return
   }
   if (isRail(i)) {
+    sceneDetails.close()
     tSel = 89
     townUI()
     return tRail()
   }
   tSel = i
   townUI()
+  if (tEmpty(i) || isWater(i) || T.grid[i]?.k === 'road') sceneDetails.close()
+  else sceneDetails.select()
   ding(394, 0.02)
 }
 function tSelection() {
@@ -328,6 +336,6 @@ function tSceneMode(show) {
     c.imageSmoothingEnabled = false
   }
   tReset()
-  tPosView()
+  gameMap.refresh()
   document.querySelector('.mast h1').textContent = show ? '云海小镇' : '奇迹庄园'
 }

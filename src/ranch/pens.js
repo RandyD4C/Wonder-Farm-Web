@@ -53,6 +53,7 @@ function ranchManual() {
   ranchDrawIcons($('body'))
 }
 function ranchSwitch(show, change = true, town = false) {
+  sceneDetails.close()
   if (change) {
     bookState.scene = town ? 'town' : show ? 'ranch' : 'farm'
     bookState.started = true
