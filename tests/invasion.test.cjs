@@ -160,6 +160,26 @@ test('a completed defense pays once and protects the entire town', () => {
   assert.equal(resumed.ruins().length, 0)
 })
 
+test('only surviving winners celebrate, while the saved squad keeps its fallen defenders', () => {
+  const { invasion } = town({ cash: 0 })
+  const squad = ['baker', 'sheep', 'cat']
+  invasion.advance(40000)
+  invasion.deploy(squad)
+  const { battle } = invasion.state
+  battle.team[0].hp = 1
+  battle.team[1].hp = 0
+  for (const enemy of battle.enemies) enemy.hp = 0
+  assert.deepEqual([...invasion.finish()], ['baker', 'cat'])
+  assert.deepEqual([...invasion.state.squad], squad)
+
+  invasion.state.report = null
+  invasion.practice()
+  invasion.deploy(['villager'])
+  const [first, second, third, leader] = invasion.state.battle.enemies
+  first.hp = third.hp = 0
+  assert.deepEqual([...invasion.finish()], [second.id, leader.id])
+})
+
 test('practice and real UFOs bring different crews with one leader, fixed from arrival through reload', () => {
   const leaders = ['captain', 'regent', 'titan']
   let game = { cash: 0 }

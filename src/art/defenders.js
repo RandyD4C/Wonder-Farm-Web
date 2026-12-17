@@ -11,7 +11,8 @@ function guardMelee(kind, move) {
 function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'basic') {
   const { r, d, e, l, draw, K } = ranchTile(48, 48)
   const { sin, cos, round, PI } = Math
-  const act = pose === 'act',
+  const cheer = pose === 'cheer',
+    act = pose === 'act' || cheer,
     hurt = pose === 'hurt',
     down = pose === 'down',
     skill = act && move === 'skill'
@@ -20,8 +21,8 @@ function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'b
   if (still) t = 0
   const release = guardMelee(kind, move) ? 0.55 : 0.34
   const p = act ? (still || progress == null ? release : progress) : 0
-  const swing = sin((PI / 2) * (p < release ? p / release : (1 - p) / (1 - release))) ** 2
-  const windup = p < release ? sin((PI * p) / release) ** 2 : 0
+  const swing = cheer ? p : sin((PI / 2) * (p < release ? p / release : (1 - p) / (1 - release))) ** 2
+  const windup = !cheer && p < release ? sin((PI * p) / release) ** 2 : 0
   const phase = t + {
     villager: 0.6, farmer: 1.8, cow: 2.3, chicken: 0.2, beekeeper: 3.1, astronomer: 1.25,
     cat: 1.2, baker: 2.7, sheep: 0.45, archer: 1.65, engineer: 2.9, knight: 0.8, alchemist: 2.1, dragon: 3.5,
@@ -47,6 +48,9 @@ function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'b
       r(a - 1, b, 3, 1, color)
       d(a + (right ? 1 : -1), b - 1, color)
       d(a + (right ? 1 : -1), b + 1, color)
+    } else if (cheer && swing > 0.54) {
+      r(a - 1, b - 2, 3, 1, color)
+      for (const side of [-1, 1]) r(a + 2 * side, b - 1, 1, 2, color)
     } else if (skill && kind === 'cow') {
       r(a - 1, b, 3, 1, color)
       d(a, b - 1, color)
@@ -293,7 +297,7 @@ function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'b
 
   function hen() {
     const distance = Math.min(Math.abs(p - 0.45), Math.abs(p - 0.65))
-    const peck = skill && !still && progress != null ? Math.max(0, 1 - distance / 0.1) : swing
+    const peck = skill && !cheer && !still && progress != null ? Math.max(0, 1 - distance / 0.1) : swing
     const h = 22 + (act ? round(2 * peck) : bob)
     for (const a of [17, 28]) {
       const foot = a === 17 ? 42 - round(4 * peck) : 42
@@ -372,8 +376,13 @@ function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'b
     eye(32, h, true)
     r(19, h + 2, 3, 2, coral)
     r(33, h + 2, 2, 2, coral)
-    r(27, h + 3, 3, act ? 2 : 1, '#923d38')
-    if (!act && !hurt && !down) d(30, h + 2, '#923d38')
+    if (cheer) {
+      r(25, h + 2, 6, 2, ruby)
+      r(26, h + 4, 4, 1, coral)
+    } else {
+      r(27, h + 3, 3, act ? 2 : 1, '#923d38')
+      if (!act && !hurt && !down) d(30, h + 2, '#923d38')
+    }
   }
 
   function specialist(shade, coat, trim, skin, hair) {
@@ -488,10 +497,10 @@ function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'b
     }
 
     const u = knight ? 34 + round(swing) : 36 + round(4 * swing - windup)
-    const v = h + 12 + wave - round((skill && !knight ? 11 : 6) * swing)
+    const v = h + 12 + wave - round((cheer ? 15 : skill && !knight ? 11 : 6) * swing)
     l(29, h + 9, u - 2, v - 1, shade, 4)
     l(30, h + 9, u - 2, v - 1, coat, 2)
-    if (baker) {
+    if (baker && !cheer) {
       e(u - 1, v - 4, 6, 4, '#ae5625')
       e(u - 1, v - 5, 6, 3, '#f6a53a')
       for (const a of [u - 4, u - 1, u + 2]) l(a, v - 7, a + 1, v - 5, cream)
@@ -500,6 +509,10 @@ function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'b
         r(40 + wave, v - 10 - steam, 2, 2, white)
         d(40, v - 11 - steam, cream)
       }
+    } else if (baker) {
+      // Raise a baking tray to catch the tossed loaf.
+      r(u - 7, v - 4, 14, 2, blue)
+      r(u - 7, v - 5, 14, 1, metal)
     } else if (archer) {
       const grip = 38 + round(3 * swing)
       const pull = round(10 * windup)
@@ -509,7 +522,7 @@ function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'b
         l(grip - 4, tip, grip + 1, v + side * 5, tan, 2)
         l(grip + 1, v + side * 5, grip + 1, v, gold, 2)
       }
-      if (act && p < release) {
+      if (act && !cheer && p < release) {
         for (const b of skill ? [v - 2, v + 1] : [v]) {
           r(grip - 5 - pull, b, 10 + pull, 1, gold)
           r(grip + 3, b - 1, 2, 3, lemon)
@@ -526,7 +539,7 @@ function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'b
       d(u, v - 5, skill ? mint : white)
     } else if (knight) {
       const tip = 40 + round(4 * swing - 4 * windup)
-      const height = v - 15 + round((skill ? 19 : 12) * swing)
+      const height = v - 15 + (cheer ? 0 : round((skill ? 19 : 12) * swing))
       l(u - 1, v, tip - 1, height, shade, 3)
       l(u, v - 1, tip, height - 1, white, 2)
       l(u, v, tip - 1, height, mint)
@@ -590,7 +603,7 @@ function drawDefender(ctx, kind, x, y, t = 0, pose = 'idle', progress, move = 'b
       r(28, h + 13, 2, 1, lemon)
     }
     const near = 16 + round(sin(phase * 3) - 3 * swing)
-    const elbow = h + 10 + round(cos(phase * 3) - (skill ? 5 : 2) * swing)
+    const elbow = h + 10 + round(cos(phase * 3) - (cheer ? 14 : skill ? 5 : 2) * swing)
     e(near, elbow, 4, 5, shade)
     e(near, elbow - 1, 3, 4, farmer ? red : coat)
     r(near - 2, elbow - 2, 3, 2, farmer ? coral : light)

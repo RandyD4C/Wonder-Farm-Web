@@ -1,0 +1,302 @@
+/* The landing and the fight share the same valley and sky. */
+.scoutField {
+  overflow: clip;
+}
+.scoutField header {
+  z-index: 2;
+}
+.scoutField header button {
+  width: 40px;
+  height: 40px;
+  font-size: 21px;
+}
+.scoutField #guardShip {
+  top: 5%;
+  width: min(36cqw, 44cqh);
+}
+.scoutField .guardBeam {
+  top: 29%;
+  height: 42%;
+  width: min(50cqw, 55cqh);
+}
+#landingLights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.scoutTeam {
+  position: absolute;
+  inset: auto 2% 12%;
+  max-width: 1360px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  place-items: center;
+}
+.scoutTeam button {
+  display: grid;
+  justify-items: center;
+  gap: clamp(5px, 1.5cqh, 14px);
+  color: #fff9d9;
+}
+.scoutTeam button:first-child,
+.scoutTeam button:last-child {
+  translate: 0 -7cqh;
+}
+.scoutBody {
+  position: relative;
+  width: min(18cqw, 32cqh, 225px);
+}
+.scoutBody canvas {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 4px #12113155);
+}
+.scoutBody::before {
+  content: '';
+  position: absolute;
+  inset: 80% 0 0;
+  background: #0c183798;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #86ddd99c;
+}
+.scoutTeam button[aria-pressed='true']:enabled .scoutBody::before {
+  box-shadow: 0 0 0 3px #fff195, 0 0 0 6px #ed9b35, 0 0 26px 9px #fac83a94;
+}
+.scoutTeam button[aria-pressed='true']:enabled .scoutBody::after {
+  content: '';
+  position: absolute;
+  bottom: 101%;
+  left: 50%;
+  translate: -50%;
+  border-inline: clamp(8px, 2cqh, 17px) solid transparent;
+  border-top: clamp(10px, 2.4cqh, 20px) solid #ffec70;
+  filter: drop-shadow(0 3px #9e4e26) drop-shadow(0 0 5px #ffbd44);
+}
+.scoutName {
+  padding: 4px 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-size: clamp(14px, 2.5cqh, 21px);
+  background: #262040ee;
+  border: 2px solid #b8b3d9;
+  border-radius: 9px;
+  box-shadow: 0 3px #15122e;
+}
+.scoutTeam [aria-pressed='true'] .scoutName {
+  color: #442432;
+  background: linear-gradient(#fff8bd, #ffc25a);
+  border-color: #fff5a7;
+  box-shadow: 0 3px #a64b21, 0 5px #391934;
+}
+.scoutName.guardLeader::before,
+#scoutRole.guardLeader::before {
+  color: #ffdc59;
+  -webkit-text-stroke: 2px #76363a;
+  paint-order: stroke fill;
+  margin-right: 5px;
+}
+.scoutTeam button:disabled .scoutName,
+.scoutTeam button:disabled .scoutBody::before {
+  visibility: hidden;
+}
+#scoutInfo {
+  width: min(60vw, 640px);
+  text-align: left;
+}
+.scoutStats, .scoutStats b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.scoutStats h3 {
+  color: #ffdf87;
+  font-size: clamp(19px, 2vw, 26px);
+}
+#scoutRole {
+  margin-right: auto;
+  font-size: 13px;
+  font-weight: bold;
+  color: #c9c3e1;
+}
+#scoutRole.guardLeader {
+  color: #ffdf87;
+}
+.scoutStats b {
+  margin-left: 9px;
+  white-space: nowrap;
+}
+.scoutStats canvas {
+  width: 23px;
+}
+#scoutInfo p {
+  font-size: 16px;
+  margin: 5px 0 0;
+  min-height: 2.8em;
+  line-height: 1.4;
+}
+#scoutSkill {
+  color: #82efdd;
+  margin-right: 6px;
+}
+.squadNext {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  width: min(36vw, 372px);
+  min-height: 3.35em;
+  padding: 0 0.35em 0.18em;
+  font-size: clamp(14px, 2.14vw, 22px);
+  font-weight: 900;
+  white-space: nowrap;
+  color: #51242b;
+  text-shadow: 0 2px #fff4a6;
+  background: linear-gradient(#fff3a2, #ffda53 48%, #ffc039 49%, #ffa337);
+  border: 3px solid #fff2b2;
+  border-radius: 14px;
+  box-shadow: inset 0 2px #fffadd, inset 0 -5px #e57723, 0 3px #a7471b, 0 6px #482030, 0 4px 20px #ffb2345c;
+}
+.squadNext:disabled {
+  filter: saturate(0.4) brightness(0.74);
+  box-shadow: inset 0 -4px #99461d;
+}
+.squadFaces {
+  display: flex;
+  align-items: center;
+  filter: drop-shadow(0 2px #61243855);
+}
+.squadFaces canvas {
+  width: 2em;
+}
+.squadFaces canvas + canvas {
+  margin-left: -0.73em;
+}
+.squadFaces canvas:nth-child(2) {
+  z-index: 1;
+  scale: 1.15;
+  translate: 0 0.08em;
+}
+.squadNext svg {
+  width: 1.5em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px #be521f);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .squadNext:enabled::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(117deg, transparent 39%, #fff7 40%, #fff3 48%, transparent 49% 51%, #fff5 52% 54%, transparent 55%);
+    animation: squadShine 3.4s ease-out infinite;
+  }
+  @keyframes squadShine {
+    from { translate: -85%; }
+    32%, to { translate: 85%; }
+  }
+}
+@container (aspect-ratio < 1.08) {
+  .scoutField #guardShip {
+    top: max(46px, 7%);
+    width: min(54cqw, 38cqh);
+  }
+  .scoutField .guardBeam {
+    top: 27%;
+    width: 49cqw;
+  }
+  .scoutTeam {
+    inset: 34% 1% 2%;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .scoutTeam button:first-child,
+  .scoutTeam button:last-child {
+    translate: none;
+  }
+  .scoutBody {
+    width: min(35cqw, 22cqh);
+  }
+  .scoutName {
+    padding: 3px 10px;
+  }
+}
+@container (aspect-ratio < 1.08) and (max-height: 510px) {
+  .scoutBody {
+    width: min(35cqw, 19cqh);
+  }
+  .scoutName {
+    font-size: 13px;
+    padding: 2px 8px;
+  }
+}
+@media (max-width: 640px) and (min-height: 501px) {
+  .guardCommands.scoutCommands {
+    grid-template-columns: 1fr;
+    padding: 12px 4vw max(14px, env(safe-area-inset-bottom));
+  }
+  #scoutInfo, .squadNext {
+    width: 100%;
+  }
+  .squadNext {
+    font-size: clamp(16px, 4.9vw, 21px);
+  }
+  #scoutInfo p {
+    min-height: 4.2em;
+    font-size: 14px;
+  }
+}
+@media (max-width: 820px), (max-height: 500px) {
+  .scoutStats {
+    font-size: 13px;
+  }
+  .scoutStats b {
+    gap: 3px;
+    margin-left: 0;
+  }
+  .scoutStats canvas {
+    width: 18px;
+  }
+  .scoutStats h3 {
+    font-size: 17px;
+  }
+  #scoutRole {
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) {
+  #scoutInfo p {
+    font-size: 12px;
+    margin: 2px 0 0;
+  }
+  .squadNext {
+    font-size: clamp(12px, 2.2vw, 17px);
+    min-width: 190px;
+    min-height: 44px;
+    gap: 0.36em;
+  }
+  .squadFaces {
+    font-size: 0.8em;
+  }
+  .scoutName {
+    font-size: 12px;
+    padding: 2px 7px;
+  }
+}
+@media (max-width: 479px) and (max-height: 500px) {
+  .guardCommands.scoutCommands {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 5px 3vw 10px;
+  }
+  #scoutInfo, .squadNext {
+    width: 100%;
+  }
+}

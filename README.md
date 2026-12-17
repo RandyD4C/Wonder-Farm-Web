@@ -43,17 +43,23 @@ Spend coins to recruit Beekeeper (1,200), Astronomer (1,800), Engineer (2,400), 
 
 Choose **Practice** beside **Save squad** to summon a UFO immediately. Try a different lineup without changing your saved squad. Practice awards no coins or Harvest Pass XP and leaves every building intact. The regular invasion timer resumes where it paused.
 
-The first random UFO arrives after 20–40 seconds in Town. Later visits come 2–5 minutes apart. Once the UFO settles into a hover, you have 30 seconds to tap it. Choose your squad and select **Defend town** or **Start practice**. Timers pause in menus, outside Town, in hidden tabs, and while the map or incoming UFO is offscreen.
+The first random UFO arrives after 20–40 seconds in Town. Later visits come 2–5 minutes apart. Once the UFO settles into a hover, you have 30 seconds to tap it. Timers pause while you inspect aliens or choose heroes, in menus, outside Town, in hidden tabs, and while the map or incoming UFO is offscreen.
 
 Villagers raise the alarm and run indoors during both practice and real invasions. They come back out when you dismiss the result. Reduced motion skips the run. The UFO's warning shots are visual only.
 
-Each UFO brings three different aliens and one crowned leader, chosen from Captain, Regent, and Titan. Tap an alien portrait above the squad list to check its ability. The crew stays the same if you reload, and the next invasion always changes at least one member.
+Each UFO brings three different aliens and one crowned leader, chosen from Captain, Regent, and Titan. The crew lands once per real or practice invasion. Tap an alien on the battlefield to see its name, HP, attack, role, and skill. The crew stays the same if you reload, and the next invasion always changes at least one member.
+
+Tap **Next: Your squad** to pick your defenders. Use **Battlefield** to check the aliens again without losing your picks. Select **Defend town** or **Start practice** when you're ready to fight.
 
 Watch for Leech draining HP, Frost Owl delaying a skill, and Prism hitting two defenders at once. Spore marks a defender for extra damage, Driller hits the healthiest defender twice, and Wisp grows stronger each round.
 
-Tap the battle illustration to skip the two-second intro. Battle music follows the game’s sound toggle. Select a foe, check the glowing brackets, and choose a basic move or a skill. Skills need time to recharge. Try the Villager's **Firefly Mark** followed by the Chicken's **Double Peck** to trigger the bonus twice. Battles resume when you return to Town.
+After the two-second battle illustration, each defender enters in squad order before the first turn. Tap to skip either sequence separately. Resumed battles and reduced motion skip the squad entrance.
 
-Missing the UFO, retreating, or losing destroys one or two eligible buildings. Wheat plots, the town hall, and the station are safe. Choose **Find ruins** or tap the rubble to rebuild for half the original coin price with no materials. Interrupted production resumes after repairs.
+Battle music follows the game’s sound toggle. Select a foe, check the glowing brackets, and choose a basic move or a skill. Skills need time to recharge. Try the Villager's **Firefly Mark** followed by the Chicken's **Double Peck** to trigger the bonus twice. Battles resume when you return to Town.
+
+The winning side celebrates for 2.5 seconds before the results appear. Only survivors join in. The aliens also celebrate if you retreat or miss the UFO. Tap anywhere to skip, or turn on reduced motion to skip automatically.
+
+Outside practice, missing the UFO, retreating, or losing destroys one or two eligible buildings. Wheat plots, the town hall, and the station are safe. Choose **Find ruins** or tap the rubble to rebuild for half the original coin price with no materials. Interrupted production resumes after repairs.
 
 ## Run locally
 

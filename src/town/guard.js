@@ -17,10 +17,15 @@ const townGuard = (() => {
   let target = -1
   let picks = []
   let rosterScroll = 0
+  let inspected
+  let preview
+  let celebration
 
   drawDefender($('townGuard').querySelector('canvas').getContext('2d'), 'villager', 24, 24, 0, 'act')
 
   function show(mode, html) {
+    preview = null
+    celebration = null
     panel.dataset.mode = mode
     panel.innerHTML = html
     if (!panel.open) panel.showModal()
@@ -32,6 +37,15 @@ const townGuard = (() => {
   }
 
   const coin = '<canvas data-coin width="32" height="32" aria-hidden="true"></canvas>'
+  function battlefield() {
+    const animate = !state.scouted
+    if (animate) {
+      state.scouted = true
+      save()
+    }
+    preview = openBattlefield(show, inspected, animate)
+  }
+
   function previewCrew(brief) {
     const crew = panel.querySelector('.guardCrew')
     const message = panel.querySelector('.guardBrief')
@@ -52,6 +66,7 @@ const townGuard = (() => {
         selected?.setAttribute('aria-pressed', 'false')
         selected = selected === button ? null : button
         selected?.setAttribute('aria-pressed', 'true')
+        if (selected) inspected = id
         message.textContent = selected ? name + ' · ' + text(foe.description) : brief
       }
       crew.append(button)
@@ -97,19 +112,20 @@ const townGuard = (() => {
       <div class="guardRoster">${cards}</div>
       <footer class="guardFoot">
         <b aria-live="polite" id="guardCount">${tr('已选', 'Squad')} ${picks.length}/4</b>
-        ${state.alert ? '' : `<button data-guard="practice" class="secondary" title="${tr('召唤演练飞碟，无奖励或损失', 'Summon a UFO without rewards or damage')}">
-          <canvas width="84" height="54" aria-hidden="true"></canvas>${tr('演练', 'Practice')}
-        </button>`}
+        <button class="guardUfoButton secondary" data-guard="${state.alert ? 'battlefield' : 'practice'}"
+          title="${state.alert ? tr('查看敌人和技能', 'Inspect the aliens and their skills') : tr('召唤演练飞碟，无奖励或损失', 'Summon a UFO without rewards or damage')}">
+          <canvas width="84" height="54" aria-hidden="true"></canvas>${state.alert ? tr('查看战场', 'Battlefield') : tr('演练', 'Practice')}
+        </button>
         <button data-guard="deploy" class="mainbtn" ${picks.length ? '' : 'disabled'}>${
           state.practice ? tr('开始演练', 'Start practice') : state.alert ? tr('迎战', 'Defend town') : tr('保存阵容', 'Save squad')
         }</button>
       </footer>`,
     )
     if (state.alert) previewCrew(brief)
-    const icon = panel.querySelector('[data-guard="practice"] canvas')
-    if (icon) drawUfo(icon.getContext('2d'), 42, 27, 0)
+    const icon = panel.querySelector('.guardUfoButton canvas')
+    drawUfo(icon.getContext('2d'), 42, 27, 0)
+    panel.querySelector('.guardRoster').scrollTop = rosterScroll
     if (offerId) {
-      panel.querySelector('.guardRoster').scrollTop = rosterScroll
       panel.querySelector(`[data-pick="${offerId}"]`).focus({ preventScroll: true })
     }
   }
@@ -133,6 +149,23 @@ const townGuard = (() => {
         <button class="mainbtn" data-buy="${id}" ${short > 0 ? 'disabled' : ''}>${tr('招募', 'Recruit')} ${coin} ${num(hero.price)}</button>
       </footer>`,
     )
+  }
+
+  function celebrate(winners) {
+    battleMusic.stop()
+    if (!state.report) return
+    if (!winners?.length || motionPreference.matches) return report()
+    const won = state.report.result === 'win'
+    show('celebration', `
+      <button data-skip-victory class="guardFinale ${won ? 'townWins' : 'aliensWin'}"
+        aria-label="${tr('跳过庆祝动画', 'Skip celebration')}">
+        <canvas id="guardValley" aria-hidden="true"></canvas>
+        <canvas id="guardVictory" aria-hidden="true"></canvas>
+        <b id="guardTitle">${won ? tr('卫队胜利！', 'Guard victory!') : tr('外星人获胜！', 'Aliens win!')}</b>
+        <span>${tr('跳过', 'Skip')} ▸▸</span>
+      </button>`)
+    celebration = victoryScene(winners, won)
+    panel.querySelector('[data-skip-victory]').focus({ preventScroll: true })
   }
 
   function report() {
@@ -174,10 +207,16 @@ const townGuard = (() => {
     if (state.report) return report()
     if (state.battle) return battleScene.open()
     picks = (state.practice ?? state).squad.slice()
+    rosterScroll = 0
+    if (state.alert) {
+      inspected = state.lineup.find(id => townCombat.foes[id].leader)
+      return battlefield()
+    }
     roster()
   }
 
   function close() {
+    if (celebration) return report()
     if (panel.dataset.mode === 'offer') return roster()
     if (state.battle) return battleScene.togglePause()
     const site = state.report?.damage[0]
@@ -192,11 +231,24 @@ const townGuard = (() => {
     close()
   })
   panel.addEventListener('click', (e) => {
-    const button = e.target.closest('button')
+    // During the entrance, a tap on the field has the same effect as Skip.
+    const button = e.target.closest('button') ?? panel.querySelector('[data-skip-entry]')
     if (!button || button.disabled) return
+    if (celebration) return report()
+    if (button.hasAttribute('data-retreat') && !$('guardPause').hidden) return celebrate(invasion.finish())
     if (state.battle) return battleScene.click(button)
     const { guard, pick, buy } = button.dataset
     if (guard === 'close') return close()
+    if (guard === 'heroes') {
+      inspected = preview.selected()
+      roster()
+      panel.querySelector('[data-guard="battlefield"]').focus({ preventScroll: true })
+      return
+    }
+    if (guard === 'battlefield') {
+      rosterScroll = panel.querySelector('.guardRoster').scrollTop
+      return battlefield()
+    }
     if (guard === 'back') return roster()
     if (guard === 'practice' && invasion.practice(picks)) {
       panel.close()
@@ -322,11 +374,17 @@ const townGuard = (() => {
       return false
     }
     if (document.hidden) return false
+    if (panel.open && celebration) {
+      if (celebration(ms)) report()
+      return true
+    }
+    if (panel.open && panel.dataset.mode === 'preview') {
+      preview.frame(ms)
+      return true
+    }
     if (panel.open && state.battle) {
-      if (battleScene.frame(ms)) {
-        invasion.finish()
-        if (state.report) report()
-      } else return true
+      if (battleScene.frame(ms)) celebrate(invasion.finish())
+      return true
     }
     if (!sceneDetails.open() && !document.querySelector('dialog[open]')) {
       if (state.alert ? shipVisible && !ufo.hidden : mapVisible) {
@@ -334,7 +392,10 @@ const townGuard = (() => {
         if (arrival) {
           arrival.currentTime += elapsed * motionRate
           if (arrival.currentTime >= flightTime || motionPreference.matches) settle()
-        } else invasion.advance(elapsed)
+        } else {
+          const winners = invasion.advance(elapsed)
+          if (winners) celebrate(winners)
+        }
       }
       if (state.report || state.battle) open()
     }

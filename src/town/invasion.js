@@ -65,7 +65,8 @@ const invasion = (() => {
 
   function finish() {
     if ((!state.alert && !state.battle) || !canChange()) return
-    const won = state.battle && townCombat.outcome(state.battle) === 'win'
+    const { battle } = state
+    const won = battle && townCombat.outcome(battle) === 'win'
     state.report = {
       result: won ? 'win' : state.alert ? 'missed' : 'loss',
       damage: won || state.practice ? [] : destroy(),
@@ -87,11 +88,15 @@ const invasion = (() => {
     bookState.revision++
     refresh()
     chime(won ? [523, 659, 784, 1047] : [392, 311, 196])
+    // Only this live encounter celebrates. A reload opens the saved report directly.
+    if (!battle) return state.lineup
+    return (won ? battle.team : battle.enemies).filter(unit => unit.hp > 0).map(unit => unit.id)
   }
 
   function summon() {
     state.lineup = townCombat.rollLineup(state.lineup)
     state.alert = true
+    state.scouted = false
     state.remaining = responseTime
     save()
     chime([622, 415, 622, 415])

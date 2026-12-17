@@ -3,13 +3,14 @@ const battleScene = (() => {
   const { heroes, foes, active, outcome } = townCombat
   const tr = labelOf
   const text = (pair) => tr(...pair)
-  let battle, target, fighters, pausedAt, readyAt, lastPaint, effect
+  let battle, target, fighters, pausedAt, readyAt, lastPaint, effect, entrance
+  const stagger = 0.46
 
   // Deploy already saved the first turn. A restored battle opens directly on that turn.
   function intro() {
     const art = $('battleArt')
     const image = art.querySelector('img')
-    if (image.complete && !image.naturalWidth) return open()
+    if (image.complete && !image.naturalWidth) return open(true)
     panel.dataset.mode = 'battle'
     panel.innerHTML = `<button class="guardIntro" data-skip id="guardTitle" aria-label="${tr('跳过战斗插画', 'Skip battle intro')}">
         <span>${tr('跳过', 'Skip')} ▸▸</span>
@@ -32,8 +33,13 @@ const battleScene = (() => {
     button.setAttribute('aria-label', tr('音乐与音效', 'Music and sound effects'))
   }
 
-  function open() {
+  function open(deploying = false) {
     battle = invasion.state.battle
+    // Smaller squads get a longer individual flourish. Four take 2.5 seconds at 1×.
+    const lastStart = (battle.team.length - 1) * stagger
+    entrance = deploying && !motionPreference.matches
+      ? { start: performance.now(), index: -1, duration: Math.max(2, lastStart + 1.12) }
+      : null
     pausedAt = null
     target = battle.enemies.findIndex((u) => u.hp > 0)
     effect = null
@@ -49,7 +55,7 @@ const battleScene = (() => {
           <button id="guardAudio" class="sq"></button>
           <button data-pause class="secondary">${tr('暂停', 'Pause')}</button>
         </header>
-        <div class="guardSides">
+        <div class="guardSides" ${entrance ? 'inert' : ''}>
           <div class="guardTeam">${battle.team.map(slot).join('')}</div>
           <div class="guardTeam foes">${battle.enemies.map(slot).join('')}</div>
         </div>
@@ -61,6 +67,10 @@ const battleScene = (() => {
           <button data-move="basic"></button>
           <button data-move="skill"></button>
         </div>
+        ${entrance ? `<button data-skip-entry aria-label="${tr('跳过队伍入场', 'Skip squad entrance')}">
+          <canvas width="48" height="48" aria-hidden="true"></canvas>
+          <b></b><span>${tr('跳过', 'Skip')} ▸▸</span>
+        </button>` : ''}
       </div>
       <div id="guardPause" hidden>
         <div class="panel">
@@ -78,10 +88,26 @@ const battleScene = (() => {
       unit: units[i],
       ctx: el.querySelector('canvas').getContext('2d'),
     }))
+    if (entrance) {
+      entrance.button = panel.querySelector('[data-skip-entry]')
+      entrance.team = fighters.slice(0, battle.team.length)
+      entrance.travel = entrance.duration - lastStart
+      for (const f of entrance.team) f.el.style.visibility = 'hidden'
+      entrance.button.focus({ preventScroll: true })
+    }
     $('guardLog').textContent = tr('点击敌人选择目标', 'Select a foe, then choose a move')
     showSound()
     update()
     battleMusic.sync()
+  }
+
+  function finishEntrance() {
+    for (const f of entrance.team) f.el.style.visibility = ''
+    panel.querySelector('.guardSides').inert = false
+    entrance.button.remove()
+    entrance = null
+    lastPaint = -1000
+    update()
   }
 
   function slot(unit, i) {
@@ -113,22 +139,23 @@ const battleScene = (() => {
     const hero = heroes[actor?.id]
     if (!battle.enemies[target]?.hp) target = battle.enemies.findIndex((u) => u.hp > 0)
     const prefix = invasion.state.practice ? tr('演练 · ', 'Practice · ') : ''
-    $('guardTitle').textContent = prefix + tr('第 ' + battle.round + ' 回合', 'Round ' + battle.round)
+    const title = invasion.state.practice ? tr('入侵演练', 'Practice invasion') : tr('小镇卫队', 'Town Guard')
+    $('guardTitle').textContent = entrance ? title : prefix + tr('第 ' + battle.round + ' 回合', 'Round ' + battle.round)
     for (const fighter of fighters) {
       const { el, unit } = fighter
-      const focused = battle.enemies[target] === unit
-      el.classList.toggle('acting', unit === actor)
+      const focused = !entrance && battle.enemies[target] === unit
+      el.classList.toggle('acting', !entrance && unit === actor)
       el.classList.toggle('fallen', !unit.hp)
       if (foes[unit.id]) {
-        el.disabled = !unit.hp || !hero
+        el.disabled = !unit.hp || !hero || !!entrance
         el.setAttribute('aria-pressed', hero && focused ? 'true' : 'false')
       }
       vitals(fighter)
     }
     const basic = panel.querySelector('[data-move="basic"]')
     const skill = panel.querySelector('[data-move="skill"]')
-    basic.disabled = !hero
-    skill.disabled = !hero || !!actor.cooldown
+    basic.disabled = !hero || !!entrance
+    skill.disabled = basic.disabled || !!actor.cooldown
     if (!actor) return
     const actorName = text((hero || foes[actor.id]).name)
     $('guardActor').textContent = tr(actorName + '的回合', actorName + "'s turn")
@@ -194,13 +221,14 @@ const battleScene = (() => {
   }
 
   function togglePause() {
-    if (panel.querySelector('[data-skip]')) return open()
+    if (panel.querySelector('[data-skip]')) return open(true)
     const paused = pausedAt === null
     const now = performance.now()
     if (paused) pausedAt = now
     else {
       readyAt += now - pausedAt
       if (effect) effect.start += now - pausedAt
+      if (entrance) entrance.start += now - pausedAt
       pausedAt = null
     }
     $('guardPause').hidden = !paused
@@ -211,15 +239,15 @@ const battleScene = (() => {
   }
 
   function click(btn) {
-    if (btn.hasAttribute('data-skip')) return open()
+    if (btn.hasAttribute('data-skip')) return open(true)
     if (btn.id === 'guardAudio') return $('audio').onclick().then(showSound)
     if (btn.hasAttribute('data-pause')) return togglePause()
-    if (pausedAt !== null && btn.hasAttribute('data-retreat')) {
-      invasion.finish()
-      panel.close()
+    if (pausedAt !== null) return
+    if (entrance) {
+      if (btn.hasAttribute('data-skip-entry')) finishEntrance()
       return
     }
-    if (pausedAt !== null || effect || !heroes[active(battle)?.id]) return
+    if (effect || !heroes[active(battle)?.id]) return
     if (btn.dataset.target !== undefined) {
       target = Number(btn.dataset.target)
       update()
@@ -228,18 +256,50 @@ const battleScene = (() => {
     if (btn.dataset.move) takeTurn(btn.dataset.move)
   }
 
-  function drawEffect(progress) {
+  // Draw travelling heroes above the field. Their fixed slots take over on landing.
+  function drawEntrance(g, point, scale, elapsed, t) {
+    const { team, button, travel } = entrance
+    const index = Math.min(team.length - 1, Math.floor(elapsed / stagger))
+    if (index !== entrance.index) {
+      entrance.index = index
+      const id = team[index].unit.id
+      const portrait = button.querySelector('canvas').getContext('2d')
+      portrait.clearRect(0, 0, 48, 48)
+      drawDefender(portrait, id, 24, 24, 0, 'act', undefined, 'skill')
+      button.querySelector('b').textContent = text(heroes[id].name)
+    }
+    for (const [i, f] of team.entries()) {
+      const p = (elapsed - i * stagger) / travel
+      if (p <= 0) continue
+      f.ctx.clearRect(0, 0, 48, 48)
+      if (p >= 1) {
+        f.el.style.visibility = ''
+        drawDefender(f.ctx, f.unit.id, 24, 24, t)
+        continue
+      }
+      drawDefender(f.ctx, f.unit.id, 24, 24, t, 'act', p, 'skill')
+      const [x, y] = point(f)
+      const size = f.ctx.canvas.parentElement.offsetWidth * scale / 48
+      g.save()
+      g.translate(x, y)
+      g.scale(size, size)
+      drawHeroEntrance(g, f.unit.id, f.ctx.canvas, p)
+      g.restore()
+    }
+  }
+
+  function drawEffect(progress, elapsed, t) {
     const cv = $('guardFx')
     const valley = $('guardValley')
-    if (cv.width !== valley.width) cv.width = valley.width
-    if (cv.height !== valley.height) cv.height = valley.height
+    const density = entrance ? 2 : 1
+    if (cv.width !== valley.width * density) cv.width = valley.width * density
+    if (cv.height !== valley.height * density) cv.height = valley.height * density
     const g = cv.getContext('2d')
     g.clearRect(0, 0, cv.width, cv.height)
-    if (!effect || motionPreference.matches) return
+    if ((!effect && !entrance) || motionPreference.matches) return
     const floor = cv.getBoundingClientRect()
     if (!floor.height) return
     const scale = cv.height / floor.height
-    const { source, hits, melee } = effect
     // Measure the fixed sprite slots so a lunge never changes its own starting point.
     const centers = new Map()
     function point(f) {
@@ -249,6 +309,8 @@ const battleScene = (() => {
       }
       return centers.get(f)
     }
+    if (entrance) return drawEntrance(g, point, scale, elapsed, t)
+    const { source, hits, melee } = effect
     if (melee) {
       const [x, y] = point(source)
       const [a, b] = point(hits[0])
@@ -267,16 +329,15 @@ const battleScene = (() => {
   function frame(ms) {
     if (panel.querySelector('[data-skip]')) {
       if (ms < readyAt) return false
-      open()
+      open(true)
     }
     if (pausedAt !== null) return false
+    const elapsed = entrance ? Math.max(0, ms - entrance.start) * motionRate / 1000 : 0
+    if (entrance && (motionPreference.matches || elapsed >= entrance.duration)) finishEntrance()
     const progress = effect ? Math.max(0, (ms - effect.start) / effect.duration) : 0
     if (effect && !effect.landed && progress >= 0.56) land()
-    if (ms >= readyAt) {
-      if (outcome(battle)) {
-        battleMusic.stop()
-        return true
-      }
+    if (!entrance && ms >= readyAt) {
+      if (outcome(battle)) return true
       if (effect) {
         effect.source.ctx.canvas.style.translate = ''
         effect = null
@@ -285,7 +346,7 @@ const battleScene = (() => {
       } else if (!heroes[active(battle).id]) takeTurn()
     }
     // The attack trail follows every display frame. Idle sprite poses change in whole pixels.
-    if (!effect && progress === 0 && ms - lastPaint < (reduce ? 60 : 30)) return false
+    if (!entrance && !effect && ms - lastPaint < (reduce ? 60 : 30)) return false
     lastPaint = ms
     const t = motionPreference.matches ? 0 : sceneClock(ms)
     drawGuardValley($('guardValley'))
@@ -294,6 +355,7 @@ const battleScene = (() => {
     drawUfo(ship, 42, 27, t)
     for (const [i, f] of fighters.entries()) {
       const { ctx, unit } = f
+      if (entrance && i < entrance.team.length) continue
       const acting = effect?.source === f
       const hp = effect && !effect.landed ? effect.before[i] : unit.hp
       let pose = hp ? 'idle' : 'down'
@@ -303,7 +365,7 @@ const battleScene = (() => {
       const draw = heroes[unit.id] ? drawDefender : drawInvader
       draw(ctx, unit.id, 24, 24, t, pose, acting ? progress : undefined, effect?.move)
     }
-    drawEffect(progress)
+    drawEffect(progress, elapsed, t)
     return false
   }
   return { intro, open, click, frame, togglePause }

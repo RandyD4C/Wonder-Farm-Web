@@ -158,51 +158,63 @@ const townCombat = (() => {
   const foes = {
     scout: {
       name: ['侦察兵', 'Scout'], hp: 66, attack: 18,
-      description: ['每回合向一名随机队员发射激光。', 'Fires a laser at a random defender each turn.'],
+      skill: ['激光射击', 'Laser Shot'],
+      description: ['每回合随机攻击一名队员，造成 18 伤害。', 'Hits one random defender for 18 damage each turn.'],
     },
     slime: {
       name: ['星泥怪', 'Slime'], hp: 84, attack: 8,
-      description: ['星泥浪会击中全队。', 'Hits every defender with a slime wave.'],
+      skill: ['星泥浪', 'Slime Wave'],
+      description: ['每名队员受到 8 伤害。', 'Deals 8 damage to each defender.'],
     },
     medic: {
       name: ['医护员', 'Medic'], hp: 64, attack: 14,
-      description: ['可为受伤的同伴恢复 22 生命，冷却一回合。', 'Heals an injured ally for 22 HP, then needs a turn to recharge.'],
+      skill: ['急救', 'First Aid'],
+      description: ['为生命最低的受伤同伴恢复 22 生命，冷却一回合。', 'Heals the weakest injured ally for 22 HP. One turn to recharge.'],
     },
     leech: {
       name: ['血翼蝠', 'Leech'], hp: 62, attack: 16,
-      description: ['吸收一半伤害恢复生命。', 'Recovers half the damage it deals as HP.'],
+      skill: ['吸血', 'Life Drain'],
+      description: ['随机攻击一名队员，将一半伤害转为自身生命。', 'Hits one random defender and heals for half the damage dealt.'],
     },
     frost: {
       name: ['霜羽枭', 'Frost Owl'], hp: 65, attack: 14,
-      description: ['奇数回合冻结一名队员的可用技能一回合。', 'On odd rounds, locks one ready skill for a turn.'],
+      skill: ['冰封', 'Freeze'],
+      description: ['奇数回合攻击时，冻结一名队员的可用技能一回合。', 'On odd rounds, locks one ready skill for a turn.'],
     },
     prism: {
       name: ['棱镜怪', 'Prism'], hp: 68, attack: 11,
-      description: ['分光射线随机击中两名队员。', 'Splits its beam between two random defenders.'],
+      skill: ['分光射线', 'Split Ray'],
+      description: ['随机击中两名队员，各造成 11 伤害。', 'Hits two random defenders for 11 damage each.'],
     },
     spore: {
       name: ['孢子菇', 'Spore'], hp: 70, attack: 13,
-      description: ['给目标施加印记，下次受击伤害 +6。', 'Marks a defender for 6 extra damage on the next hit.'],
+      skill: ['孢子印记', 'Spore Mark'],
+      description: ['击中后给目标施加印记，下次受击伤害 +6。', 'Marks the defender it hits. The next hit deals 6 extra damage.'],
     },
     drill: {
       name: ['钻地鼹', 'Driller'], hp: 79, attack: 10,
-      description: ['连续攻击生命最高的队员两次。', 'Strikes the defender with the most HP twice.'],
+      skill: ['双重钻击', 'Twin Drill'],
+      description: ['连击生命最高的队员两次，每次 10 伤害。', 'Hits the defender with the most HP twice for 10 damage per hit.'],
     },
     wisp: {
       name: ['灯火狐', 'Wisp'], hp: 60, attack: 12,
-      description: ['火焰每回合增强 5 点，最高 27 点伤害。', 'Gains 5 damage each round, up to 27.'],
+      skill: ['燎原火', 'Rising Flame'],
+      description: ['随机攻击一名队员，初始伤害 12，每回合 +5，最高 27。', 'Hits one random defender for 12 damage, rising by 5 each round to 27.'],
     },
     captain: {
       name: ['舰长', 'Captain'], hp: 135, attack: 26, leader: true,
-      description: ['每三回合发动一次星震，攻击全队。', 'Hits the whole squad with Starquake every third round.'],
+      skill: ['星震', 'Starquake'],
+      description: ['每三回合对全队各造成 15 伤害，其余回合单攻 26。', 'Hits one for 26. Every third round, hits everyone for 15 each.'],
     },
     regent: {
       name: ['月后', 'Regent'], hp: 122, attack: 24, leader: true,
-      description: ['偶数回合攻击全队并清除外星人的印记。', 'On even rounds, hits the squad and clears marks from all aliens.'],
+      skill: ['月蚀净化', 'Eclipse'],
+      description: ['偶数回合全队各受 10 伤害，并清除外星人身上的印记。', 'On even rounds, hits all for 10 each and clears marks on all aliens.'],
     },
     titan: {
       name: ['泰坦', 'Titan'], hp: 146, attack: 28, leader: true,
-      description: ['交替攻击生命最高的两名队员和重炮单击。', 'Alternates missiles at the two healthiest defenders with one heavy shot.'],
+      skill: ['导弹齐射', 'Barrage'],
+      description: ['奇数回合攻击生命最高的两名队员，各造成 16 伤害。偶数回合重炮单攻 28。', 'Hits the two healthiest defenders for 16 each. On even rounds, hits one for 28.'],
     },
   }
   const living = (unit) => unit.hp > 0
@@ -350,14 +362,14 @@ const townCombat = (() => {
   function invade(actor, { team, enemies, round }) {
     const id = actor.id
     const defenders = team.filter(living)
-    const { name, attack } = foes[id]
+    const { name, attack, skill: moveName } = foes[id]
     switch (id) {
       case 'leech': {
         const damage = hit(pick(defenders), attack)
         const gain = heal(actor, Math.floor(damage / 2))
         return {
           move: 'drain',
-          message: [`吸血 · −${damage} / 自身 +${gain}`, `Life Drain · −${damage} / +${gain} HP`],
+          message: [`${moveName[0]} · −${damage} / 自身 +${gain}`, `${moveName[1]} · −${damage} / +${gain} HP`],
         }
       }
       case 'frost': {
@@ -371,38 +383,38 @@ const townCombat = (() => {
       }
       case 'prism': {
         const targets = defenders.length > 2 ? [draw(defenders), draw(defenders)] : defenders
-        return { move: 'split', message: sweep(['分光射线', 'Split Ray'], targets, attack) }
+        return { move: 'split', message: sweep(moveName, targets, attack) }
       }
       case 'spore': {
         const target = pick(defenders)
-        const message = strike(['孢子印记', 'Spore Mark'], target, attack)
+        const message = strike(moveName, target, attack)
         if (living(target)) target.mark = 1
         return { move: 'pollen', message }
       }
       case 'drill': {
         const target = defenders.reduce((a, b) => (a.hp >= b.hp ? a : b))
-        return { move: 'bore', message: doubleHit(['双重钻击', 'Twin Drill'], target, attack) }
+        return { move: 'bore', message: doubleHit(moveName, target, attack) }
       }
       case 'wisp': {
         const power = attack + Math.min(15, (round - 1) * 5)
-        return { move: 'flare', message: strike(['燎原火', 'Rising Flame'], pick(defenders), power) }
+        return { move: 'flare', message: strike(moveName, pick(defenders), power) }
       }
       case 'regent': {
         if (round % 2) return { move: 'crescent', message: strike(['弦月斩', 'Crescent'], pick(defenders), attack) }
         for (const ally of enemies) ally.mark = 0
-        return { move: 'eclipse', message: sweep(['月蚀净化', 'Eclipse · marks cleared'], defenders, 10) }
+        return { move: 'eclipse', message: sweep([moveName[0], moveName[1] + ' · marks cleared'], defenders, 10) }
       }
       case 'titan': {
         if (round % 2) {
           const targets = defenders.sort((a, b) => b.hp - a.hp).slice(0, 2)
-          return { move: 'barrage', message: sweep(['导弹齐射', 'Barrage'], targets, 16) }
+          return { move: 'barrage', message: sweep(moveName, targets, 16) }
         }
         return { move: 'cannon', message: strike(['重炮', 'Heavy Cannon'], pick(defenders), attack) }
       }
       case 'slime':
-        return { move: 'attack', message: sweep(['星泥浪', 'Slime Wave'], defenders, attack) }
+        return { move: 'attack', message: sweep(moveName, defenders, attack) }
       case 'captain':
-        if (round % 3 === 0) return { move: 'quake', message: sweep(['星震', 'Starquake'], defenders, 15) }
+        if (round % 3 === 0) return { move: 'quake', message: sweep(moveName, defenders, 15) }
         break
       case 'medic': {
         // A lone medic must attack so it cannot trade heals with the cow forever.
@@ -412,7 +424,7 @@ const townCombat = (() => {
         actor.cooldown = 1
         return {
           move: 'heal',
-          message: [`急救 · ${foes[ally.id].name[0]} +${gain}`, `First Aid · ${foes[ally.id].name[1]} +${gain}`],
+          message: [`${moveName[0]} · ${foes[ally.id].name[0]} +${gain}`, `${moveName[1]} · ${foes[ally.id].name[1]} +${gain}`],
         }
       }
     }
