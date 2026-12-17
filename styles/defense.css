@@ -1,11 +1,17 @@
-/* Keep the saucer in reach even while panning the map. */
+/* Keep the alert in the visible part of the map without blocking panning. */
+.ufoLayer {
+  position: absolute;
+  inset: 0 0 20px; /* Leave room for the dock overlapping the bottom of the map. */
+  z-index: 3;
+  pointer-events: none;
+  overflow: clip;
+}
 #townUfo {
   display: none;
-  position: absolute;
-  z-index: 3;
+  position: sticky;
   top: 0;
-  left: 50%;
-  translate: -50%;
+  margin-inline: auto;
+  pointer-events: auto;
   width: clamp(138px, 25%, 210px);
   justify-items: center;
 }
@@ -16,11 +22,11 @@
   visibility: hidden;
 }
 #townUfo canvas {
-  width: 90%;
+  width: min(90%, 30vw);
   filter: drop-shadow(0 3px #3b284759);
 }
 #townUfo strong {
-  padding: 5px 10px;
+  padding: 5px 8px;
   background: #502e67;
   border: 2px solid #ffec9d;
   border-radius: 10px;

@@ -137,10 +137,12 @@
           <div id="field"><canvas id="farm" width="480" height="380" aria-label="云海风铃岛，点击田块选中，选中后再点可播种或收获"></canvas>
             <button id="airship" title="打开云港商行" aria-label="云港商行"><canvas id="balloon" width="80" height="106"></canvas><strong id="airLabel">云港商行</strong><span class="mark" id="airMark" hidden></span></button><div id="sceneTools" class="townPart"><button class="sq" id="zoomIn" aria-label="放大地图">+</button><small id="zoomText">100%</small><button class="sq" id="zoomOut" aria-label="缩小地图">−</button><button class="sq" id="recenter" title="全岛视角" aria-label="全岛视角"><svg viewBox="0 0 24 24"><path d="M12 2 22 12 12 22 2 12Z M12 9 15 12 12 15 9 12Z"/></svg></button></div>
             <div class="townPart" id="townMsg"></div>
-            <button id="townUfo" data-intl-ignore aria-haspopup="dialog" hidden>
-              <canvas width="84" height="54" aria-hidden="true"></canvas>
-              <strong></strong>
-            </button>
+            <div class="ufoLayer">
+              <button id="townUfo" data-intl-ignore aria-haspopup="dialog" hidden>
+                <canvas width="84" height="54" aria-hidden="true"></canvas>
+                <strong></strong>
+              </button>
+            </div>
             <button id="isleGo" data-intl-ignore></button><button id="marketDoor" aria-label="打开云朵商城" title="云朵商城 · 模拟充值">
               <canvas id="stallIcon" width="56" height="42"></canvas><span>商城</span>
               <small><canvas width="94" height="62" id="doorGem"></canvas><b id="doorAmount">0</b></small></button>
