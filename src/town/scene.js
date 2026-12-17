@@ -45,14 +45,14 @@ function townDraw(t, ms, night, w) {
   }
   if (tChoice && tChoice !== 'road' && tEmpty(tgt))
     actors.push({ x: tPoint(tgt)[0], y: tPoint(tgt)[1], id: tgt, b: { k: tChoice }, ghost: true })
-  townParade(actors, t)
+  townParade(actors, t, townGuard.playing())
   townLocomotive(actors, t)
   actors.sort((a, b) => a.y - b.y)
   let tags = []
   for (let a of actors) {
     let { x, y, id, b } = a
     if (a.walker) {
-      tCitizen(g, x, y, a.i, t, a.car, a.dir, night)
+      tCitizen(g, a, t, night)
       continue
     }
     if (a.train) {

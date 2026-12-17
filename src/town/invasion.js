@@ -2,15 +2,20 @@
 const invasion = (() => {
   const heroes = townCombat.heroes
   const reward = 450
+  const responseTime = 30000
   const starters = Object.keys(heroes).filter((id) => !heroes[id].price)
   const state = (T.defense ??= {
     remaining: 20000 + Math.random() * 20000,
     alert: false,
-    unlocked: starters,
-    squad: starters.slice(),
+    unlocked: [],
+    squad: starters.slice(0, 4),
     battle: null,
     report: null,
   })
+  // Grant new free defenders to existing towns without changing their lineup.
+  for (const id of starters) if (!state.unlocked.includes(id)) state.unlocked.push(id)
+  // A countdown saved before randomized crews still belongs to the original four.
+  if (state.alert) state.lineup ??= ['scout', 'slime', 'medic', 'captain']
 
   // Use the same revision check as daily gifts. An older tab must not undo a purchase or battle.
   function canChange() {
@@ -31,10 +36,12 @@ const invasion = (() => {
   }
 
   function deploy(picks) {
+    if (picks.length > 4 || new Set(picks).size !== picks.length) return
     if (!picks.length || !picks.every((id) => state.unlocked.includes(id)) || !canChange()) return
-    state.squad = picks.slice()
+    const roster = state.practice ?? state
+    roster.squad = picks.slice()
     if (state.alert) {
-      state.battle = townCombat.create(state.squad)
+      state.battle = townCombat.create(picks, state.lineup)
       state.alert = false
     }
     bookState.revision++
@@ -42,8 +49,9 @@ const invasion = (() => {
   }
 
   // Leave wheat and permanent infrastructure intact so a town can always recover.
+  const eligible = (i) => tCap(T.grid[i]?.k) && T.grid[i].k !== 'wheat'
   function destroy() {
-    const sites = tTiles.filter((i) => tCap(T.grid[i]?.k) && T.grid[i].k !== 'wheat')
+    const sites = tTiles.filter(eligible)
     const damaged = []
     const count = Math.min(sites.length, Math.random() < 0.5 ? 1 : 2)
     while (damaged.length < count) {
@@ -60,18 +68,42 @@ const invasion = (() => {
     const won = state.battle && townCombat.outcome(state.battle) === 'win'
     state.report = {
       result: won ? 'win' : state.alert ? 'missed' : 'loss',
-      damage: won ? [] : destroy(),
+      damage: won || state.practice ? [] : destroy(),
     }
-    if (won) {
-      s.cash += reward
-      if (typeof farmClub !== 'undefined') farmClub.gain(60)
+    if (state.practice) {
+      state.report.practice = true
+      state.report.squad = state.practice.squad
+      state.remaining = state.practice.remaining
+      state.practice = null
+    } else {
+      if (won) {
+        s.cash += reward
+        if (typeof farmClub !== 'undefined') farmClub.gain(60)
+      }
+      state.remaining = 120000 + Math.random() * 180000
     }
     state.battle = null
     state.alert = false
-    state.remaining = 120000 + Math.random() * 180000
     bookState.revision++
     refresh()
     chime(won ? [523, 659, 784, 1047] : [392, 311, 196])
+  }
+
+  function summon() {
+    state.lineup = townCombat.rollLineup(state.lineup)
+    state.alert = true
+    state.remaining = responseTime
+    save()
+    chime([622, 415, 622, 415])
+  }
+
+  function practice(picks = state.squad) {
+    if (state.alert || state.battle || state.report || !canChange()) return false
+    // Keep the interrupted wait and trial lineup across saves, including mid-battle.
+    state.practice = { remaining: state.remaining, squad: picks.slice() }
+    bookState.revision++
+    summon()
+    return true
   }
 
   function advance(elapsed) {
@@ -79,10 +111,7 @@ const invasion = (() => {
     state.remaining -= elapsed
     if (state.remaining > 0) return
     if (state.alert) return finish()
-    state.alert = true
-    state.remaining = 30000
-    save()
-    chime([622, 415, 622, 415])
+    summon()
   }
 
   const cost = (ruin) => townKinds[ruin.building.k][1] / 2
@@ -103,5 +132,5 @@ const invasion = (() => {
     townCommit()
     chime([392, 494, 659])
   }
-  return { state, reward, advance, recruit, deploy, finish, ruins, cost, rebuild, canChange }
+  return { state, reward, responseTime, advance, practice, recruit, deploy, finish, eligible, ruins, cost, rebuild, canChange }
 })()

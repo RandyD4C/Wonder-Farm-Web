@@ -38,6 +38,7 @@ function baseRender(ms) {
   if (inTown) {
     c.clearRect(0, 0, C.width, C.height)
     townDraw(t, ms, night, w)
+    if (!printing && invasion.state.alert) townGuard.paintRaid()
     return
   }
   if (grazing) {

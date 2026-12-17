@@ -1,10 +1,19 @@
+let tones
+function silenceTones() {
+  tones?.disconnect()
+  tones = null
+}
 function ding(f, vol = 0.055, len = 0.42, delay = 0) {
   if (!enabled || !sound) return
+  if (!tones) {
+    tones = sound.createGain()
+    tones.connect(sound.destination)
+  }
   let a = sound.createOscillator(),
     g = sound.createGain(),
     t = sound.currentTime + delay
   a.connect(g)
-  g.connect(sound.destination)
+  g.connect(tones)
   a.frequency.value = f
   g.gain.setValueAtTime(0, t)
   g.gain.linearRampToValueAtTime(vol, t + 0.012)
@@ -28,14 +37,16 @@ $('audio').onclick = async () => {
     await sound.resume()
     enabled = !enabled
     soundUI()
+    battleMusic.sync()
     if (enabled) chime([523, 659, 784])
+    else silenceTones()
   } catch {
     note('当前浏览器无法播放音频。')
   }
 }
 let beat = 0
 setInterval(() => {
-  if (!enabled || document.hidden) return
+  if (!enabled || document.hidden || battleMusic.active()) return
   let n = [
     0, 7, 12, 14, 16, 12, 7, 4, 5, 9, 12, 16, 19, 16, 12, 9, 7, 11, 14, 19, 14, 11, 7, 2, 5, 9, 12, 14, 9, 7,
     4, 2,

@@ -3,11 +3,38 @@ const battleScene = (() => {
   const { heroes, foes, active, outcome } = townCombat
   const tr = labelOf
   const text = (pair) => tr(...pair)
-  let battle, target, fighters, paused, readyAt, lastPaint, effect
+  let battle, target, fighters, pausedAt, readyAt, lastPaint, effect
+
+  // Deploy already saved the first turn. A restored battle opens directly on that turn.
+  function intro() {
+    const art = $('battleArt')
+    const image = art.querySelector('img')
+    if (image.complete && !image.naturalWidth) return open()
+    panel.dataset.mode = 'battle'
+    panel.innerHTML = `<button class="guardIntro" data-skip id="guardTitle" aria-label="${tr('跳过战斗插画', 'Skip battle intro')}">
+        <span>${tr('跳过', 'Skip')} ▸▸</span>
+      </button>`
+    const button = panel.querySelector('[data-skip]')
+    const picture = art.cloneNode(true)
+    picture.removeAttribute('id')
+    picture.hidden = false
+    button.prepend(picture.cloneNode(true), picture)
+    button.focus({ preventScroll: true })
+    readyAt = performance.now() + 2000
+    battleMusic.sync()
+  }
+
+  function showSound() {
+    const button = $('guardAudio')
+    if (!button) return
+    button.innerHTML = $('audio').innerHTML
+    button.setAttribute('aria-pressed', enabled)
+    button.setAttribute('aria-label', tr('音乐与音效', 'Music and sound effects'))
+  }
 
   function open() {
     battle = invasion.state.battle
-    paused = false
+    pausedAt = null
     target = battle.enemies.findIndex((u) => u.hp > 0)
     effect = null
     lastPaint = -1000
@@ -19,6 +46,7 @@ const battleScene = (() => {
         <div class="guardBeam"></div>
         <canvas id="guardShip" width="84" height="54" aria-hidden="true"></canvas>
         <header><h2 id="guardTitle"></h2>
+          <button id="guardAudio" class="sq"></button>
           <button data-pause class="secondary">${tr('暂停', 'Pause')}</button>
         </header>
         <div class="guardSides">
@@ -30,16 +58,16 @@ const battleScene = (() => {
       <div class="guardCommands">
         <div class="guardTurn"><b id="guardActor"></b><span role="status" id="guardLog"></span></div>
         <div class="guardMoves">
-          <button data-move="basic" class="secondary"></button>
-          <button data-move="skill" class="mainbtn"></button>
+          <button data-move="basic"></button>
+          <button data-move="skill"></button>
         </div>
       </div>
       <div id="guardPause" hidden>
         <div class="panel">
           <h2>${tr('战斗暂停', 'Battle paused')}</h2>
-          <p>${tr('撤退将导致 1–2 座建筑被摧毁。', 'Retreating will destroy 1–2 buildings.')}</p>
+          ${invasion.state.practice ? '' : `<p>${tr('撤退将导致 1–2 座建筑被摧毁。', 'Retreating will destroy 1–2 buildings.')}</p>`}
           <button class="mainbtn" data-pause>${tr('继续战斗', 'Resume')}</button>
-          <button class="secondary" data-retreat>${tr('撤退', 'Retreat')}</button>
+          <button class="secondary" data-retreat>${invasion.state.practice ? tr('结束演练', 'End practice') : tr('撤退', 'Retreat')}</button>
         </div>
       </div>`
     if (!panel.open) panel.showModal()
@@ -51,8 +79,9 @@ const battleScene = (() => {
       ctx: el.querySelector('canvas').getContext('2d'),
     }))
     $('guardLog').textContent = tr('点击敌人选择目标', 'Select a foe, then choose a move')
+    showSound()
     update()
-    chime([330, 494, 659])
+    battleMusic.sync()
   }
 
   function slot(unit, i) {
@@ -62,22 +91,31 @@ const battleScene = (() => {
     return `<${tag} class="guardUnit" ${foe ? 'data-target="' + i + '"' : ''}>
       <div class="guardSprite">
         <canvas width="48" height="48" aria-hidden="true"></canvas>
+        ${foe ? '<i class="guardReticle" aria-hidden="true"></i>' : ''}
         <span class="guardMark"></span>
       </div>
       <div class="guardVitals">
-        <div><b>${name}</b><span></span></div>
+        <div><b${foe?.leader ? ' class="guardLeader"' : ''}>${name}</b><span></span></div>
         <div class="guardHP"><i></i></div>
       </div>
     </${tag}>`
+  }
+
+  function vitals({ el, unit }) {
+    const info = heroes[unit.id] || foes[unit.id]
+    el.querySelector('.guardVitals span').textContent = unit.hp + '/' + info.hp
+    el.querySelector('.guardHP i').style.width = (100 * unit.hp) / info.hp + '%'
+    el.querySelector('.guardMark').textContent = unit.mark && unit.hp ? '+6 ×' + unit.mark : ''
   }
 
   function update() {
     const actor = active(battle)
     const hero = heroes[actor?.id]
     if (!battle.enemies[target]?.hp) target = battle.enemies.findIndex((u) => u.hp > 0)
-    $('guardTitle').textContent = tr('第 ' + battle.round + ' 回合', 'Round ' + battle.round)
-    for (const { el, unit } of fighters) {
-      const info = heroes[unit.id] || foes[unit.id]
+    const prefix = invasion.state.practice ? tr('演练 · ', 'Practice · ') : ''
+    $('guardTitle').textContent = prefix + tr('第 ' + battle.round + ' 回合', 'Round ' + battle.round)
+    for (const fighter of fighters) {
+      const { el, unit } = fighter
       const focused = battle.enemies[target] === unit
       el.classList.toggle('acting', unit === actor)
       el.classList.toggle('fallen', !unit.hp)
@@ -85,10 +123,7 @@ const battleScene = (() => {
         el.disabled = !unit.hp || !hero
         el.setAttribute('aria-pressed', hero && focused ? 'true' : 'false')
       }
-      const hp = unit.hp + '/' + info.hp
-      el.querySelector('.guardVitals span').textContent = hp
-      el.querySelector('.guardHP i').style.width = (100 * unit.hp) / info.hp + '%'
-      el.querySelector('.guardMark').textContent = unit.mark && unit.hp ? '+6 ×' + unit.mark : ''
+      vitals(fighter)
     }
     const basic = panel.querySelector('[data-move="basic"]')
     const skill = panel.querySelector('[data-move="skill"]')
@@ -97,19 +132,18 @@ const battleScene = (() => {
     if (!actor) return
     const actorName = text((hero || foes[actor.id]).name)
     $('guardActor').textContent = tr(actorName + '的回合', actorName + "'s turn")
-    if (!hero) {
-      basic.textContent = tr('敌方行动中…', 'Enemy turn…')
-      skill.hidden = true
-      return
-    }
-    skill.hidden = false
+    panel.querySelector('.guardCommands').classList.toggle('enemyTurn', !hero)
+    if (!hero) return
     const name = text(foes[battle.enemies[target].id].name)
-    basic.innerHTML = `<b>${text(hero.basic)}</b><span>${tr('对' + name + '造成 ' + hero.attack + ' 伤害', hero.attack + ' damage to ' + name)}</span>`
+    const icon = '<canvas width="24" height="24" aria-hidden="true"></canvas>'
+    basic.innerHTML = `${icon}<b>${text(hero.basic)}</b><span>${tr('对' + name + '造成 ' + hero.attack + ' 伤害', hero.attack + ' damage to ' + name)}</span>`
     const wait = actor.cooldown
     const delay = wait
       ? tr('还需 ' + wait + ' 回合', 'Ready in ' + wait + (wait === 1 ? ' turn' : ' turns'))
       : text(hero.description)
-    skill.innerHTML = `<b>${text(hero.skill)}</b><span>${delay}</span>`
+    skill.innerHTML = `${icon}<b>${text(hero.skill)}</b><span>${delay}</span>`
+    drawMoveIcon(basic.firstChild.getContext('2d'), 'basic')
+    drawMoveIcon(skill.firstChild.getContext('2d'), actor.id)
   }
 
   function takeTurn(move) {
@@ -118,48 +152,74 @@ const battleScene = (() => {
     const before = fighters.map((f) => f.unit.hp)
     const result = townCombat.act(battle, move, target)
     if (!result) return
-    const ms = performance.now()
-    const healed = []
-    const hits = []
+    const source = fighters.find((f) => f.unit === actor)
+    const hits = fighters.filter((f, i) => f.unit.hp < before[i])
+    if (hits.length > 1 && heroes[actor.id]?.targeted) {
+      // Twin Arrows and Chain Bolt start on the chosen foe, regardless of slot order.
+      const primary = hits.findIndex((f) => f.unit === battle.enemies[target])
+      if (primary > 0) hits.unshift(...hits.splice(primary, 1))
+    }
+    // Team spells also affect allies who were already at full health.
+    const teamHeal = move === 'skill' && ['cow', 'baker', 'alchemist'].includes(actor.id)
+    const healed = fighters.filter((f, i) =>
+      teamHeal ? heroes[f.unit.id] && f.unit.hp : f.unit.hp > before[i],
+    )
+    const melee = guardMelee(actor.id, move)
+    const start = performance.now()
+    const duration = (heroes[actor.id] ? 650 : 820) / motionRate
+    effect = { source, move: result.move, before, hits, healed, melee, start, duration, landed: false }
+    readyAt = start + duration
+    $('guardLog').textContent = text(result.message)
+    for (const btn of panel.querySelectorAll('.guardMoves button, [data-target]')) btn.disabled = true
+    // Commit the move now, even if the player reloads during its animation.
+    bookState.revision++
+    save()
+  }
+
+  function land() {
+    effect.landed = true
     for (const [i, f] of fighters.entries()) {
-      const amount = f.unit.hp - before[i]
+      const amount = f.unit.hp - effect.before[i]
       if (!amount) continue
+      vitals(f)
+      if (amount > 0) f.el.classList.remove('fallen')
       const delta = document.createElement('b')
       delta.className = amount > 0 ? 'guardDelta heal' : 'guardDelta'
       delta.textContent = amount > 0 ? '+' + amount : '−' + -amount
       f.el.appendChild(delta)
-      setTimeout(() => delta.remove(), 780)
-      if (amount > 0) healed.push(f)
-      else hits.push(f)
+      setTimeout(() => delta.remove(), 700)
     }
-    effect = { start: ms, source: fighters.find((f) => f.unit === actor), hits, healed }
-    $('guardLog').textContent = text(result.message)
-    readyAt = ms + (heroes[actor.id] ? 450 : 820)
-    if (outcome(battle)) readyAt = ms + 820
-    bookState.revision++
-    save()
-    if (healed.length) chime([523, 784])
-    else ding(heroes[actor.id] ? 440 : 196, 0.045, 0.18)
-    for (const btn of panel.querySelectorAll('.guardMoves button, [data-target]')) btn.disabled = true
+    if (effect.healed.length) chime([523, 784])
+    else ding(heroes[effect.source.unit.id] ? 440 : 196, 0.045, 0.18)
   }
 
   function togglePause() {
-    paused = !paused
+    if (panel.querySelector('[data-skip]')) return open()
+    const paused = pausedAt === null
+    const now = performance.now()
+    if (paused) pausedAt = now
+    else {
+      readyAt += now - pausedAt
+      if (effect) effect.start += now - pausedAt
+      pausedAt = null
+    }
     $('guardPause').hidden = !paused
     panel.querySelector('.guardField').inert = paused
     panel.querySelector('.guardCommands').inert = paused
     panel.querySelector(paused ? '#guardPause [data-pause]' : '.guardField [data-pause]').focus()
+    battleMusic.sync()
   }
 
   function click(btn) {
+    if (btn.hasAttribute('data-skip')) return open()
+    if (btn.id === 'guardAudio') return $('audio').onclick().then(showSound)
     if (btn.hasAttribute('data-pause')) return togglePause()
-    if (paused && btn.hasAttribute('data-retreat')) {
-      paused = false
+    if (pausedAt !== null && btn.hasAttribute('data-retreat')) {
       invasion.finish()
       panel.close()
       return
     }
-    if (paused || effect || !heroes[active(battle)?.id]) return
+    if (pausedAt !== null || effect || !heroes[active(battle)?.id]) return
     if (btn.dataset.target !== undefined) {
       target = Number(btn.dataset.target)
       update()
@@ -168,78 +228,83 @@ const battleScene = (() => {
     if (btn.dataset.move) takeTurn(btn.dataset.move)
   }
 
-  function drawEffect(ms) {
+  function drawEffect(progress) {
     const cv = $('guardFx')
-    const g = cv.getContext('2d')
-    g.clearRect(0, 0, cv.width, cv.height)
-    if (!effect || reduce) return
-    const progress = Math.min(1, (ms - effect.start) / 380)
-    if (progress >= 1) return
-    const floor = cv.getBoundingClientRect()
     const valley = $('guardValley')
     if (cv.width !== valley.width) cv.width = valley.width
     if (cv.height !== valley.height) cv.height = valley.height
-    const point = (f) => {
-      const box = f.ctx.canvas.getBoundingClientRect()
-      return [
-        ((box.x - floor.x + box.width / 2) * cv.width) / floor.width,
-        ((box.y - floor.y + box.height / 2) * cv.height) / floor.height,
-      ]
-    }
-    const [x, y] = point(effect.source)
-    for (const f of effect.hits.concat(effect.healed)) {
-      const [a, b] = point(f)
-      const color = effect.healed.includes(f)
-        ? '#70ffbd'
-        : heroes[effect.source.unit.id]
-          ? '#ffcf51'
-          : '#fe83c9'
-      for (let j = 0; j < 9; j++) {
-        const p = (progress - j * 0.016) * 1.6
-        if (p < 0 || p > 1) continue
-        const u = x + (a - x) * p,
-          v = y + (b - y) * p - sin(p * PI) * 24
-        oval(g, u, v, 5 - (j >> 1), 5 - (j >> 1), color)
-        if (!j) shine(g, u, v, 4, '#fffdea')
+    const g = cv.getContext('2d')
+    g.clearRect(0, 0, cv.width, cv.height)
+    if (!effect || motionPreference.matches) return
+    const floor = cv.getBoundingClientRect()
+    if (!floor.height) return
+    const scale = cv.height / floor.height
+    const { source, hits, melee } = effect
+    // Measure the fixed sprite slots so a lunge never changes its own starting point.
+    const centers = new Map()
+    function point(f) {
+      if (!centers.has(f)) {
+        const box = f.ctx.canvas.parentElement.getBoundingClientRect()
+        centers.set(f, [(box.x - floor.x + box.width / 2) * scale, (box.y - floor.y + box.height / 2) * scale])
       }
-      if (progress > 0.6)
-        for (let j = 0; j < 10; j++) {
-          const r = (progress - 0.6) * 72
-          shine(g, a + r * cos(j * 0.628), b + r * sin(j * 0.628), 2, j % 2 ? '#fffde3' : color)
-        }
+      return centers.get(f)
     }
+    if (melee) {
+      const [x, y] = point(source)
+      const [a, b] = point(hits[0])
+      const size = source.ctx.canvas.parentElement.offsetWidth * scale
+      const p = Math.min(1, Math.max(0, Math.min((progress - 0.09) / 0.39, (1 - progress) / 0.34)))
+      const dash = p * p * (3 - 2 * p)
+      const dx = (a - x - size * 0.65) * dash
+      const leap = source.unit.id === 'chicken' ? 0.7 : source.unit.id === 'cat' ? 0.92 : 0.24
+      const dy = (b - y) * dash - sin(p * PI) * size * leap
+      source.ctx.canvas.style.translate = round(dx / scale) + 'px ' + round(dy / scale) + 'px'
+      centers.set(source, [x + dx, y + dy])
+    }
+    drawBattleEffect(g, effect, point, progress)
   }
 
   function frame(ms) {
-    if (paused) return false
+    if (panel.querySelector('[data-skip]')) {
+      if (ms < readyAt) return false
+      open()
+    }
+    if (pausedAt !== null) return false
+    const progress = effect ? Math.max(0, (ms - effect.start) / effect.duration) : 0
+    if (effect && !effect.landed && progress >= 0.56) land()
     if (ms >= readyAt) {
-      if (outcome(battle)) return true
+      if (outcome(battle)) {
+        battleMusic.stop()
+        return true
+      }
       if (effect) {
+        effect.source.ctx.canvas.style.translate = ''
         effect = null
         update()
         if (!heroes[active(battle).id]) readyAt = ms + 280
       } else if (!heroes[active(battle).id]) takeTurn()
     }
     // The attack trail follows every display frame. Idle sprite poses change in whole pixels.
-    if (!effect && ms - lastPaint < (reduce ? 60 : 30)) return false
+    if (!effect && progress === 0 && ms - lastPaint < (reduce ? 60 : 30)) return false
     lastPaint = ms
-    const t = sceneClock(ms)
+    const t = motionPreference.matches ? 0 : sceneClock(ms)
     drawGuardValley($('guardValley'))
     const ship = $('guardShip').getContext('2d')
     ship.clearRect(0, 0, 84, 54)
     drawUfo(ship, 42, 27, t)
-    for (const f of fighters) {
+    for (const [i, f] of fighters.entries()) {
       const { ctx, unit } = f
-      const age = effect && ms - effect.start
-      let pose = unit.hp ? 'idle' : 'down'
-      if (effect?.source === f && age < 330) pose = 'act'
-      if (effect?.hits.includes(f) && age < 400) pose = 'hurt'
+      const acting = effect?.source === f
+      const hp = effect && !effect.landed ? effect.before[i] : unit.hp
+      let pose = hp ? 'idle' : 'down'
+      if (acting) pose = 'act'
+      if (effect?.hits.includes(f)) pose = effect.landed ? 'hurt' : 'idle'
       ctx.clearRect(0, 0, 48, 48)
       const draw = heroes[unit.id] ? drawDefender : drawInvader
-      draw(ctx, unit.id, 24, 24, t, pose)
+      draw(ctx, unit.id, 24, 24, t, pose, acting ? progress : undefined, effect?.move)
     }
-    drawEffect(ms)
+    drawEffect(progress)
     return false
   }
-  return { open, click, frame, togglePause }
+  return { intro, open, click, frame, togglePause }
 })()

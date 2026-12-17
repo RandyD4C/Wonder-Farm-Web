@@ -118,7 +118,7 @@
     <link rel="stylesheet" href="styles/visit.css" />
     <link rel="stylesheet" href="styles/club.css" />
     <link rel="stylesheet" href="styles/assistant.css" />
-    <link rel="stylesheet" href="styles/defense.css" />
+    <link rel="stylesheet" href="styles/defense.css?v=guard-2" />
     <link rel="stylesheet" href="styles/pasture.css" />
     <canvas id="world"></canvas>
     <div class="wrap">
@@ -221,6 +221,10 @@
     <dialog id="clubSheet" data-intl-ignore aria-labelledby="clubTitle"></dialog>
     <dialog id="pasture" data-intl-ignore aria-labelledby="pastureTitle"></dialog>
     <dialog id="defense" data-intl-ignore aria-labelledby="guardTitle"></dialog>
+    <picture id="battleArt" hidden>
+      <source media="(orientation: portrait)" srcset="src/art/battle-portrait.webp" />
+      <img src="src/art/battle.webp" fetchpriority="low" alt="" draggable="false" />
+    </picture>
     <dialog id="modal"><div class="row"><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div></dialog>
     <script type="application/json" id="save-data">
       { "key": "windbell-town-v4", "embedded": null }
@@ -231,6 +235,7 @@
     <script defer src="src/core/ui.js"></script>
     <script defer src="src/core/export.js"></script>
     <script defer src="src/core/audio.js"></script>
+    <script defer src="src/core/battle-music.js"></script>
     <script defer src="src/core/motion.js"></script>
 
     <script defer src="src/art/primitives.js"></script>
@@ -243,15 +248,17 @@
     <script defer src="src/art/animals.js"></script>
     <script defer src="src/art/pasture-pals.js"></script>
     <script defer src="src/art/pasture-fair.js"></script>
-    <script defer src="src/art/defenders.js"></script>
-    <script defer src="src/art/aliens.js"></script>
-    <script defer src="src/art/defense.js"></script>
+    <script defer src="src/art/defenders.js?v=guard-2"></script>
+    <script defer src="src/art/aliens.js?v=guard-2"></script>
+    <script defer src="src/art/defense.js?v=guard-2"></script>
+    <script defer src="src/art/raid.js"></script>
+    <script defer src="src/art/battle-effects.js?v=guard-2"></script>
     <script defer src="src/art/ranch-landscape.js"></script>
     <script defer src="src/art/buildings.js"></script>
     <script defer src="src/art/railway.js"></script>
     <script defer src="src/art/town.js"></script>
     <script defer src="src/art/town-icons.js"></script>
-    <script defer src="src/art/citizens.js"></script>
+    <script defer src="src/art/citizens.js?v=guard-2"></script>
     <script defer src="src/art/market.js"></script>
     <script defer src="src/art/diamonds.js"></script>
     <script defer src="src/art/companions.js"></script>
@@ -282,14 +289,14 @@
     <script defer src="src/town/state.js"></script>
     <script defer src="src/town/production.js"></script>
     <script defer src="src/town/deliveries.js"></script>
-    <script defer src="src/town/animation.js"></script>
-    <script defer src="src/town/scene.js"></script>
+    <script defer src="src/town/animation.js?v=guard-2"></script>
+    <script defer src="src/town/scene.js?v=guard-2"></script>
     <script defer src="src/town/construction.js"></script>
     <script defer src="src/town/input.js"></script>
-    <script defer src="src/town/combat.js"></script>
-    <script defer src="src/town/invasion.js"></script>
-    <script defer src="src/town/battle.js"></script>
-    <script defer src="src/town/guard.js"></script>
+    <script defer src="src/town/combat.js?v=guard-2"></script>
+    <script defer src="src/town/invasion.js?v=guard-2"></script>
+    <script defer src="src/town/battle.js?v=guard-2"></script>
+    <script defer src="src/town/guard.js?v=guard-2"></script>
 
     <script defer src="src/render/sky.js"></script>
     <script defer src="src/render/scene.js"></script>

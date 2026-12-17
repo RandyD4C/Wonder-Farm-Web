@@ -31,11 +31,21 @@ After feeding a hen or cow, choose either petting for a 25% time reduction or sp
 
 ## Town Guard
 
-Open **Town → Guard** to choose up to four defenders in turn order. The Villager, Farmer, Cow, and Chicken are free. Recruit the Beekeeper for 1,200 coins or the Astronomer for 1,800 coins. Recruits stay unlocked across invasions.
+Open **Town → Guard** to choose up to four defenders in turn order. Villager, Farmer, Cow, Chicken, Ginger Cat, Baker, Sheep, and Archer are free. To swap defenders, deselect a squad member and pick a replacement.
 
-The first UFO arrives after 20–40 seconds in Town. Later visits come 2–5 minutes apart. Tap the UFO within 30 seconds, choose your squad, and select **Defend town**. Timers pause in menus, outside Town, in hidden tabs, and while the map or incoming UFO is offscreen.
+Spend coins to recruit Beekeeper (1,200), Astronomer (1,800), Engineer (2,400), Wind Knight (3,000), Alchemist (3,600), or Cloud Dragon (4,500). Recruits stay unlocked across invasions.
 
-Select a foe and choose a basic move or a skill. Skills need time to recharge. Try the Villager's **Firefly Mark** followed by the Chicken's **Double Peck** to trigger the bonus twice. Battles resume when you return to Town.
+Choose **Practice** beside **Save squad** to summon a UFO immediately. Try a different lineup without changing your saved squad. Practice awards no coins or Harvest Pass XP and leaves every building intact. The regular invasion timer resumes where it paused.
+
+The first random UFO arrives after 20–40 seconds in Town. Later visits come 2–5 minutes apart. Once the UFO settles into a hover, you have 30 seconds to tap it. Choose your squad and select **Defend town** or **Start practice**. Timers pause in menus, outside Town, in hidden tabs, and while the map or incoming UFO is offscreen.
+
+Villagers raise the alarm and run indoors during both practice and real invasions. They come back out when you dismiss the result. Reduced motion skips the run. The UFO's warning shots are visual only.
+
+Each UFO brings three different aliens and one crowned leader, chosen from Captain, Regent, and Titan. Tap an alien portrait above the squad list to check its ability. The crew stays the same if you reload, and the next invasion always changes at least one member.
+
+Watch for Leech draining HP, Frost Owl delaying a skill, and Prism hitting two defenders at once. Spore marks a defender for extra damage, Driller hits the healthiest defender twice, and Wisp grows stronger each round.
+
+Tap the battle illustration to skip the two-second intro. Battle music follows the game’s sound toggle. Select a foe, check the glowing brackets, and choose a basic move or a skill. Skills need time to recharge. Try the Villager's **Firefly Mark** followed by the Chicken's **Double Peck** to trigger the bonus twice. Battles resume when you return to Town.
 
 Missing the UFO, retreating, or losing destroys one or two eligible buildings. Wheat plots, the town hall, and the station are safe. Choose **Find ruins** or tap the rubble to rebuild for half the original coin price with no materials. Interrupted production resumes after repairs.
 
@@ -72,7 +82,7 @@ Run the test suite with `node --test`.
 
 Autosaves use `localStorage`. Return with the same browser profile, protocol, hostname, and port to continue an existing game. Progress from a directly opened file stays separate from the local server.
 
-Keep the server running while exporting through **Manage save**. The game bundles its scripts, styles, and current progress into one HTML file. You can open that copy offline and export it again.
+Keep the server running while exporting through **Manage save**. The game bundles its scripts, styles, battle illustrations, and current progress into one HTML file. You can open that copy offline and export it again.
 
 ## Project layout
 

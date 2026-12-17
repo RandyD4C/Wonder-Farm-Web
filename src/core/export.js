@@ -7,13 +7,27 @@ $('save').onclick = () =>
 // Inline the same resources, in document order, so a downloaded copy also
 // works offline and can export another copy without contacting the server.
 async function inlineResources(doc) {
-  const files = doc.querySelectorAll('link[href^="styles/"], script[src^="src/"]')
+  const files = doc.querySelectorAll(
+    'link[href^="styles/"], script[src^="src/"], img[src^="src/"], source[srcset^="src/"]',
+  )
   await Promise.all(
     Array.from(files, async (file) => {
       const css = file.tagName === 'LINK'
-      const url = file.getAttribute(css ? 'href' : 'src')
+      const attr = css ? 'href' : file.tagName === 'SOURCE' ? 'srcset' : 'src'
+      const url = file.getAttribute(attr)
       const response = await fetch(url)
       if (!response.ok) throw new Error('Unable to load ' + url)
+      if (file.tagName === 'IMG' || file.tagName === 'SOURCE') {
+        const blob = await response.blob()
+        const data = await new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result)
+          reader.onerror = () => reject(reader.error)
+          reader.readAsDataURL(blob)
+        })
+        file.setAttribute(attr, data)
+        return
+      }
       const inline = document.createElement(css ? 'style' : 'script')
       inline.textContent = await response.text()
       file.replaceWith(inline)

@@ -44,6 +44,50 @@ const townCombat = (() => {
       targeted: true,
       description: ['连续命中 2 次，每次 16 伤害', 'Two hits of 16 damage each'],
     },
+    cat: {
+      name: ['橘猫', 'Ginger Cat'],
+      hp: 72,
+      price: 0,
+      basic: ['爪击', 'Scratch'],
+      attack: 18,
+      skill: ['飞扑', 'Pounce'],
+      cooldown: 1,
+      targeted: true,
+      description: ['造成 25 伤害，目标半血及以下时造成 46', '25 damage, or 46 if the foe has ≤50% HP'],
+    },
+    baker: {
+      name: ['面包师', 'Baker'],
+      hp: 82,
+      price: 0,
+      basic: ['面包投掷', 'Bread Toss'],
+      attack: 14,
+      skill: ['新鲜出炉', 'Fresh Batch'],
+      cooldown: 2,
+      targeted: false,
+      description: ['全队恢复 14 生命，队友冷却缩短 1 回合', 'Heal team for 14 HP and cut cooldowns by 1'],
+    },
+    sheep: {
+      name: ['绵羊', 'Sheep'],
+      hp: 94,
+      price: 0,
+      basic: ['毛绒球', 'Wool Puff'],
+      attack: 14,
+      skill: ['静电羊毛', 'Static Fleece'],
+      cooldown: 2,
+      targeted: false,
+      description: ['全体敌人受到 8 伤害并获得印记，下次受击 +6', '8 to all foes. Mark each for +6 on the next hit'],
+    },
+    archer: {
+      name: ['弓箭手', 'Archer'],
+      hp: 74,
+      price: 0,
+      basic: ['射击', 'Bow Shot'],
+      attack: 19,
+      skill: ['双箭齐发', 'Twin Arrows'],
+      cooldown: 1,
+      targeted: true,
+      description: ['目标和另一名生命最低的敌人各受 24 伤害', '24 to target and weakest other foe'],
+    },
     beekeeper: {
       name: ['养蜂人', 'Beekeeper'],
       hp: 92,
@@ -66,16 +110,114 @@ const townCombat = (() => {
       targeted: false,
       description: ['对所有敌人造成 28 伤害', '28 damage to all foes'],
     },
+    engineer: {
+      name: ['工程师', 'Engineer'],
+      hp: 95,
+      price: 2400,
+      basic: ['飞轮', 'Gear Toss'],
+      attack: 22,
+      skill: ['连锁闪电', 'Chain Bolt'],
+      cooldown: 2,
+      targeted: true,
+      description: ['对目标造成 38 伤害，其余敌人各受 18 伤害', '38 to target, 18 to all other foes'],
+    },
+    knight: {
+      name: ['疾风骑士', 'Wind Knight'],
+      hp: 124,
+      price: 3000,
+      basic: ['斩击', 'Slash'],
+      attack: 25,
+      skill: ['疾风斩', 'Gale Cleave'],
+      cooldown: 1,
+      targeted: true,
+      description: ['造成 48 伤害，目标有印记时额外 +18', '48 damage, plus 18 if marked'],
+    },
+    alchemist: {
+      name: ['炼金术士', 'Alchemist'],
+      hp: 98,
+      price: 3600,
+      basic: ['酸液瓶', 'Acid Flask'],
+      attack: 21,
+      skill: ['复苏灵药', 'Elixir'],
+      cooldown: 3,
+      targeted: false,
+      description: ['全队恢复 32 生命，并以 32 生命复活一名队友', 'Heal team for 32 HP and revive one at 32 HP'],
+    },
+    dragon: {
+      name: ['云龙', 'Cloud Dragon'],
+      hp: 112,
+      price: 4500,
+      basic: ['火花', 'Ember'],
+      attack: 26,
+      skill: ['烈焰吐息', 'Flame Breath'],
+      cooldown: 2,
+      targeted: false,
+      description: ['全体敌人受到 32 伤害，每击败一名敌人再 +8', '32 to all foes, +8 per defeated foe'],
+    },
   }
   const foes = {
-    scout: { name: ['侦察兵', 'Scout'], hp: 66, attack: 18 },
-    slime: { name: ['星泥怪', 'Slime'], hp: 84, attack: 8 },
-    medic: { name: ['医护员', 'Medic'], hp: 64, attack: 14 },
-    captain: { name: ['舰长', 'Captain'], hp: 135, attack: 26 },
+    scout: {
+      name: ['侦察兵', 'Scout'], hp: 66, attack: 18,
+      description: ['每回合向一名随机队员发射激光。', 'Fires a laser at a random defender each turn.'],
+    },
+    slime: {
+      name: ['星泥怪', 'Slime'], hp: 84, attack: 8,
+      description: ['星泥浪会击中全队。', 'Hits every defender with a slime wave.'],
+    },
+    medic: {
+      name: ['医护员', 'Medic'], hp: 64, attack: 14,
+      description: ['可为受伤的同伴恢复 22 生命，冷却一回合。', 'Heals an injured ally for 22 HP, then needs a turn to recharge.'],
+    },
+    leech: {
+      name: ['血翼蝠', 'Leech'], hp: 62, attack: 16,
+      description: ['吸收一半伤害恢复生命。', 'Recovers half the damage it deals as HP.'],
+    },
+    frost: {
+      name: ['霜羽枭', 'Frost Owl'], hp: 65, attack: 14,
+      description: ['奇数回合冻结一名队员的可用技能一回合。', 'On odd rounds, locks one ready skill for a turn.'],
+    },
+    prism: {
+      name: ['棱镜怪', 'Prism'], hp: 68, attack: 11,
+      description: ['分光射线随机击中两名队员。', 'Splits its beam between two random defenders.'],
+    },
+    spore: {
+      name: ['孢子菇', 'Spore'], hp: 70, attack: 13,
+      description: ['给目标施加印记，下次受击伤害 +6。', 'Marks a defender for 6 extra damage on the next hit.'],
+    },
+    drill: {
+      name: ['钻地鼹', 'Driller'], hp: 79, attack: 10,
+      description: ['连续攻击生命最高的队员两次。', 'Strikes the defender with the most HP twice.'],
+    },
+    wisp: {
+      name: ['灯火狐', 'Wisp'], hp: 60, attack: 12,
+      description: ['火焰每回合增强 5 点，最高 27 点伤害。', 'Gains 5 damage each round, up to 27.'],
+    },
+    captain: {
+      name: ['舰长', 'Captain'], hp: 135, attack: 26, leader: true,
+      description: ['每三回合发动一次星震，攻击全队。', 'Hits the whole squad with Starquake every third round.'],
+    },
+    regent: {
+      name: ['月后', 'Regent'], hp: 122, attack: 24, leader: true,
+      description: ['偶数回合攻击全队并清除外星人的印记。', 'On even rounds, hits the squad and clears marks from all aliens.'],
+    },
+    titan: {
+      name: ['泰坦', 'Titan'], hp: 146, attack: 28, leader: true,
+      description: ['交替攻击生命最高的两名队员和重炮单击。', 'Alternates missiles at the two healthiest defenders with one heavy shot.'],
+    },
   }
   const living = (unit) => unit.hp > 0
   const units = { ...heroes, ...foes }
-  function create(ids) {
+  const pick = (list) => list[Math.floor(Math.random() * list.length)]
+  const draw = (pool) => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]
+  function rollLineup(previous = []) {
+    const crew = Object.keys(foes).filter((id) => !foes[id].leader)
+    const leaders = Object.keys(foes).filter((id) => foes[id].leader)
+    const lineup = [draw(crew), draw(crew), draw(crew), pick(leaders)]
+    // A shuffled copy of the same four would feel like a repeat.
+    if (lineup.every((id) => previous.includes(id))) lineup[2] = draw(crew)
+    return lineup
+  }
+  function create(ids, lineup = rollLineup()) {
     if (
       !ids.length ||
       ids.length > 4 ||
@@ -85,7 +227,7 @@ const townCombat = (() => {
       throw new RangeError('Select 1–4 different defenders')
     }
     const start = (id) => ({ id, hp: units[id].hp, cooldown: 0, mark: 0 })
-    return { team: ids.map(start), enemies: Object.keys(foes).map(start), round: 1, turn: 0 }
+    return { team: ids.map(start), enemies: lineup.map(start), round: 1, turn: 0 }
   }
   function outcome({ team, enemies }) {
     if (!enemies.some(living)) return 'win'
@@ -125,17 +267,26 @@ const townCombat = (() => {
     const name = units[target.id].name
     return [`${move[0]} · ${name[0]} −${damage}`, `${move[1]} · ${name[1]} −${damage}`]
   }
-  function sweep(move, targets, power) {
-    const damage = targets.reduce((sum, unit) => sum + hit(unit, power), 0)
+  function doubleHit(move, target, power) {
+    const damage = hit(target, power) + (living(target) ? hit(target, power) : 0)
+    return [`${move[0]} · 总伤害 ${damage}`, `${move[1]} · ${damage} damage`]
+  }
+  function sweep(move, targets, power, primary, bonus = 0) {
+    const damage = targets.reduce((sum, unit) => sum + hit(unit, power + (unit === primary ? bonus : 0)), 0)
     return [`${move[0]} · 总伤害 ${damage}`, `${move[1]} · ${damage} total damage`]
   }
-  function weakestInjured(group, exclude) {
+  function weakest(group, exclude) {
     let ally
     for (const unit of group) {
-      if (unit === exclude || !living(unit) || unit.hp === units[unit.id].hp) continue
+      if (unit === exclude || !living(unit)) continue
       if (!ally || unit.hp < ally.hp) ally = unit
     }
     return ally
+  }
+  const injured = (unit) => unit.hp < units[unit.id].hp
+  function healTeam(name, allies, amount) {
+    const gain = allies.reduce((sum, unit) => sum + heal(unit, amount), 0)
+    return [`${name[0]} · 全队 +${gain}`, `${name[1]} · +${gain} team HP`]
   }
   function skill(id, target, { team, enemies }) {
     const name = heroes[id].skill
@@ -147,16 +298,29 @@ const townCombat = (() => {
       }
       case 'farmer':
         return sweep(name, enemies.filter(living), 15)
-      case 'cow': {
-        const gain = team.filter(living).reduce((sum, unit) => sum + heal(unit, 24), 0)
-        return [`${name[0]} · 全队 +${gain}`, `${name[1]} · +${gain} team HP`]
+      case 'cow':
+        return healTeam(name, team.filter(living), 24)
+      case 'chicken':
+        return doubleHit(name, target, 16)
+      case 'cat':
+        return strike(name, target, target.hp * 2 <= foes[target.id].hp ? 46 : 25)
+      case 'baker': {
+        const allies = team.filter(living)
+        for (const ally of allies) if (ally.cooldown) ally.cooldown--
+        return healTeam(name, allies, 14)
       }
-      case 'chicken': {
-        const damage = hit(target, 16) + (living(target) ? hit(target, 16) : 0)
-        return [`${name[0]} · 总伤害 ${damage}`, `${name[1]} · ${damage} damage`]
+      case 'sheep': {
+        const message = sweep(name, enemies.filter(living), 8)
+        // Keep any remaining charges from a stronger Firefly Mark.
+        for (const foe of enemies) if (living(foe) && !foe.mark) foe.mark = 1
+        return message
+      }
+      case 'archer': {
+        const other = weakest(enemies, target)
+        return other ? sweep(name, [target, other], 24) : strike(name, target, 24)
       }
       case 'beekeeper': {
-        const ally = weakestInjured(team)
+        const ally = weakest(team.filter(injured))
         if (!ally) return strike(name, target, 26)
         const damage = hit(target, 26)
         const gain = heal(ally, 32)
@@ -167,50 +331,117 @@ const townCombat = (() => {
       }
       case 'astronomer':
         return sweep(name, enemies.filter(living), 28)
+      case 'engineer':
+        return sweep(name, enemies.filter(living), 18, target, 20)
+      case 'knight':
+        return strike(name, target, target.mark ? 66 : 48)
+      case 'alchemist': {
+        const allies = team.filter(living)
+        const fallen = team.find((unit) => !living(unit))
+        if (fallen) allies.push(fallen)
+        return healTeam(name, allies, 32)
+      }
+      case 'dragon': {
+        const targets = enemies.filter(living)
+        return sweep(name, targets, 32 + 8 * (enemies.length - targets.length))
+      }
     }
   }
   function invade(actor, { team, enemies, round }) {
     const id = actor.id
     const defenders = team.filter(living)
     const { name, attack } = foes[id]
-    if (id === 'slime') return sweep(['星泥浪', 'Slime Wave'], defenders, attack)
-    if (id === 'captain' && round % 3 === 0) return sweep(['星震', 'Starquake'], defenders, 15)
-    if (id === 'medic' && !actor.cooldown) {
-      // A lone medic must attack so it cannot trade heals with the cow forever.
-      const ally = weakestInjured(enemies, actor)
-      if (ally) {
+    switch (id) {
+      case 'leech': {
+        const damage = hit(pick(defenders), attack)
+        const gain = heal(actor, Math.floor(damage / 2))
+        return {
+          move: 'drain',
+          message: [`吸血 · −${damage} / 自身 +${gain}`, `Life Drain · −${damage} / +${gain} HP`],
+        }
+      }
+      case 'frost': {
+        // Leave a full turn between freezes so the last defender can still use skills.
+        const ready = round % 2 ? defenders.filter((unit) => !unit.cooldown) : []
+        const target = pick(ready.length ? ready : defenders)
+        const move = ready.length ? ['冰封一回合', 'Freeze 1 turn'] : ['冰锥', 'Ice Shard']
+        const message = strike(move, target, attack)
+        if (ready.length && living(target)) target.cooldown = 1
+        return { move: 'freeze', message }
+      }
+      case 'prism': {
+        const targets = defenders.length > 2 ? [draw(defenders), draw(defenders)] : defenders
+        return { move: 'split', message: sweep(['分光射线', 'Split Ray'], targets, attack) }
+      }
+      case 'spore': {
+        const target = pick(defenders)
+        const message = strike(['孢子印记', 'Spore Mark'], target, attack)
+        if (living(target)) target.mark = 1
+        return { move: 'pollen', message }
+      }
+      case 'drill': {
+        const target = defenders.reduce((a, b) => (a.hp >= b.hp ? a : b))
+        return { move: 'bore', message: doubleHit(['双重钻击', 'Twin Drill'], target, attack) }
+      }
+      case 'wisp': {
+        const power = attack + Math.min(15, (round - 1) * 5)
+        return { move: 'flare', message: strike(['燎原火', 'Rising Flame'], pick(defenders), power) }
+      }
+      case 'regent': {
+        if (round % 2) return { move: 'crescent', message: strike(['弦月斩', 'Crescent'], pick(defenders), attack) }
+        for (const ally of enemies) ally.mark = 0
+        return { move: 'eclipse', message: sweep(['月蚀净化', 'Eclipse · marks cleared'], defenders, 10) }
+      }
+      case 'titan': {
+        if (round % 2) {
+          const targets = defenders.sort((a, b) => b.hp - a.hp).slice(0, 2)
+          return { move: 'barrage', message: sweep(['导弹齐射', 'Barrage'], targets, 16) }
+        }
+        return { move: 'cannon', message: strike(['重炮', 'Heavy Cannon'], pick(defenders), attack) }
+      }
+      case 'slime':
+        return { move: 'attack', message: sweep(['星泥浪', 'Slime Wave'], defenders, attack) }
+      case 'captain':
+        if (round % 3 === 0) return { move: 'quake', message: sweep(['星震', 'Starquake'], defenders, 15) }
+        break
+      case 'medic': {
+        // A lone medic must attack so it cannot trade heals with the cow forever.
+        const ally = weakest(enemies.filter(injured), actor)
+        if (!ally || actor.cooldown) break
         const gain = heal(ally, 22)
         actor.cooldown = 1
-        return [`急救 · ${foes[ally.id].name[0]} +${gain}`, `First Aid · ${foes[ally.id].name[1]} +${gain}`]
+        return {
+          move: 'heal',
+          message: [`急救 · ${foes[ally.id].name[0]} +${gain}`, `First Aid · ${foes[ally.id].name[1]} +${gain}`],
+        }
       }
     }
     if (actor.cooldown) actor.cooldown--
-    const target = defenders[Math.floor(Math.random() * defenders.length)]
-    return strike(name, target, attack)
+    return { move: 'attack', message: strike(name, pick(defenders), attack) }
   }
   function act(battle, move, targetIndex) {
     const actor = active(battle)
     if (!actor) return null
     const hero = heroes[actor.id]
-    let message
+    let result
     if (hero) {
       if (move !== 'basic' && move !== 'skill') return null
       const target = battle.enemies[targetIndex]
       if ((move === 'basic' || hero.targeted) && (!target || !living(target))) return null
       if (move === 'skill') {
         if (actor.cooldown) return null
-        message = skill(actor.id, target, battle)
+        result = { move, message: skill(actor.id, target, battle) }
         actor.cooldown = hero.cooldown
       } else {
         if (actor.cooldown) actor.cooldown--
-        message = strike(hero.basic, target, hero.attack)
+        result = { move, message: strike(hero.basic, target, hero.attack) }
       }
     } else {
       if (move !== undefined) return null
-      message = invade(actor, battle)
+      result = invade(actor, battle)
     }
     advance(battle)
-    return { message }
+    return result
   }
-  return { heroes, foes, create, active, outcome, act }
+  return { heroes, foes, rollLineup, create, active, outcome, act }
 })()

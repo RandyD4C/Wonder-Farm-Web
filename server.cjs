@@ -213,15 +213,16 @@ async function readCommand(req) {
 
 async function serveGame(req, res, route) {
   const file = route === '/' ? 'index.html' : route.slice(1)
-  const match = /^(?:index\.html|src\/(?:[\w-]+\/)*[\w-]+\.js|styles\/[\w-]+\.css)$/.test(file)
+  const match = /^(?:index\.html|src\/art\/battle(?:-portrait)?\.webp|src\/(?:[\w-]+\/)*[\w-]+\.js|styles\/[\w-]+\.css)$/.test(file)
   if (!match || !['GET', 'HEAD'].includes(req.method)) throw new ApiError('not_found', 404)
   const full = path.join(root, file)
   const canonical = await fs.promises.realpath(full).catch(() => null)
   if (canonical !== full) throw new ApiError('not_found', 404)
   const data = await fs.promises.readFile(full)
-  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' }
+  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' }
+  const type = types[path.extname(file)]
   res.writeHead(200, {
-    'Content-Type': types[path.extname(file)] + '; charset=utf-8',
+    'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type,
     'Content-Length': data.length,
     'Cache-Control': 'no-cache',
   })

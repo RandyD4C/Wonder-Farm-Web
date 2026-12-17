@@ -1,4 +1,4 @@
-function tCitizen(g, x, y, n, t, car, dir = 1, night = false) {
+function tCitizen(g, { x, y, i: n, car, dir, running, startled, alpha = 1 }, t, night) {
   const { sin, cos, round, abs, max } = Math
   const p = (a, b, w, h, c) => {
     g.fillStyle = c
@@ -24,6 +24,7 @@ function tCitizen(g, x, y, n, t, car, dir = 1, night = false) {
   ]
   let [dark, light] = hues[n % 6]
   g.save()
+  g.globalAlpha *= alpha
   g.translate(round(x), round(y))
   g.scale(dir < 0 ? -1 : 1, 1)
   if (car) {
@@ -87,17 +88,18 @@ function tCitizen(g, x, y, n, t, car, dir = 1, night = false) {
       p(q, -3, 1, 1, C)
     }
   } else {
-    const phase = t * 7.5 + n * 2.43,
+    const phase = t * (running ? 17 : 7.5) + n * 2.43,
       stride = sin(phase),
-      bob = -round(abs(stride) * 1.16),
+      bob = -round(abs(stride) * (running ? 2 : 1.16)),
       style = n % 5
     const hair = ['#663437', '#593234', '#c1612c', '#4e2e43', '#795445'][style]
     const skin = ['#f9c58e', '#df985e', '#ffe1a5', '#ecab74', '#ffd59c'][style]
     ring(0, 0, 6, 2, '#22193855')
     function leg(z) {
-      const ankle = round(z * stride * 3),
+      const ankle = round(z * stride * (running ? 5 : 3)),
         knee = round(ankle * 0.55) + 1,
-        lift = max(0, round(-z * cos(phase) * 2))
+        lift = max(0, round(-z * cos(phase) * (running ? 4 : 2)))
+      if (running) p((knee + ankle) / 2 - 2, -6 + bob, 4, 5, C)
       p(knee - 2, -7 + bob, 4, 4, C)
       p(knee - 1, -7 + bob, 2, 3, z > 0 ? '#516587' : '#3f455e')
       p(ankle - 2, -4 - lift, 4, 3, C)
@@ -106,6 +108,16 @@ function tCitizen(g, x, y, n, t, car, dir = 1, night = false) {
       p(ankle + 1, -2 - lift, 2, 1, '#a36c43')
     }
     function arm(z) {
+      if (running) {
+        const wave = round(z * stride * 2)
+        p(z * 5 - 3, -13, 6, 4, C)
+        p(z * 7 - 2, -16 + wave, 4, 6 - wave, C)
+        p(z * 5 - 2, -12, 4, 2, light)
+        p(z * 7 - 1, -16 + wave, 2, 5 - wave, light)
+        p(z * 8 - 2, -19 + wave, 4, 4, C)
+        p(z * 8 - 1, -18 + wave, 2, 2, skin)
+        return
+      }
       const hand = round(-z * stride * 4),
         elbow = round(hand * 0.7) + z
       p(elbow - 1, -12, 4, 5, C)
@@ -115,7 +127,7 @@ function tCitizen(g, x, y, n, t, car, dir = 1, night = false) {
     }
     leg(-1)
     leg(1)
-    g.translate(0, bob)
+    g.translate(running ? 1 : 0, bob)
     arm(-1)
     p(-4, -13, 8, 8, C)
     p(-3, -12, 6, 6, dark)
@@ -164,6 +176,23 @@ function tCitizen(g, x, y, n, t, car, dir = 1, night = false) {
       p(0, -17, 6, 1, C)
       p(1, -16, 1, 2, C)
       p(2, -15, 3, 1, C)
+    }
+    if (running) {
+      p(1, -15, 3, 3, C)
+      p(2, -14, 1, 1, '#ff7660')
+      // Flash the alarm above each villager, then leave a trail as they sprint.
+      if (startled || n % 3 === 1) {
+        p(-3, -43, 8, 11, C)
+        p(-2, -42, 6, 9, '#ff4534')
+        p(-1, -41, 4, 6, sun)
+        p(-2, -31, 6, 5, C)
+        p(-1, -30, 4, 3, cream)
+      }
+      if (!startled) {
+        p(-16 + bob, -9, 7, 1, cream)
+        p(-13 - bob, -6, 4, 1, sun)
+        p(-12 + bob, -3, 3, 2, cream)
+      }
     }
   }
   g.restore()
