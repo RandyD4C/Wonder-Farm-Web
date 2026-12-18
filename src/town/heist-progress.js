@@ -1,0 +1,36 @@
+// Ranks sync the highest clear. The farm save also keeps each level's best rating.
+const heistProgress = (() => {
+  const places = ['bakery', 'ranch']
+  const valid = n => Number.isSafeInteger(n) && n >= 0
+  const best = s.heist ??= {}
+  const stars = s.heistStars ??= {}
+  for (const place of places) {
+    if (!valid(best[place])) best[place] = 0
+    stars[place] ??= {}
+  }
+  const bestStars = (place, level) => stars[place][level] || 0
+  const latest = place => Math.min(best[place] + 1, Number.MAX_SAFE_INTEGER)
+  const canPlay = (place, level) => places.includes(place) && valid(level) && level > 0 && level <= latest(place)
+
+  function win(h) {
+    if (h.phase !== 'won' || !canPlay(h.place, h.map.level)) return false
+    const improved = h.stars > bestStars(h.place, h.map.level)
+    return update({ [h.place]: h.map.level }, improved ? h : null)
+  }
+
+  function update(scores, award) {
+    const higher = places.filter(place => valid(scores?.[place]) && scores[place] > best[place])
+    if (!higher.length && !award) return false
+    if (staleBook || olderJournal()) {
+      staleBook = true
+      note(labelOf('其他页面已更新存档，请刷新。', 'Another tab saved progress. Refresh to sync.'))
+      return false
+    }
+    for (const place of higher) best[place] = scores[place]
+    if (award) stars[award.place][award.map.level] = award.stars
+    bookState.revision++
+    save()
+    return higher.length > 0
+  }
+  return { places, valid, best, bestStars, latest, canPlay, update, win }
+})()

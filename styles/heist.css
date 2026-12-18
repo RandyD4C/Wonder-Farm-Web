@@ -1,0 +1,498 @@
+#townDock #townHeist {
+  color: #fff4c5;
+  background: linear-gradient(#82537c, #543358);
+  box-shadow: inset 0 2px #c1929e, inset 0 -3px #3c2946, 0 1px #58312d;
+}
+#townDock .tray { max-width: 100% }
+#townDock .tray button { min-width: 0 }
+@media (max-width: 580px) {
+  #townDock .tray { gap: 2px }
+  #townDock .tray button { width: calc((100vw - 36px) / 7); font-size: clamp(9px, 2.65vw, 12px) }
+}
+body:has(#heist[open]) { overflow: hidden }
+#heist {
+  max-width: 98vw;
+  max-height: 97dvh;
+  padding: 12px;
+  color: #562e33;
+  font-weight: 700;
+  background: linear-gradient(#fff3ce, #ffe6ad);
+  box-shadow: inset 0 0 0 3px #eba552, inset 0 0 0 6px #fffbda, 0 4px #a05230, 0 7px #412838;
+}
+#heist [hidden] { display: none !important }
+#heist header, #heist header span, #heist footer, #heistButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#heist header { margin-bottom: 8px }
+#heistTitle { flex: 1; font-size: clamp(17px, 3vw, 22px); letter-spacing: 0; line-height: 1.1 }
+#heistTitle small, #heistPicker small { white-space: nowrap; font-size: .8em; color: #875026 }
+/* The full, square-tiled room sets the height of the two rows below the HUD. */
+#heist[open]:has(#heistRoom) {
+  width: min(98vw, 68dvh, 760px);
+  padding: clamp(8px, 2vw, 12px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 3fr 2fr;
+  gap: clamp(7px, 1.1dvh, 12px);
+  container-type: inline-size;
+}
+#heist #heistHud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1cqw;
+  min-height: 16cqw;
+  margin: 0;
+}
+#heistHud > div, #heistTallies { display: flex; align-items: center; gap: 1cqw }
+#heistHud > div:last-child { justify-content: flex-end }
+#heistHud #heistTitle { font-size: clamp(13px, 4.9cqw, 26px) }
+#heistHud #heistLevel { display: block; line-height: 1.35; white-space: normal; overflow-wrap: anywhere }
+#heist #heistHud button {
+  width: clamp(27px, 9cqw, 46px);
+  height: clamp(29px, 10cqw, 46px);
+  font-size: clamp(18px, 5.6cqw, 26px);
+}
+#heistTallies { flex-direction: column; gap: .6cqw }
+#heist header span {
+  gap: .4cqw;
+  padding: 0 1.1cqw 0 .3cqw;
+  background: #ffce6f;
+  border: 1px solid #9b542f;
+  border-radius: 2.5cqw;
+  box-shadow: inset 0 2px #fff3ac, inset 0 -2px #e99943, 0 1px #fffbe4;
+  font: 900 4.4cqw/1 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#heist header span:has(#heistRescued) {
+  color: #204b45;
+  background: #a4e8c9;
+  border-color: #316356;
+  box-shadow: inset 0 2px #ebffde, inset 0 -2px #50b99c, 0 1px #fffbe4;
+}
+#heist header canvas { height: 6.5cqw; width: auto }
+#heistTime {
+  color: #ffe884;
+  background: linear-gradient(#34223e, #58314c);
+  min-width: 21cqw;
+  font: 900 7.6cqw/1 system-ui;
+  padding: 1.3cqw 1cqw 1.8cqw;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border: 3px solid #482331;
+  border-radius: 3.4cqw;
+  text-shadow: 0 2px #371a2e;
+  box-shadow: inset 0 3px #281930, inset 0 -2px #955369, 0 2px #fffdf1;
+}
+#heistTime.urgent { color: white; background: #b73536 }
+#heist button {
+  padding: 6px 8px 8px;
+  min-height: 40px;
+  background: linear-gradient(#fffde7, #ffd681);
+  border: 2px solid #884934;
+  box-shadow: inset 0 2px #fff, inset 0 -3px #efa74c, 0 2px #673436;
+}
+#heist button:disabled { opacity: .55; filter: saturate(.45) }
+#heist header button {
+  min-height: 0; width: 34px; height: 34px; flex: none;
+  padding: 0 0 2px; font: 900 20px/1 system-ui;
+}
+#heist #heistClose {
+  background: linear-gradient(#ff9962,#d94737);
+  box-shadow: inset 0 -3px #b7322e, inset 0 2px #ffd48b;
+  color: white;
+}
+#heist:has(#heistPicker) { width: min(495px, 95vw, 2 * (100dvh - 135px) / .625) }
+#heistPicker { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+#heistPicker button { min-width: 0; padding: 4px 4px 10px; font-size: clamp(16px, 4vw, 19px) }
+#heistPicker canvas {
+  width: 100%;
+  border: 2px solid #643637;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  image-rendering: pixelated;
+}
+#heistPicker button:hover { filter: brightness(1.06) }
+#heist:has(#heistMap) { width: min(660px, 97vw, 143dvh - 82px) }
+#heist:has(#heistMap form) { width: min(660px, 97vw, max(300px, 143dvh - 154px)) }
+#heist #heistResume {
+  width: auto;
+  padding: 0 9px 2px;
+  font-size: 14px;
+  font-weight: 700;
+}
+#heistRoute, #heistRoom {
+  position: relative;
+  overflow: hidden;
+  background: #31203b;
+  border: 3px solid #482738;
+  border-radius: 11px;
+}
+#heistRoute { container-type: inline-size }
+#heistRoute > canvas { width: 100% }
+#heistRoute button {
+  position: absolute;
+  translate: -50% -50%;
+  width: max(42px, 10.5%);
+  height: max(42px, 10.5cqw);
+  border: 3px solid #472538;
+  border-radius: 50%;
+  padding: 0 0 2px;
+  color: #622f26;
+  font: 900 clamp(16px, 4.4cqw, 26px)/1 system-ui;
+  background: linear-gradient(#fff799, #ffc349);
+  box-shadow: inset 0 3px #fffbd2, inset 0 -4px #ef8d32, 0 3px #452836, 0 5px 1px #2d1b3266;
+}
+#heistRoute button.wide { width: 18%; border-radius: 16px }
+#heistRoute button.wide > span:first-child {
+  display: block;
+  font-size: clamp(9px, 21cqw / var(--digits), 100%);
+  overflow-wrap: anywhere;
+}
+#heistRoute button:focus-visible { outline: 3px solid white; outline-offset: 4px }
+#heistRoute button:disabled {
+  color: #f1e6dc;
+  background: linear-gradient(#837692, #605372);
+  box-shadow: inset 0 3px #ad9aac, inset 0 -4px #49395d, 0 3px #39233f;
+  opacity: 1;
+  filter: none;
+}
+#heistRoute button[aria-current] {
+  color: white;
+  text-shadow: 0 2px #0c534e;
+  background: linear-gradient(#42d2a7, #088077);
+  box-shadow: inset 0 3px #adffe3, inset 0 -4px #075958, 0 3px #38203c, 0 0 0 4px #fff589, 0 0 18px 6px #ffc64690;
+}
+#heistRoute button canvas {
+  position: absolute;
+  width: 7cqw;
+  bottom: 96%;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+#heistRoute button:where(:not([aria-current], :has(.heistStars)))::after {
+  content: '✓';
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: max(14px, 3.6cqw);
+  aspect-ratio: 1;
+  right: -10%;
+  bottom: -9%;
+  border: 2px solid #372638;
+  border-radius: 50%;
+  color: #fffceb;
+  background: #177e67;
+  font-size: .72em;
+}
+#heistRoute button:disabled::after {
+  content: '';
+  width: max(11px, 2.8cqw);
+  aspect-ratio: 1.18;
+  border-radius: 4px;
+  background: radial-gradient(circle, #422937 17%, #efbd78 22%);
+}
+#heistRoute button:disabled::before {
+  content: '';
+  position: absolute;
+  border: 2px solid #372638;
+  border-radius: 50% 50% 0 0;
+  right: -4%;
+  bottom: 12%;
+  width: max(7px, 1.7cqw);
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 2px #ffe2a3;
+}
+.heistStars {
+  display: inline-flex;
+  gap: .08em;
+  filter: drop-shadow(0 2px 0 #442039);
+  pointer-events: none;
+}
+.heistStars i {
+  width: 1em;
+  height: 1em;
+  background: linear-gradient(#fff8a5 4%, #ffda39 48%, #ff9a21 84%);
+  clip-path: polygon(50% 0, 65% 32%, 100% 38%, 74% 63%, 81% 99%, 50% 81%, 19% 99%, 26% 63%, 0 38%, 35% 32%);
+}
+.heistStars i.empty { background: #8f7991 }
+#heistRoute .heistStars {
+  position: absolute;
+  bottom: -21%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 4px 3px;
+  border-radius: 1em;
+  background: #472538;
+  font-size: clamp(12px, 3.1cqw, 20px);
+}
+#heistSheet .heistStars { font-size: clamp(18px, 6.5cqw, 44px); gap: .2em }
+#heistMap { container-type: inline-size }
+#heistMap form, #heistMap label { display: flex; align-items: center; gap: 7px }
+#heistMap form { margin-top: 9px }
+#heistMap label { margin-left: auto }
+#heistMap button[data-page] { font: 900 21px/1 system-ui; width: 40px }
+#heistMap button[data-page="1"] { margin-left: auto }
+#heistMap input {
+  width: clamp(78px, 29cqw, 130px);
+  height: 38px;
+  text-align: center;
+  border: 2px solid #a66b43;
+  border-radius: 8px;
+  font: 700 16px/1 system-ui;
+  color: #532834;
+  background: #fffcee;
+}
+#heistMap input::placeholder { font-size: 13px }
+#heistMap input::-webkit-inner-spin-button { appearance: none }
+#heistRoom { grid-area: 2 / 1; align-self: center }
+#heistField { width: 100%; cursor: pointer; touch-action: none; user-select: none }
+#heistField:focus-visible { outline: 2px solid #ffe093; outline-offset: -3px }
+#heistSheet, #heistControls, #heistFilm {
+  grid-area: 3 / 1;
+  contain: size;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 4cqw;
+}
+#heistSheet footer { width: min(560px, 100%); gap: min(1.4cqw, 9px); align-items: stretch }
+#heistSheet footer span { align-self: center; white-space: nowrap }
+#heistSheet footer b { color: #ffdb55; margin-right: .35em }
+#heistSheet button {
+  flex: 1;
+  color: #542c2f;
+  line-height: 1.1;
+  padding-inline: 3px;
+  outline-offset: 1px;
+}
+#heistSheet button[data-heist="watch"] { flex: 1.3 }
+#heistSheet button:first-of-type {
+  background: linear-gradient(#3ab998,#118076);
+  text-shadow: 0 1px #205351;
+  box-shadow: inset 0 2px #a0eecb, inset 0 -3px #115655, 0 2px #42323a;
+  border-color: #26484a;
+  color: #fffdeb;
+}
+#heist #heistControls {
+  --stick: 29cqw;
+  --cap: 14.5cqw;
+  display: grid;
+  container-type: inline-size;
+  grid-template-columns: 46fr 54fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 1% 2% 2.5%;
+  background: linear-gradient(#fff9e9, #f7e7c3);
+  box-shadow: inset 0 2px #fffef1, inset 0 -3px #ddba87, 0 1px 2px #95613870;
+}
+#heistHint {
+  grid-area: 1 / 1;
+  padding-inline: 1cqw;
+  font-size: clamp(10px, 3.6cqw, 18px);
+  line-height: 1.25;
+  text-wrap: balance;
+  text-align: center;
+}
+#heistStick {
+  grid-area: 2 / 1;
+  position: relative;
+  justify-self: center;
+  width: var(--stick);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #334052, #6c7682);
+  box-shadow: inset 0 3px 5px #131c32, 0 2px 1px #fff, 0 -1px 1px #756453;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#heistStick:active { cursor: grabbing }
+#heistStick i {
+  position: absolute;
+  inset: 18%;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 67%, #eff2f6, #bdc6ce 49%, #9da6b1 57%, #eef1f5 61%, #aeb6be 73%);
+  box-shadow: inset 0 2px 2px #fff, 0 3px #85909e, 0 5px 5px #131926ad;
+  pointer-events: none;
+}
+#heistStick kbd {
+  position: absolute;
+  color: #fffbe9;
+  text-shadow: 0 1px #263347;
+  font: 800 calc(var(--stick) * .112)/1 system-ui;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+#heistStick kbd:nth-of-type(1) { left: 50%; top: 9% }
+#heistStick kbd:nth-of-type(2) { left: 9%; top: 50% }
+#heistStick kbd:nth-of-type(3) { left: 50%; top: 91% }
+#heistStick kbd:nth-of-type(4) { left: 91%; top: 50% }
+#heist #heistButtons {
+  display: grid;
+  grid-area: 1 / 2 / 3 / 3;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr 1fr;
+  align-self: stretch;
+  gap: 0;
+  user-select: none;
+}
+#heistButtons button {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #452f38;
+  font-size: clamp(10px, 3.8cqw, 18px);
+  line-height: 1.3;
+  touch-action: manipulation;
+}
+#heistRewind { grid-area: 2 / 1 / 3 / 3 }
+#heistCluck { grid-area: 1 / 2 / 2 / 4 }
+#heistUse { grid-area: 2 / 3 / 3 / 5 }
+#heistButtons button:disabled { opacity: 1; filter: none }
+#heistButtons button:disabled kbd { opacity: .62; filter: saturate(.4) }
+#heistButtons button:disabled span { color: #79665c }
+#heistRewind { --light: #8acaff; --face: #3673c4; --side: #1c4178 }
+#heistCluck { --light: #ffb189; --face: #e64f47; --side: #943329 }
+#heistUse { --light: #86e5d3; --face: #149c83; --side: #136150 }
+#heistButtons kbd {
+  display: grid;
+  place-items: center;
+  width: var(--cap);
+  aspect-ratio: 1;
+  margin: 0 auto max(8px, 2cqw);
+  color: #fff;
+  text-shadow: 0 2px var(--side);
+  font: 900 calc(var(--cap) * .46)/1 system-ui;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 2%, #fff9, transparent 40%), linear-gradient(var(--light), var(--face) 57%);
+  box-shadow: inset 0 2px #ffffff85, 0 4px var(--side), 0 3px 0 3px #433c46, 0 6px 0 2px #fffef8;
+}
+#heistButtons button:is(:active, .pressed) kbd {
+  translate: 0 3px;
+  box-shadow: inset 0 2px 4px #29263e55, 0 1px var(--side), 0 0 0 3px #433c46, 0 3px 0 2px #fffef8;
+}
+#heistButtons #heistUse kbd { font-size: calc(var(--cap) * .235) }
+#heistSheet {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 1.3cqw;
+  padding: 1.6cqw 2cqw;
+  font-size: clamp(12px, 3.1cqw, 18px);
+  line-height: 1.2;
+  text-align: center;
+  color: #fff6d4;
+  background: #39243f;
+}
+#heistSheet h3 { font-size: clamp(14px, 4.3cqw, 26px) }
+#heistSheet p { text-wrap: balance }
+#heistSheet > p { font-weight: 500 }
+#heistSheet > h3 { color: #ffe68b }
+#heistSheet article {
+  color: #4c2c2a;
+  background: #ffeec8;
+  padding: 1.4cqw;
+  width: min(560px, 100%);
+  box-shadow: 3px 4px #170e26;
+}
+#heistSheet article b {
+  display: block;
+  padding-block: 2px;
+  border-block: 3px double;
+  font: 900 clamp(17px, 5cqw, 32px)/1.15 Georgia, serif;
+}
+#heistSheet article h3 { margin: .7cqw auto .4cqw }
+#heistSheet article p { font-weight: 500 }
+#heist #heistFilm {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3cqw;
+  background: #fff3ce;
+  font-size: clamp(16px, 5cqw, 24px);
+}
+#heistFilm progress { width: 80%; accent-color: #137267 }
+#heistFilm button { width: 65% }
+@media (max-width: 960px), (max-height: 750px) {
+  #heist { padding: 9px; font-size: 14px }
+}
+@media (max-width: 680px), (max-height: 600px) {
+  #heist { font-size: 13px }
+  #heistTitle { font-size: 16px; text-wrap: balance }
+  #heist header { gap: 5px; margin-bottom: 6px }
+  #heist header button { width: 32px; height: 32px }
+}
+@media (max-width: 365px) {
+  #heist header { gap: 2px }
+  #heist header button { width: 28px; height: 29px }
+}
+@container (max-width: 375px) {
+  #heistSheet { padding: 4px; gap: 3px; line-height: 1.15 }
+  #heistSheet button { min-height: 36px; padding-block: 3px 5px }
+}
+@container (max-width: 330px) {
+  #heistSheet .heistStars + article b { display: none }
+}
+@container (max-width: 290px) {
+  #heistHud > div { gap: 1px }
+  #heist #heistHud button { width: 24px }
+  #heistTime { min-width: 19cqw; padding-inline: 0; font-size: 6.6cqw; border-width: 2px }
+  #heistSheet { gap: 2px; font-size: 4.1cqw; line-height: 1.1 }
+  #heistSheet h3 { font-size: 4.6cqw }
+  #heistSheet article b { display: none }
+}
+/* Reserve both lines when the current action can wrap. */
+@container (max-width: 190px) {
+  #heistRewind span, #heistUse span { display: block; min-height: 2lh }
+}
+/* On short landscape screens, put the controls beside the board. */
+@media (orientation: landscape) and (max-height: 540px) {
+  #heist[open]:has(#heistRoom) {
+    width: min(96vw, 218dvh - 124px);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto auto;
+    gap: 6px;
+    padding: 8px;
+  }
+  #heist #heistHud { grid-column: 1 / -1; min-height: 32px; gap: 5px }
+  #heistHud #heistTitle { font-size: 16px }
+  #heistHud #heistLevel { display: inline }
+  #heistHud > div { gap: 3px }
+  #heist #heistHud button { width: 31px; height: 31px; font-size: 18px }
+  #heistTallies { flex-flow: row wrap; justify-content: center; gap: 3px }
+  #heist header span { font-size: min(3cqw, 14px); padding: 0 3px 0 1px; gap: 1px; border-radius: 9px }
+  #heist header canvas { height: min(4.5cqw, 22px) }
+  #heistTime { font-size: 23px; min-width: 70px; padding: 3px 6px 5px; border-radius: 12px }
+  #heist #heistControls, #heist #heistFilm { grid-area: 2 / 2; border-radius: 12px }
+  #heist #heistControls {
+    --stick: 41cqw;
+    --cap: 21cqw;
+    grid-template-rows: 1fr 2.8fr;
+    padding: 2% 2% 4%;
+  }
+  #heist #heistFilm { gap: 4dvh; font-size: clamp(15px, 5dvh, 20px) }
+  #heistFilm button { width: 80% }
+  #heistHint { grid-column: 1 / -1; padding-inline: 3cqw; font-size: clamp(12px, 4.7cqw, 17px); line-height: 1.2 }
+  #heist #heistButtons { grid-row: 2; grid-template-rows: auto auto; gap: 3cqw 0; align-self: center }
+  #heistButtons button { padding: 1cqw 0; font-size: clamp(10px, 4.7cqw, 16px); line-height: 1.1 }
+  #heistSheet {
+    grid-area: 2 / 1 / 3 / -1;
+    z-index: 1;
+    gap: 5px;
+    padding: 6px;
+    border-radius: 12px;
+    font-size: clamp(12px, 3.8dvh, 16px);
+    line-height: 1.2;
+  }
+  #heistSheet h3 { font-size: 1.4em }
+  #heistSheet .heistStars { font-size: 2em }
+  #heistSheet article { padding: 6px }
+  #heistSheet article b { font-size: 1.6em; padding-block: 2px }
+  #heistSheet article h3 { font-size: 1.2em; margin: 3px auto }
+}

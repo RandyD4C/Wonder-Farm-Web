@@ -1,0 +1,165 @@
+#body #slingDoor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 5px 12px 7px;
+  background: linear-gradient(#cef8fb, #83d6ed);
+  color: #27435c;
+  border: 2px solid #345370;
+  box-shadow: inset 0 2px #fff, inset 0 -3px #55b5d6;
+  font-size: 16px;
+}
+#body #slingDoor canvas { width: 48px }
+#slingDoor b { margin-left: auto; font-size: 14px }
+#sling {
+  width: min(850px, 97vw, max(300px, 150dvh - 206px));
+  max-width: 98vw;
+  max-height: 97dvh;
+  padding: 12px;
+  color: #572f32;
+  font-weight: 700;
+  background: linear-gradient(#fff4ce, #ffe9b0);
+  box-shadow: inset 0 0 0 3px #eaa654, inset 0 0 0 6px #fffbda, 0 4px #a05230, 0 7px #412838;
+}
+#sling [hidden] { display: none !important }
+#sling header, #sling footer, #slingPowers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#sling header { padding: 0 1px 9px }
+#slingTitle { font-size: clamp(16px, 3.8vw, 23px); letter-spacing: 0; white-space: nowrap }
+#slingPowers { margin-left: auto; gap: 2px }
+#slingPowers canvas { width: 28px }
+#slingScore {
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  color: #ffe277;
+  background: #51304a;
+  padding: 4px 11px;
+  border-radius: 10px;
+  white-space: nowrap;
+  box-shadow: inset 0 2px #361f32, 0 2px #fffaf0;
+}
+#sling header button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  font: 900 22px/1 system-ui;
+  border: 2px solid #74382c;
+  background: linear-gradient(#ff9962,#d94737);
+  box-shadow: inset 0 -3px #b7322e, inset 0 2px #ffd48b;
+  color: white;
+}
+#sling #slingHelp {
+  background: linear-gradient(#fffce4,#ffce73);
+  box-shadow: inset 0 2px white, inset 0 -3px #ec994b;
+  color: #753c2d;
+}
+#slingStage {
+  position: relative;
+  border: 3px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #91dcf4;
+}
+#slingField { width: 100%; touch-action: none; cursor: pointer; user-select: none }
+#slingField:focus-visible { outline: 3px dashed #fff; outline-offset: -6px }
+#slingField.aiming { cursor: grab }
+#slingField.aiming:active { cursor: grabbing }
+#slingHud {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  inset: 9px 10px auto;
+  pointer-events: none;
+  color: #fff;
+  font-size: clamp(12px, 2vw, 16px);
+  text-shadow: 0 1px #21526f;
+}
+#slingHud b { border-radius: 7px; padding: 3px 10px; background: #174465ce }
+#slingFeedback {
+  position: absolute;
+  inset: auto 0 9%;
+  width: fit-content;
+  margin: auto;
+  padding: 5px 16px;
+  border: 2px solid #fff1ad;
+  border-radius: 10px;
+  color: #fff4b0;
+  background: #492744;
+  font-size: clamp(15px, 3vw, 22px);
+  pointer-events: none;
+}
+#sling footer {
+  justify-content: space-between;
+  padding: 10px 2px 3px;
+  line-height: 1.35;
+}
+#slingAction, #slingSheet button {
+  min-height: 44px;
+  padding: 7px 15px 9px;
+  background: linear-gradient(#fffce4, #ffda8c);
+  border: 2px solid #8f5036;
+  box-shadow: inset 0 2px #fff, inset 0 -3px #efa74c, 0 2px #673436;
+}
+#slingAction, #slingSheet button[data-do="new"], #slingSheet button[data-do="back"] {
+  border-color: #26484a;
+  color: #fffceb;
+  background: linear-gradient(#3ab998,#118076);
+  text-shadow: 0 1px #205351;
+  box-shadow: inset 0 2px #a0eecb, inset 0 -3px #115655, 0 2px #42323a;
+}
+#slingAction { min-width: 125px; flex: none; font-size: 17px }
+#slingAction:disabled { filter: saturate(.2); opacity: .68 }
+#slingSheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  gap: 12px;
+  overflow: auto;
+  background: #1e354dbd;
+  padding: 15px;
+  color: #fff8db;
+  text-align: center;
+}
+#slingSheet h3 { font-size: clamp(21px, 3vw, 29px); text-shadow: 0 2px #302336 }
+#slingSheet strong { font-size: 28px; color: #ffe384 }
+#slingPilot { width: 90px }
+#slingSheet p { max-width: 400px; font-size: 16px }
+#slingSheet button { flex: none; width: min(100%, 340px); color: #562e32; font-size: 17px }
+#slingSheet [data-perk-id] { display: flex; align-items: center; gap: 10px; text-align: left }
+#slingSheet span { flex: 1 }
+#slingSheet small { display: block; font-size: 13px; font-weight: 500 }
+
+@media (max-width: 535px), (max-height: 494px) {
+  #sling { padding: 9px }
+  #slingTitle { font-size: 16px }
+  #sling header { gap: 5px; padding-bottom: 6px }
+  #sling header button { width: 32px; height: 32px; font-size: 18px }
+  #slingPowers canvas { width: 20px }
+  #slingScore { font-size: 13px; padding: 4px 6px }
+  #slingHud { inset: 5px 5px auto }
+  #slingHud b { padding: 2px 5px }
+  #sling footer { font-size: 13px; padding-top: 6px }
+  #slingAction { min-width: 82px; font-size: 15px; padding-inline: 9px }
+  #slingSheet { padding: 9px; gap: 7px }
+  #slingSheet button { padding: 5px 10px 7px; font-size: 15px; line-height: 1.25 }
+  #slingSheet p { font-size: 13px }
+  #slingSheet h3, #slingSheet strong { font-size: 19px }
+  #slingPilot { width: 56px }
+  #sling:has(#slingSheet:not([hidden])) { width: min(97vw, 500px) }
+  #slingStage:has(#slingSheet:not([hidden])) { height: min(335px, 97dvh - 70px) }
+  #slingField[inert] { position: absolute; height: 100%; object-fit: cover }
+}
+@media (max-width: 380px), (max-height: 390px) {
+  #slingPowers canvas { display: none }
+}
+@media (max-height: 350px) {
+  #slingPilot { display: none }
+}

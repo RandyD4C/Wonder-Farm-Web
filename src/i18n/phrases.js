@@ -326,6 +326,8 @@ function defineEnglishPhrases(define) {
 储存的货物可随时出售、加工或交付。=Sell, cook or deliver your stored goods anytime.
 用邮票布置岛屿，解锁后永久生效，收起也保留加成。=Buy decorations with stamps. Bonuses stay active even when hidden.
 白兔商队 已交付=Rabbit Express · Delivered
+白兔商队=Rabbit Express
+大盗=Heist
 订单=Orders
 布置=Decor
 成品已出锅。=Your batch is ready.

@@ -27,6 +27,16 @@ All prices are simulated in RM. Confirming an offer updates the current save and
 
 Open the shop with `#shop`. Direct links include `#starter`, `#membership`, `#season` and `#outfits`.
 
+## Sky Port Sling
+
+On the **Windbell** farm, tap the rabbit balloon and choose **Sky Port Sling**. Play three courses with three launches each. Choose a power between courses. Your powers last for the rest of the run.
+
+Drag up and right to aim, then release. You can also use the arrow keys to aim and Space to launch. Fly through fruit to pick it up. Heavy cargo pulls you down, while updrafts and mushrooms lift you.
+
+Tap or press Space over a basket to drop your heaviest fruit. Land in a basket to deliver the rest. Scoring with both a drop and a landing doubles the flight's points. A berry earns 100 points, a melon 150 and a pumpkin 200. Missed fruit returns on the next launch.
+
+Close Sling to pause and resume during the same session. Your best score is saved with your farm. Play for free with no inventory cost, then retry the same route or start a new run.
+
 ## Ranch Fair
 
 Open **Ranch → Fair** to match pairs across three meadows. Rice reveals the cards one extra time. Taffy adds two turns. Each course opens after clearing the previous one. Rounds save after every flip. Play as often as you like without spending coins, gems or tickets.
@@ -34,6 +44,27 @@ Open **Ranch → Fair** to match pairs across three meadows. Rice reveals the ca
 Win treats and clovers by clearing a course. A perfect round earns two extra clovers, and one or two mistakes still earn one extra. Use clovers in **Pals** to adopt any of eight companions. Each brings a different gift every four products collected while active. Resting pals keep their progress.
 
 After feeding a hen or cow, choose either petting for a 25% time reduction or spending one treat for double output. Both units count when selling, storing or collecting a companion gift. Auto-feed only uses regular feed.
+
+## The Great Farm Heist
+
+Open **Town → Heist** using the masked chicken. **Bakery** and **Ranch** are available immediately and use no farm resources. Choose a job to see its roadmap. The chicken marks the newest unlocked level. Tap any cleared level to replay it. Once you have more than ten levels, use the page arrows or enter an unlocked number and choose **Play**.
+
+Before clearing Level 1 of each job, choose **Start** on the instructions screen to play. Use **?** to review the rules during a level. You get five chickens per level. Each has 30 seconds starting with its first move, cluck or bell ring.
+
+The speaker beside the level name controls the game's music and sound effects. Bakery pairs plucked strings with piano. Ranch uses banjo and galloping hoofbeats. Both scores pick up in the last 10 seconds of each turn and pause when you open Help.
+
+Tap to walk and interact, drag the circle pad or move with WASD or the arrow keys. Press **Space** to interact with a nearby object or **Stay** on a gold switch. Tap a haystack to hide and move to come out.
+
+Each chicken repeats its route and actions on later attempts. **Rewind** (R) ends a turn early and leaves that chicken in place. Captured chickens replay up to the moment they were caught. **Undo** removes the most recent recording, even after the fifth attempt.
+
+Both jobs award **3 stars** for winning with 1–3 chickens, **2 stars** for 4 and **1 star** for 5. The winning chicken counts. Undoing a turn removes it from the total. Each roadmap shows your best stars per level. Older clears keep their checkmark until you win them again.
+
+- **Bakery** — Hold the switch, steal the strawberry pie and return to the green hatch. **Cluck** (F) attracts guards in your room. Spill milk to trip the baker.
+- **Ranch** — Leave a chicken on each switch and tap all three pens to open the exit. **Bell** (F) calls nearby cows and attracts both dogs. Charging cows can knock dogs down. A heart means a cow is following you. A blue number marks another chicken's herd. Ring nearby to take over, then lead all three cows through the green gate.
+
+Everyone gets the same generated puzzle and lighting for a given job and level. After a win, **Next level** takes you to the level immediately after the one you just played, even on a replay. Choose **Levels** to return to that page of the roadmap, **Rematch** to try again or **Watch replay** to see the winning run. A loss lets you undo the last chicken or retry the same level.
+
+Use the back arrow to pause a run and browse the map. **Resume** keeps your chickens and remaining time until you reload. Starting any numbered level replaces the unfinished run for that job. Your farm save and offline exports keep your best stars. **Ranks** tracks the highest level cleared in each job, even when you replay earlier levels.
 
 ## Town Guard
 
@@ -81,9 +112,10 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Choose **EN** or **中文**
 
 - **Ranks → Heaviest** uses each player's heaviest individual crop in kilograms. Selling and storing both count. **My top 10** keeps your previous harvest records.
 - **Album** counts unique fruit and quality combinations on the four islands, up to 144. Zero scores stay off the board. Ties share the same place. The server shows the first 50 players and your own place even outside that list.
+- **Bakery** and **Ranch** rank the highest level cleared in each heist. A rematch or failed attempt leaves the record intact. Players appear on a job's board after their first win.
 - **Pals → Share scorecard** copies a snapshot of your name, portrait, card ID, timestamp and scores. Each friend can paste it into **Add friend**. Import a newer card to refresh a snapshot. Cards work offline and on static hosts.
 - **Ranks → Server → Agree and join** enables automatic score updates. Both friends must join the same server. Copy the eight-character code in **Pals**, send a request and accept it in the other browser. Live scores take precedence over a matching card. Test both players locally with separate browser profiles.
-- Enrolled players share their nickname, portrait, frame, code, heaviest crop and per-island counts with other participants. Only accepted contacts receive a matching card ID. Browser storage holds the private credential separately from game exports. Clearing site data loses access. **Edit profile → Leave server** removes the server profile and friendships while retaining the farm.
+- Enrolled players share their nickname, portrait, frame, code, heaviest crop, per-island counts and highest cleared heist levels with other participants. Only accepted contacts receive a matching card ID. Browser storage holds the private credential separately from game exports. Clearing site data loses access. **Edit profile → Leave server** removes the server profile and friendships while retaining the farm.
 - **Pals → My farm & trophy case** lets you display up to three prize crops. Older saves start with their top ten records. Visits are private by default. Enable visits to share a read-only snapshot of plots, crops, event companion, theme and trophies with accepted friends and anyone receiving your scorecard. Turning visits off takes effect on the server after syncing. Cards already shared keep their snapshots.
 
 The server listens on `127.0.0.1:8000` by default. Configure `HOST`, `PORT` and `FARM_DB` as needed. The default SQLite file is in a sibling directory named after the checkout, e.g. `../.Wonder-Farm-Web-data/farm.sqlite`. Keep this data outside the web root. For shared play run the Node service behind HTTPS on a common origin with a persistent database and preserve the original Host header. Static hosting alone supports scorecards. Scores are reported by the game client and are intended for friendly play.

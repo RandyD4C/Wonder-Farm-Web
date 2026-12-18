@@ -41,6 +41,8 @@ function frame(ms) {
   clubPanel.paint(ms)
   pastureUI.paint(ms)
   if (townGuard.frame(ms)) return
+  if (heistUI.frame(ms)) return
+  if (slingUI.frame(ms)) return
   if (journey.home()) return
   render(ms)
   animatedCards(sceneClock(ms), ms)

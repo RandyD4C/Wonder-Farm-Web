@@ -67,6 +67,8 @@ test('only serves the game and accepts bounded, same-origin JSON requests', asyn
     { best: { w: 6.21, n: 0, k: 0, r: 0 } }, { best: { w: 1.011, n: 0, k: 0, r: 0 } },
     { best: { w: 1, n: 6, k: 0, r: 0 } }, { best: 'bad' },
     { frame: 'unknown' }, { visit: { arbitrary: 'data' } }, { visit: ['_'.repeat(65), [], '', ''] },
+    { heist: { bakery: 2.5, ranch: 1 } }, { heist: { bakery: -1, ranch: 1 } },
+    { heist: { bakery: 1, ranch: Number.MAX_SAFE_INTEGER + 1 } }, { heist: null },
     { visit: ['_'.repeat(64), [[12, 750]], '', ''] }, { visit: ['_'.repeat(64), [[0, 111], [0, 120]], '', ''] },
     { visit: ['_'.repeat(64), [], '<img>', ''] }, { visit: ['_'.repeat(64), [], '', 'unknown'] },
   ]) await command(key, 'sync', { ...valid.profile, ...invalid }, 'invalid')
@@ -78,6 +80,27 @@ test('only serves the game and accepts bounded, same-origin JSON requests', asyn
   assert.equal(first.albumRank, null)
   assert.deepEqual(first.weight, [])
   assert.deepEqual(first.album, [])
+})
+
+test('heist boards preserve personal bests independently across stale or older clients', async (t) => {
+  const { command } = await start(t)
+  const a = token(), b = token(), c = token()
+  const player = (name, bakery, ranch) => ({ ...profile(name), heist: { bakery, ranch } })
+  const first = await command(a, 'sync', player('Poppy', 48, 2))
+  assert.equal(first.bakeryRank, 1)
+  await command(b, 'sync', player('Sage', 48, 7))
+  const third = await command(c, 'sync', player('Olive', 45, 0))
+  assert.equal(third.bakeryRank, 3)
+  assert.equal(third.ranchRank, null)
+  assert.equal(third.ranch.length, 2)
+  assert.equal(third.ranch[0].name, 'Sage')
+  const update = await command(a, 'sync', player('Poppy', 1, 4))
+  assert.deepEqual(update.me.heist, { bakery: 48, ranch: 4 })
+  assert.equal(update.bakeryRank, 1)
+  assert.equal(update.ranchRank, 2)
+  const legacy = await command(a, 'sync', profile('New name', 4))
+  assert.deepEqual(legacy.me.heist, update.me.heist)
+  assert.equal(legacy.weightRank, 1)
 })
 
 test('ties share a rank, player scores update and ranks extend beyond the first 50', async (t) => {

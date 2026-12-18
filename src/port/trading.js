@@ -106,7 +106,9 @@ function port(i = 0, msg = '') {
       stampTotal() +
       ' 单</small></div><b>邮票 ' +
       P.stamps +
-      '</b></div><div id="tabsPort">' +
+      '</b></div>' +
+      (s.isle === 0 && !grazing && !inTown ? slingUI.entry() : '') +
+      '<div id="tabsPort">' +
       ['订单', '工坊', '仓库', '布置']
         .map(
           (l, j) =>
@@ -122,6 +124,7 @@ function port(i = 0, msg = '') {
       (i === 3 ? repeatMarket() : ''),
   )
   $('body').querySelectorAll('[data-jar]').forEach(jarPic)
+  if ($('slingDoor')) slingUI.drawEntry()
   ranchDrawIcons($('body'))
   tIcons($('body'))
   portTick()

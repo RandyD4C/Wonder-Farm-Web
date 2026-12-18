@@ -5,13 +5,14 @@ const { join } = require('node:path')
 const { once } = require('node:events')
 const vm = require('node:vm')
 const { createFarmServer } = require('../server.cjs')
-const script = new vm.Script(['visit', 'players'].map((name) =>
-  readFileSync(join(__dirname, '../src/social/' + name + '.js'), 'utf8')).join('\n') + '\n;farmPlayers')
+const script = new vm.Script(['town/heist-progress', 'social/visit', 'social/players'].map((name) =>
+  readFileSync(join(__dirname, '../src/' + name + '.js'), 'utf8')).join('\n') + '\n;farmPlayers')
 
 // Use separate storage per browser and the same crop records as the harvest handler.
-function browser({ mass = 0, album = 0, storage = new Map(), server, embedded = null } = {}) {
+function browser({ mass = 0, album = 0, heist, storage = new Map(), server, embedded = null } = {}) {
   const records = mass ? [{ w: mass, n: 2, k: 1, region: 1, v: 100 }] : []
   const requests = []
+  const farm = { records, plots: [], cash: 12345678, heist }
   let time = Date.now()
   const players = script.runInNewContext({
     Date: class extends Date { static now() { return ++time } },
@@ -22,7 +23,8 @@ function browser({ mass = 0, album = 0, storage = new Map(), server, embedded = 
       setItem: (k, v) => storage.set(k, v),
       removeItem: (k) => storage.delete(k),
     },
-    s: { records, plots: [], cash: 12345678 }, owned: (i) => i < 6,
+    s: farm, owned: (i) => i < 6, bookState: { revision: 0 }, olderJournal: () => false,
+    save: () => storage.set('farm-test', JSON.stringify(farm)),
     labelOf: (cn) => cn, $: () => ({}),
     islandNames: [0, 1, 2, 3], regionCount: (n) => n === 0 ? album : 0,
     fetch: (route, options) => {
@@ -60,6 +62,44 @@ test('cards persist, reject malformed data, replace older scores and share ranks
   assert.equal(reloaded.friends().length, 2)
   assert.equal(reloaded.friends()[1].name, '小满🍊')
   assert.equal(local.requests.length, 0)
+})
+
+test('scorecards rank the two heists separately and pre-heist cards still work', () => {
+  const host = browser({ heist: { bakery: 7, ranch: 1 } })
+  const friend = browser({ heist: { bakery: 7, ranch: 24 } })
+  const legacy = browser({ mass: 4.5 })
+  const p = host.players
+  const code = friend.players.card()
+  p.importCard(p.decode(code))
+  p.importCard(p.decode(legacy.players.card()))
+  assert.equal(p.scores('bakery').place, 1)
+  assert.equal(p.scores('ranch').place, 2)
+  assert.equal(p.scores('ranch').rows.length, 2)
+  assert.equal(p.scores('weight').rows[0].p.id, legacy.players.me().id)
+  const reloaded = browser({ storage: host.storage }).players
+  assert.equal(reloaded.scores('ranch').rows[0].p.id, friend.players.me().id)
+  assert.ok(!p.decode(code).visit)
+  const invalid = JSON.parse(Buffer.from(code.slice(4), 'base64url').toString())
+  invalid[8] = { bakery: -1, ranch: 1.5 }
+  assert.throws(() => p.decode('WF1.' + Buffer.from(JSON.stringify(invalid)).toString('base64url')), /card/)
+})
+
+test('an enrolled player recovers a higher cleared level without losing progress made offline', async (t) => {
+  const server = createFarmServer(':memory:')
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const storage = new Map()
+  const original = browser({ server, storage, heist: { bakery: 14, ranch: 3 } })
+  await original.players.request('join')
+  const local = { bakery: 7, ranch: 8 }
+  const returning = browser({ server, storage, heist: local }).players
+  await returning.request('refresh')
+  assert.equal(returning.scores('bakery', true).place, 1)
+  assert.deepEqual(local, { bakery: 14, ranch: 8 })
+  assert.deepEqual(JSON.parse(storage.get('farm-test')).heist, local)
+  assert.equal(returning.me().heist.bakery, 14)
+  assert.equal(returning.online.me.heist.ranch, 8)
 })
 
 test('online contacts supersede snapshots and exports stay disconnected', async (t) => {

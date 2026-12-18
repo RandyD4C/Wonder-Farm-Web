@@ -19,7 +19,7 @@ class ApiError extends Error {
   }
 }
 
-function cleanProfile(data) {
+function cleanProfile(data, previousHeist) {
   const validInt = (n, max) => Number.isInteger(n) && n >= 0 && n <= max
   if (typeof data?.name !== 'string') throw new ApiError()
   const name = data.name.trim().normalize('NFC')
@@ -32,6 +32,14 @@ function cleanProfile(data) {
 
   // Only these fields ever leave the browser for a leaderboard profile.
   const profile = { name, avatar, album, best: null }
+  if (data.heist !== undefined || previousHeist) {
+    profile.heist = {}
+    for (const job of ['bakery', 'ranch']) {
+      const cleared = data.heist === undefined ? 0 : data.heist?.[job]
+      if (!validInt(cleared, Number.MAX_SAFE_INTEGER)) throw new ApiError()
+      profile.heist[job] = Math.max(cleared, previousHeist?.[job] || 0)
+    }
+  }
   if (data.frame !== undefined) {
     if (!visits.validFrame(data.frame)) throw new ApiError()
     profile.frame = data.frame
@@ -65,6 +73,8 @@ function openStore(file) {
     );
     CREATE INDEX IF NOT EXISTS by_weight ON players(weight DESC, id);
     CREATE INDEX IF NOT EXISTS by_album ON players(unlocked DESC, id);
+    CREATE INDEX IF NOT EXISTS by_bakery ON players(json_extract(profile, '$.heist.bakery') DESC, id);
+    CREATE INDEX IF NOT EXISTS by_ranch ON players(json_extract(profile, '$.heist.ranch') DESC, id);
     CREATE TABLE IF NOT EXISTS links (
       sender TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
       recipient TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
@@ -102,6 +112,10 @@ function openStore(file) {
   })
   const weights = board('weight')
   const albums = board('unlocked')
+  const heists = {
+    bakery: board("json_extract(profile, '$.heist.bakery')"),
+    ranch: board("json_extract(profile, '$.heist.ranch')"),
+  }
   const publicPlayer = (row) => {
     const { cardId, visit, ...publicInfo } = JSON.parse(row.profile)
     return { id: row.id, ...publicInfo }
@@ -116,6 +130,11 @@ function openStore(file) {
       total: total.get().count,
       weightRank: me?.weight ? weights.rank.get(me.weight).rank : null,
       albumRank: me?.unlocked ? albums.rank.get(me.unlocked).rank : null,
+    }
+    for (const [job, scores] of Object.entries(heists)) {
+      const cleared = result.me?.heist?.[job]
+      result[job] = scores.top.all().map(publicPlayer)
+      result[job + 'Rank'] = cleared ? scores.rank.get(cleared).rank : null
     }
     if (me) {
       for (const row of contacts.all(me.id, me.id, me.id)) {
@@ -148,7 +167,7 @@ function openStore(file) {
   function apply(hash, { action, profile, target }) {
     const me = find.get(hash)
     if (action === 'sync') {
-      const clean = cleanProfile(profile)
+      const clean = cleanProfile(profile, me && JSON.parse(me.profile).heist)
       const data = JSON.stringify(clean)
       if (me?.profile === data) return me
       let id = me?.id

@@ -108,6 +108,7 @@
 
     <link rel="stylesheet" href="styles/base.css?v=map-3" />
     <link rel="stylesheet" href="styles/port.css" />
+    <link rel="stylesheet" href="styles/sling.css" />
     <link rel="stylesheet" href="styles/ranch.css" />
     <link rel="stylesheet" href="styles/town.css?v=map-2" />
     <link rel="stylesheet" href="styles/market.css" />
@@ -122,6 +123,7 @@
     <link rel="stylesheet" href="styles/battlefield.css?v=guard-5" />
     <link rel="stylesheet" href="styles/pasture.css" />
     <link rel="stylesheet" href="styles/details.css?v=map-3" />
+    <link rel="stylesheet" href="styles/heist.css" />
     <canvas id="world"></canvas>
     <div class="wrap">
       <header class="hud">
@@ -157,6 +159,7 @@
               <button id="townRoad"><canvas data-item="road"></canvas>铺路</button>
               <button id="townStock"><canvas data-icon="chest"></canvas>仓库</button>
               <button id="townGuard" aria-haspopup="dialog"><canvas width="48" height="48"></canvas>卫队</button>
+              <button id="townHeist" aria-haspopup="dialog"><canvas width="36" height="36" aria-hidden="true"></canvas>大盗</button>
             </div></nav>
           <nav class="dock ranchOnly" id="ranchBar"><div class="tray">
               <button id="feedAll"><canvas data-ranch="hay"></canvas>一键喂食</button><button id="takeAll"><canvas data-ranch="egg"></canvas>全部入库</button>
@@ -227,6 +230,8 @@
     <dialog id="social" data-intl-ignore aria-labelledby="socialTitle"></dialog>
     <dialog id="clubSheet" data-intl-ignore aria-labelledby="clubTitle"></dialog>
     <dialog id="pasture" data-intl-ignore aria-labelledby="pastureTitle"></dialog>
+    <dialog id="sling" data-intl-ignore aria-labelledby="slingTitle"></dialog>
+    <dialog id="heist" data-intl-ignore aria-labelledby="heistTitle"></dialog>
     <dialog id="defense" data-intl-ignore aria-labelledby="guardTitle"></dialog>
     <picture id="battleArt" hidden>
       <source media="(orientation: portrait)" srcset="src/art/battle-portrait.webp" />
@@ -243,6 +248,7 @@
     <script defer src="src/core/export.js"></script>
     <script defer src="src/core/audio.js"></script>
     <script defer src="src/core/battle-music.js"></script>
+    <script defer src="src/core/heist-music.js"></script>
     <script defer src="src/core/motion.js"></script>
 
     <script defer src="src/art/primitives.js"></script>
@@ -252,7 +258,14 @@
     <script defer src="src/art/regions.js"></script>
     <script defer src="src/art/koi.js"></script>
     <script defer src="src/art/port.js"></script>
+    <script defer src="src/art/sling.js"></script>
+    <script defer src="src/art/sling-sky.js"></script>
     <script defer src="src/art/animals.js"></script>
+    <script defer src="src/art/heist-bakery.js"></script>
+    <script defer src="src/art/heist-ranch.js"></script>
+    <script defer src="src/art/heist-cast.js"></script>
+    <script defer src="src/art/heist-props.js"></script>
+    <script defer src="src/art/heist-map.js"></script>
     <script defer src="src/art/pasture-pals.js"></script>
     <script defer src="src/art/pasture-fair.js"></script>
     <script defer src="src/art/defenders.js?v=guard-5"></script>
@@ -291,6 +304,9 @@
     <script defer src="src/port/orders.js"></script>
     <script defer src="src/port/workshop.js"></script>
     <script defer src="src/port/trading.js"></script>
+    <script defer src="src/port/sling.js"></script>
+    <script defer src="src/port/sling-view.js"></script>
+    <script defer src="src/port/sling-ui.js"></script>
     <script defer src="src/ranch/pens.js?v=mobile-1"></script>
     <script defer src="src/ranch/fair.js"></script>
     <script defer src="src/ranch/care.js"></script>
@@ -312,6 +328,14 @@
     <script defer src="src/art/landing.js"></script>
     <script defer src="src/town/battlefield.js?v=guard-5"></script>
     <script defer src="src/town/guard.js?v=guard-5"></script>
+    <script defer src="src/town/heist-grid.js"></script>
+    <script defer src="src/town/heist-levels.js"></script>
+    <script defer src="src/town/heist-progress.js"></script>
+    <script defer src="src/town/heist-ranch.js"></script>
+    <script defer src="src/town/heist.js"></script>
+    <script defer src="src/town/heist-view.js"></script>
+    <script defer src="src/town/heist-map.js"></script>
+    <script defer src="src/town/heist-ui.js"></script>
 
     <script defer src="src/render/sky.js"></script>
     <script defer src="src/render/scene.js"></script>

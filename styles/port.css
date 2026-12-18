@@ -73,6 +73,13 @@
 #porthead b {
   color: #ffe388;
   font-size: 17px;
+  white-space: nowrap;
+}
+#porthead > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 5px;
 }
 #porthead small {
   color: #bcefd7;

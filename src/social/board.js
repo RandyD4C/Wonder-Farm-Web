@@ -27,7 +27,12 @@
   const hint = (str) => `<p class="sfHint">${str}</p>`
   const rankIcon = (n) => n <= 3 ? badge('medal', n - 1) : `<b>${n}</b>`
   const tag = (str) => `<span class="sfTag">${str}</span>`
-  const score = (p, book) => book ? `${bookCount(p)}<small> /144</small>` : kg(p)
+  const heist = () => tab === 'bakery' || tab === 'ranch'
+  const jobName = (job) => job === 'bakery' ? t('面包房', 'Bakery') : t('牧场', 'Ranch')
+  function cleared(p, job) {
+    const n = players.points(p, job)
+    return n ? t('第 ' + n + ' 关', 'Lv. ' + n) : '—'
+  }
   const progress = (n, total) =>
     `<span class="sfProgress"><i style="width:${n / total * 100}%"></i></span>`
   function paint(root) {
@@ -42,12 +47,16 @@
   }
   function hero() {
     const p = players.me()
+    const stats = heist()
+      ? ['bakery', 'ranch'].map(job =>
+        `<div><small>${jobName(job)}</small><strong>${cleared(p, job)}</strong></div>`).join('')
+      : `<div><small>${t('最重单株', 'Heaviest')}</small><strong>${kg(p)}</strong></div>
+        <div><small>${t('图鉴解锁', 'Album')}</small><strong>${bookCount(p)}<em>/144</em></strong></div>`
     return `<div class="sfHero">
       <button data-s="edit" class="sfEdit" aria-label="${t('修改昵称和头像','Edit name and avatar')}">
         ${face(p)}<span><b dir="auto">${safe(p.name)}</b><small>${t('编辑资料', 'Edit profile')} ›</small></span>
       </button>
-      <div><small>${t('最重单株', 'Heaviest')}</small><strong>${kg(p)}</strong></div>
-      <div><small>${t('图鉴解锁', 'Album')}</small><strong>${bookCount(p)}<em>/144</em></strong></div>
+      ${stats}
     </div>`
   }
   function nav() {
@@ -55,6 +64,8 @@
     const sections = [
       ['weight', t('植物大小榜', 'Heaviest')],
       ['album', t('图鉴解锁榜', 'Album')],
+      ['bakery', jobName('bakery')],
+      ['ranch', jobName('ranch')],
       ['friends', t('好友列表', 'Friends') + (incoming ? ` <mark>${incoming}</mark>` : '')],
     ]
     return `<nav class="sfTabs">${sections.map(([id, text]) =>
@@ -80,30 +91,35 @@
       }).join('') || blank())
   }
   function blank() {
+    if (heist()) return `<div class="sfBlank"><b>${t(
+      '在小镇 → 大盗 → ' + jobName(tab) + ' 通关即可上榜。',
+      'Clear a level in Town → Heist → ' + jobName(tab) + ' to join this board.')}</b></div>`
     return `<div class="sfBlank">${plotIcon(0, 1, 0)}<b>${t('收获第一株作物就能上榜', 'Harvest a crop to enter the board')}</b>
       ${btn('close', t('回田里', 'Back to farm') + ' ›', 'green')}</div>`
   }
   function row(p, rank) {
     const self = players.me().id === p.id
     const book = tab === 'album'
+    const detail = heist() ? '' : book ? progress(bookCount(p), 144) : '<small>' + cropName(p) + '</small>'
+    const score = heist() ? cleared(p, tab) : book ? `${bookCount(p)}<small> /144</small>` : kg(p)
     return `<button data-s="view ${p.id}" class="sfRow ${self ? 'self' : ''}"><span class="sfPlace">${rankIcon(rank)}</span>
-      ${face(p)}<span class="sfText"><span>${playerName(p)}</span>
-        ${book ? progress(bookCount(p), 144) : '<small>' + cropName(p) + '</small>'}</span>
-      ${book ? '' : cropIcon(p)}<b class="sfAmount">${score(p, book)}</b><span class="sfArrow">›</span></button>`
+      ${face(p)}<span class="sfText"><span>${playerName(p)}</span>${detail}</span>
+      ${tab === 'weight' ? cropIcon(p) : ''}<b class="sfAmount">${score}</b><span class="sfArrow">›</span></button>`
   }
   function leaderboard() {
     const book = tab === 'album', world = scope === 'world'
     const scopes = [
       ['friends', t('好友榜', 'Friends')], ['world', t('全服榜', 'Server')],
-      ['mine', book ? t('四岛进度', 'Islands') : t('个人纪录', 'My top 10')],
     ]
+    if (!heist()) scopes.push(['mine', book ? t('四岛进度', 'Islands') : t('个人纪录', 'My top 10')])
     const menu = `<div class="sfScopes">${scopes.map(([id, text]) =>
       `<button data-s="scope ${id}" aria-pressed="${scope === id}">${text}</button>`).join('')}</div>`
     if (scope === 'mine') return menu + mine()
     if (world && !players.member) return menu + joinBox()
     if (world && !players.online) return menu + hint(t('正在等待服务器数据。','Waiting for server data.'))
     const { rows, place } = players.scores(tab, world)
-    const label = book ? t('按解锁格数排名，重复收获不累计。','Ranked by unique album entries.')
+    const label = heist() ? t('最高通关关卡', 'Highest level cleared')
+      : book ? t('按解锁格数排名，重复收获不累计。','Ranked by unique album entries.')
       : t('每人只取收获过的最重单株。', 'One heaviest harvest per player.')
     return menu + `<div class="sfMeta"><span>${label}</span>
       <b>${t('我的排名', 'My rank')} ${place ? '#' + place : '—'}</b></div>` +
@@ -111,14 +127,14 @@
       (world ? hint(t('全服展示前 50 名，同成绩并列。','First 50 players on this server. Ties share a rank.'))
         : `<div class="sfInvite">${badge('pals')}<span>${players.friends().length ?
            t('好友同分并列，名片成绩需重新导入才能更新。','Ties share a rank. Import a new card to update its score.')
-           : t('邀请好友，比一比谁的庄园更丰收！', 'Invite friends to compare your harvests!')}</span>
+           : t('邀请好友来比比成绩！', 'Invite friends to compare scores.')}</span>
            ${btn('tab friends', t('加好友','Add friends'), 'green')}</div>`)
   }
   function joinBox() {
     if (!players.web) return hint(t('离线版可以交换名片，参加好友榜。','Use scorecards to compare results offline.')) +
       btn('tab friends', t('交换名片','Scorecards'), 'green')
     return `<div class="sfJoin">${badge('cup')}<b>${t('加入全服排行榜','Join the server board')}</b>
-      ${hint(t('加入后，同一服务器上的玩家可以看到你的昵称、头像、好友码、最重作物和四岛图鉴进度。收获后自动更新成绩。','Players on this server can see your name, avatar, friend code, best crop and album counts. Scores update after each harvest.'))}
+      ${hint(t('加入后，同一服务器的玩家可以看到昵称、头像、好友码、最重作物、图鉴进度和大盗最高通关关卡。成绩会自动更新。','Players on this server can see your name, avatar, friend code, best crop, album counts and highest cleared heist levels. Scores update automatically.'))}
       ${hint(t('名片编号仅用于好友去重。清除浏览器数据后无法找回联网身份。','Card IDs match friends. Clearing browser data loses access.'))}
       ${btn('join', t('同意并加入','Agree and join'), 'green') + btn('tab friends', t('仅交换名片','Use cards'))}</div>`
   }
@@ -196,7 +212,10 @@
       ${mode === 'import' && p.visit ? hint(t('内含庄园快照，添加后可参观。','Includes a farm to visit after adding.')) : ''}
       <div class="sfRow">${cropIcon(p)}<span class="sfText"><small>${t('最重单株','Heaviest crop')}</small><b>${cropName(p)}</b></span><b class="sfAmount">${kg(p)}</b></div>
       <div class="sfMeta"><b>${t('图鉴进度','Album progress')}</b><b>${bookCount(p)}/144</b></div>
-      ${islands(p)}<div class="sfActions">${actions}</div>`
+      ${islands(p)}
+      ${p.heist ? `<div class="sfMeta"><b>${jobName('bakery')} ${cleared(p, 'bakery')}</b>
+        <b>${jobName('ranch')} ${cleared(p, 'ranch')}</b></div>` : ''}
+      <div class="sfActions">${actions}</div>`
   }
   function subPage() {
     switch (page) {
@@ -296,7 +315,7 @@
     page = ''
     tab = next
     subject = null
-    if (next === 'friends') scope = 'friends'
+    if (next === 'friends' || (heist() && scope === 'mine')) scope = 'friends'
   }
   function change(action, arg) {
     if (action === 'tab') openTab(arg)

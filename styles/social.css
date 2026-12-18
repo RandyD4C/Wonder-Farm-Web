@@ -131,7 +131,7 @@
 .sfFace.av5 { background: #bfeaa4 }
 .sfFace canvas { width: 95% }
 .sfEdit .sfFace, .sfPlayer .sfFace { width: 61px; border: 2px solid #fff1b9; box-shadow: 0 2px 0 2px #413240 }
-.sfTabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin: 2px 0 13px }
+.sfTabs { display: grid; grid-template-columns: repeat(5,minmax(max-content,1fr)); gap: 7px; margin: 2px 0 13px }
 .sfTabs button { min-height: 42px; padding: 6px 1px 9px; font-size: 16px }
 .sfScopes {
   background: #f3d7a0;
@@ -251,6 +251,7 @@
   .sfEdit .sfFace { width: 44px }
   .sfTabs { gap: 4px; margin-bottom: 10px }
   .sfTabs button,.sfScopes button,.sfBtn { font-size: 13px }
+  .sfTabs button { font-size: clamp(11px,3.2vw,13px) }
   .sfBtn { padding: 6px 8px 9px }
   .sfScopes button { padding: 0 3px }
   #social small,.sfMeta,.sfHint,.sfInvite { font-size: 12px }

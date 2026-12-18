@@ -17,6 +17,7 @@ const farmPlayers = (() => {
     (p.best === null || validCrop(p.best)) && Array.isArray(p.album) && p.album.length === 4 &&
     p.album.every((n) => Number.isInteger(n) && n >= 0 && n <= 36) &&
     Number.isSafeInteger(p.time) && p.time > 0 && p.time < 1e13 &&
+    (p.heist === undefined || heistProgress.places.every(job => heistProgress.valid(p.heist?.[job]))) &&
     (p.frame === undefined || farmVisits.validFrame(p.frame)) &&
     (p.visit === undefined || farmVisits.valid(p.visit))
   const web = /^https?:$/.test(location.protocol) && !embedded
@@ -58,6 +59,7 @@ const farmPlayers = (() => {
       frame: farmVisits.frame(),
       best: validCrop(crop) ? crop : null,
       album: islandNames.map((_, i) => regionCount(i)),
+      heist: s.heist.bakery || s.heist.ranch ? { bakery: s.heist.bakery, ranch: s.heist.ranch } : undefined,
     }
   }
   function personalize(name, avatar) {
@@ -70,8 +72,9 @@ const farmPlayers = (() => {
     write({ ...account, name: p.name })
     const crop = p.best && [Math.round(p.best.w * 100), p.best.n, p.best.k, p.best.r]
     const fields = [account.id, p.name, p.avatar, crop, p.album, Date.now()]
-    if (sharing() || p.frame) fields.push(p.frame)
-    if (sharing()) fields.push(myFarm())
+    if (sharing() || p.frame || p.heist) fields.push(p.frame)
+    if (sharing() || p.heist) fields.push(sharing() ? myFarm() : null)
+    if (p.heist) fields.push(p.heist)
     const raw = JSON.stringify(fields)
     return 'WF1.' + btoa(String.fromCharCode(...new TextEncoder().encode(raw)))
       .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
@@ -83,12 +86,12 @@ const farmPlayers = (() => {
       const bytes = atob(code.slice(4).replaceAll('-', '+').replaceAll('_', '/'))
       const raw = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes, (ch) => ch.charCodeAt(0)))
       const data = JSON.parse(raw)
-      if (!Array.isArray(data) || data.length < 6 || data.length > 8) throw Error('card')
-      const [id, name, avatar, crop, album, time, frame, visit] = data
+      if (!Array.isArray(data) || data.length < 6 || data.length > 9) throw Error('card')
+      const [id, name, avatar, crop, album, time, frame, visit, heist] = data
       if (crop !== null && (!Array.isArray(crop) || crop.length !== 4 || !Number.isInteger(crop[0])))
         throw Error('card')
       const best = crop === null ? null : { w: crop[0] / 100, n: crop[1], k: crop[2], r: crop[3] }
-      p = { id, name, avatar, best, album, time, frame, visit }
+      p = { id, name, avatar, best, album, time, frame, visit: visit ?? undefined, heist }
     } catch {}
     if (!validCard(p)) throw Error('card')
     if (p.id === account.id) throw Error('self')
@@ -157,6 +160,7 @@ const farmPlayers = (() => {
       } else {
         if (!result.me?.id || !Array.isArray(result.friends)) throw Error('unavailable')
         live = result
+        heistProgress.update(result.me.heist)
         if (action === 'sync') lastSent = JSON.stringify(info)
       }
       offline = false
@@ -190,7 +194,11 @@ const farmPlayers = (() => {
       if (token && JSON.stringify(sharedProfile()) !== lastSent) request('sync').catch(() => {})
     }, 750)
   }
-  const points = (p, tab) => tab === 'album' ? p.album.reduce((a, b) => a + b, 0) : p.best?.w || 0
+  function points(p, tab) {
+    if (tab === 'album') return p.album.reduce((a, b) => a + b, 0)
+    if (tab === 'bakery' || tab === 'ranch') return p.heist?.[tab] || 0
+    return p.best?.w || 0
+  }
   const me = () => ({ id: live?.me.id || account.id, ...profile() })
   function friends() {
     const current = live?.friends || []
