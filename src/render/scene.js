@@ -1,4 +1,5 @@
 function animatedCards(t, ms) {
+  if (sailing) return
   if (ms - lastPaintIcons < (reduce ? 155 : 83)) return
   lastPaintIcons = ms
   if (inTown) {
@@ -25,7 +26,7 @@ function animatedCards(t, ms) {
 let printing = false
 function render(ms) {
   baseRender(ms)
-  market.draw(sceneClock(ms))
+  if (!sailing) market.draw(sceneClock(ms))
 }
 function baseRender(ms) {
   let t = sceneClock(ms),
@@ -35,6 +36,7 @@ function baseRender(ms) {
   skyDraw(t, w, night)
   c.clearRect(0, 0, 480, 380)
   c.imageSmoothingEnabled = false
+  if (sailing) return oceanGame.frame(t, ms, night, w)
   if (inTown) {
     c.clearRect(0, 0, C.width, C.height)
     townDraw(t, ms, night, w)
@@ -76,17 +78,21 @@ function baseRender(ms) {
   drawPort(t, night)
   if (regionCount(s.isle) === 36) koiFlag(c, t, s.isle)
   if (printing) c.drawImage($('balloon'), 401, 4, 65, 86)
-  for (let i of ix) field(i, t, night)
+  const editing = !printing && $('gardenRoom').open
+  for (let i of ix) field(i, t, night, editing)
+  const decorate = gardenStudio.painter(t, night, editing)
   for (let i of ix) {
     let p = s.plots[i]
     if (p) {
       let [x, y] = plotPoint(i)
-      gfCrop(c, x, y, p, t, !printing && i === selected)
+      decorate(y)
+      gfCrop(c, x, y, p, t, !printing && !editing && i === selected)
     }
   }
+  decorate(Infinity)
   if (s.pet) cat(t)
   let [x, y] = plotPoint(selected)
-  if (!printing && owned(selected)) {
+  if (!printing && !editing && owned(selected)) {
     let y1 = y - (s.plots[selected]?.kind === 1 ? 62 : s.plots[selected] ? 43 : 15) + round(sin(t * 4) * 2)
     for (let j = 0; j <= 6; j++) {
       px(x - 7 + j, y1 + j, 15 - 2 * j, 1, '#5a302b')
@@ -115,4 +121,5 @@ function baseRender(ms) {
         '#efffffaa',
       )
   if (!printing) effects(ms)
+  if (editing) gardenStudio.paint(t, night, ms)
 }

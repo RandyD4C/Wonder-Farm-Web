@@ -63,6 +63,7 @@ function defineEnglishPhrases(define) {
 庄园手册=Farm guide
 云海风铃岛，点击田块选中，选中后再点可播种或收获=Select a plot. Tap again to plant or harvest.
 风铃岛，点击田块选中，再点一次播种或出售=Select a plot. Tap again to plant or sell the crop.
+海洋=Ocean
 云朵牧场，点击动物选中，再点一次喂食、摸摸或收进仓库=Tap an animal to select it. Tap again to feed, pet or collect.
 打开云港商行=Open Sky Port
 云港商行=Sky Port

@@ -120,11 +120,13 @@ function port(i = 0, msg = '') {
       '">' +
       (msg || copy[i]) +
       '</p>' +
+      (i===2 ? '<button id="warehouseMarket" class="secondary" data-intl-ignore>'+labelOf('玩家集市 · 买卖货品 ›','Player market · Trade goods ›')+'</button>' : '') +
       [requestList, factory, listWare, decorate][i]() +
       (i === 3 ? repeatMarket() : ''),
   )
   $('body').querySelectorAll('[data-jar]').forEach(jarPic)
   if ($('slingDoor')) slingUI.drawEntry()
+  if (i===2) $('warehouseMarket').onclick = () => { closeModal(); playerBazaar.open() }
   ranchDrawIcons($('body'))
   tIcons($('body'))
   portTick()

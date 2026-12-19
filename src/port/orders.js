@@ -43,6 +43,7 @@ function stash(p) {
     v: p.value,
     name: nameOf(p),
     mass: p.w,
+    mods: p.mods.slice(),
   })
 }
 function goodPic(q) {
@@ -188,7 +189,7 @@ function requestList() {
 }
 function seek(n) {
   if (n >= 10) return ranchLink(n)
-  if (grazing || inTown) ranchSwitch(false)
+  if (grazing || inTown || sailing) ranchSwitch(false)
   closeModal()
   let i = order.slice(0, s.land).find((j) => s.plots[j]?.g === 1 && (n === -1 || s.plots[j].n === n))
   if (i !== undefined) {

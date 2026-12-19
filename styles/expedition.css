@@ -1,0 +1,178 @@
+.atSea .side > #seaRoutes {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;
+}
+#seaRoutes button {
+  background:linear-gradient(#fff8d5,#ffd48a); border:3px solid #53343c; border-radius:13px; overflow:hidden;
+  color:#563136; box-shadow:inset 0 -3px #da8741,0 3px #9a5132,0 5px #4b2935,0 9px #30365928;
+}
+#seaRoutes canvas { width:100%; border-bottom:2px solid #764336 }
+#seaRoutes span {
+  display:flex; align-items:center; justify-content:space-evenly; gap:1px; padding:6px 1px 8px;
+  line-height:1.1; white-space:nowrap; font-size:13px; font-weight:900;
+}
+#seaRoutes small { font-size:11px; color:#265d65 }
+.ocQuick { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.ocQuick .ocButton { width:auto; min-height:33px; padding:5px 10px 7px; margin:0; font-size:13px }
+#oceanHub {
+  width:min(96vw,502px); max-height:calc(100dvh - 26px); overflow:auto; scrollbar-width:thin;
+  padding:15px 16px 18px; background:linear-gradient(#fff9dc,#ffecbd); color:#512f32; font-weight:700;
+  box-shadow:inset 0 0 0 3px #eea94c,inset 0 0 0 6px #fffbd6,0 4px #a3572f,0 7px #462735;
+}
+#oceanHub header,#oceanHub header span,#oceanHub nav,.hubPair,.hubLine,.hubThemes,.hubRelics,
+.hubFish button,.diveStats span,.diveAir,.diveLegend span {
+  display:flex; align-items:center; gap:7px;
+}
+#oceanHub header { margin-bottom:10px }
+#oceanHub header span {
+  background:#303a57; color:#fffde4; padding:2px 9px 2px 4px; border-radius:11px;
+  gap:4px; font-size:14px; box-shadow:inset 0 2px #212338,0 1px white;
+}
+#oceanHub h2 { font-size:20px; flex:1; line-height:1.1 }
+#oceanHub header button {
+  min-width:34px; height:34px; color:white; font:900 22px/1 system-ui; border:2px solid #763b2a;
+  background:linear-gradient(#ff9463,#df4433); box-shadow:inset 0 2px #ffd38e,inset 0 -3px #b3332a;
+}
+#oceanHub nav { margin-bottom:11px }
+#oceanHub nav button,.hubPair>* , .hubRelics button,.hubThemes button { flex:1; min-width:0 }
+#oceanHub nav button,.hubButton,.hubThemes button,.hubRelics button {
+  background:linear-gradient(#fffde4,#ffda90); color:#6b3727; line-height:1.25;
+  border:2px solid #965137; box-shadow:inset 0 2px #fffde4,inset 0 -3px #dfa355,0 2px #703b2c;
+  padding:8px 6px 10px; font-size:14px; font-weight:800; border-radius:11px;
+}
+#oceanHub nav [aria-pressed="true"],.hubButton.go {
+  background:linear-gradient(#35c2a8,#117968); color:white; text-shadow:0 1px #23534a;
+  border-color:#225847; box-shadow:inset 0 2px #9bedb4,inset 0 -3px #0c655a,0 2px #643830;
+}
+#oceanHub .hubButton:disabled { filter:grayscale(.72); opacity:.7 }
+#oceanHub > .hubButton { width:100%; padding-block:11px 13px; font-size:16px }
+.hubPicture {
+  position:relative; border:3px solid #523344; border-radius:14px; overflow:hidden;
+  box-shadow:0 2px #fffce1; background:#225588;
+}
+.hubPicture > canvas { width:100% }
+.hubPicture>span,.hubPicture>button[data-hub="feed"] {
+  position:absolute; left:7px; top:7px; background:#153359db; color:#fff5c6; font-size:12px;
+  padding:4px 8px; border-radius:9px; border:1px solid #ffefb4; pointer-events:none;
+}
+.hubPicture>button[data-hub="feed"] {
+  pointer-events:auto; left:auto; top:auto; bottom:7px; right:7px;
+  padding:6px 10px; color:#583521; background:linear-gradient(#fff5b9,#ffc454);
+  border:2px solid #813f2b; box-shadow:inset 0 -2px #efa555,0 2px #503043;
+}
+#tankView { cursor:crosshair }
+.hubThemes { margin-top:9px; align-items:stretch }
+.hubThemes button { padding:6px 2px 8px; font-size:14px }
+.hubThemes small,.hubRelics small { display:block; margin-top:3px; font-size:12px }
+.hubThemes [aria-pressed="true"],.hubRelics [aria-pressed="true"] {
+  background:linear-gradient(#f4ffcb,#bfe89a); border-color:#20795e; color:#105541;
+  box-shadow:inset 0 2px white,inset 0 -3px #82be74,0 2px #225849;
+}
+.hubNotice,.hubInfo {
+  margin:11px 0; text-align:center; background:#ffe3a3; color:#6b422d;
+  font-size:14px; font-weight:600; padding:8px; border-radius:11px;
+}
+.hubInfo b,.hubNotice { color:#17604e; font-weight:850 }
+.hubInfo p { margin:3px 0 }
+.hubLine { justify-content:space-between; margin:12px 0 7px }
+.hubLine b { font-size:15px }
+.hubLine small,.hubInfo small,.diveNote { font-size:12px; color:#764334; font-weight:650 }
+.hubSlots { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px }
+.hubSlots span,.hubSlots button {
+  position:relative; display:grid; place-items:center; aspect-ratio:1.12; font-size:18px;
+  border:1px dashed #aa6531; border-radius:9px; background:#ffe4ab; color:#a15e30;
+}
+.hubSlots button { border:2px solid #397889; background:linear-gradient(#bafbe9,#66d1e0) }
+.hubSlots canvas { position:absolute; width:84%; margin:auto; inset:0 }
+.hubFish {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+  max-height:151px; overflow:auto; padding:2px 1px 4px; scrollbar-width:thin;
+}
+.hubFish button { padding:0 4px 3px; font-size:13px; text-align:left; gap:4px }
+.hubFish canvas { width:36px }
+.hubFish button::after { content:'+'; font-size:18px; color:#14664e; margin-left:auto }
+.hubPin {
+  position:absolute; width:30%; transform:translate(-50%,-50%);
+  background:#153459e8; border:2px solid #cfefed; border-radius:12px; padding:3px 1px;
+  color:white; font-size:13px; font-weight:850; line-height:1.24; box-shadow:0 2px #16345c;
+}
+.hubPin::before { content:''; position:absolute; width:100%; left:0; bottom:100%; height:clamp(40px,14vw,80px) }
+.hubPin[aria-pressed="true"] { background:#ffdd7c; color:#67372c; border-color:#fff9db }
+#oceanHub .hubPin:is(:active,:hover) { transform:translate(-50%,-50%) !important }
+.hubRelics { align-items:stretch }
+.hubRelics button { padding:3px 1px 7px; font-size:13px }
+.hubRelics canvas { width:50px; margin:0 auto }
+.hubRelics small { margin:2px 0 0; font-size:11px }
+.digBoard {
+  display:grid; width:min(100%,360px,46dvh); margin:10px auto;
+  grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:5px;
+  border-radius:15px; border:3px solid #743b29; padding:9px; background:#c78b54;
+  box-shadow:inset 0 3px #9f663d,0 2px #fdf1b9;
+}
+.digBoard button {
+  position:relative; aspect-ratio:1; background:linear-gradient(#bef084,#54b963);
+  border-radius:7px; border:2px solid #305835; box-shadow:inset 0 -4px #35834a,inset 0 3px #e0ff9d,0 2px #824830;
+}
+.digBoard button:not(:disabled)::before {
+  content:''; position:absolute; width:4px; height:6px; left:50%; top:43%; background:#4b9c42;
+  box-shadow:-4px -3px #4b9c42,4px -3px #4b9c42,-4px -5px #ecff92,4px -5px #ecff92;
+}
+.digBoard .excluded { background:#985933; border-color:#754329; box-shadow:inset 0 3px #784129 }
+.digBoard .clue { color:#5d3226; background:#ffdf91; font:900 20px system-ui; border-color:#85472b; box-shadow:inset 0 2px #fffaab }
+.digBoard .buried { background:#ffec8a; border-color:white; box-shadow:0 0 8px #ffefac }
+.digBoard canvas { width:90%; margin:auto; position:absolute; inset:0 }
+.digBoard.dig2 { background:#546798; border-color:#503763; box-shadow:inset 0 3px #414373 }
+.dig2 .excluded { background:#35375a; border-color:#30284a; box-shadow:inset 0 3px #25263e }
+.digBoard.dig1 { background:#407255; border-color:#493537; box-shadow:inset 0 3px #254345 }
+.dig1 .excluded { background:#32573e; border-color:#213827; box-shadow:inset 0 3px #1b4329 }
+#diveView { touch-action:none; cursor:crosshair }
+.divePause { position:absolute; inset:0; background:#12244988; display:grid; place-items:center }
+.divePause .hubButton { padding:10px 19px 13px; font-size:16px }
+.diveLegend { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin:9px 0 5px }
+.diveLegend span { flex-direction:column; justify-content:center; padding:5px 1px; font-size:13px; gap:2px; background:#ffe3a9; border-radius:9px }
+.airUpgrade { margin:8px 0 10px; padding-inline:4px }
+.diveAir { margin:0 0 6px; color:#175c65; font-size:13px }
+.diveAir progress { flex:1; height:16px; accent-color:#009f91 }
+.diveAir .warn { accent-color:#e44527 }
+.diveAir b { min-width:45px; text-align:right }
+.diveStats { margin:5px 0 }
+.diveStats span { gap:4px }
+.diveStats span b { margin-right:6px }
+.diveKeys { margin:10px auto }
+.diveKeys button { font-size:16px; min-height:42px; touch-action:manipulation; user-select:none }
+.diveNote { text-align:center; display:block; margin-top:8px }
+.diveReport { margin:6px 0; padding:6px }
+.diveReport p { margin:1px }
+@media (max-width:400px), (max-height:745px) {
+  #oceanHub { padding:11px 12px 14px }
+  #oceanHub h2 { font-size:17px }
+  #oceanHub header { margin-bottom:7px }
+  #oceanHub nav { margin-bottom:8px; gap:5px }
+  #oceanHub nav button,.hubButton,.hubRelics button,.hubThemes button { font-size:13px; padding:6px 2px 8px }
+  .hubRelics button { padding-block:1px 6px }
+  .hubRelics canvas { width:41px }
+  .hubPin { font-size:12px }
+  .hubLine b { font-size:14px }
+  .hubLine small,.diveNote,.hubInfo small,.hubThemes small { font-size:11px }
+  .hubLine { margin:9px 0 6px }
+  .hubFish button { padding:0 3px 4px; font-size:12px }
+  .hubFish canvas { width:31px }
+  .hubInfo,.hubNotice { padding:6px; margin:7px 0; font-size:13px }
+  .diveLegend span { font-size:12px }
+  .diveLegend { margin:7px 0 4px }
+  .diveKeys button { font-size:14px }
+  .digBoard { gap:4px; padding:6px }
+}
+@media (max-width:360px),(min-width:901px) and (max-width:1200px) {
+  #seaRoutes span { font-size:12px; flex-wrap:wrap }
+  .enFarm #seaRoutes span { font-size:11px }
+  #seaRoutes small { font-size:10px }
+}
+@media (max-width:345px) {
+  #oceanHub h2 { font-size:15px }
+  .hubPin,.hubRelics button { font-size:11px }
+  .diveLegend span { font-size:11px }
+  .ocQuick .ocButton { font-size:12px }
+}
+@media (max-height:700px) and (min-width:901px) {
+  #oceanHub { max-width:415px }
+}

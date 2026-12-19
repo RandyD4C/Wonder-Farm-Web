@@ -35,6 +35,6 @@ $('takeAll').onclick = () => {
 $('toDairy').onclick = () => port(1)
 $('ware').onclick = () => port(2)
 window.addEventListener('hashchange', () =>
-  ranchSwitch(location.hash === '#ranch', false, location.hash === '#town'),
+  ranchSwitch(location.hash === '#ranch', false, location.hash === '#town', location.hash === '#ocean'),
 )
 ranchDrawIcons(document)

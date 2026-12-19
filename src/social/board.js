@@ -295,6 +295,7 @@
       outdated: t('已经有这张或更新的名片了。','You already have this or a more recent card.'),
       not_found: t('找不到该好友码或申请，请检查后重试。','Code or request not found. Check and retry.'),
       invalid: t('资料或好友码格式无效。','Check the profile or friend code.'),
+      exchange_open: t('请先到集市撤回在售商品、结清货款，再退出。','Cancel active listings and collect proceeds in the market first.'),
       limit: t('好友列表已满或操作过于频繁。','Friend limit reached or too many requests.'),
     })[error.message] || t('无法连接排行榜服务。可先交换成绩名片。','Server unavailable. You can still exchange scorecards.')
   }

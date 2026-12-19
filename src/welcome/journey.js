@@ -10,9 +10,9 @@ const journey = (() => {
     guideEl = null
   const tr = (cn, en) => (lang ? en : cn)
   const home = () => !welcome.hidden
-  const scene = () => (inTown ? 'town' : grazing ? 'ranch' : 'farm')
+  const scene = () => (sailing ? 'ocean' : inTown ? 'town' : grazing ? 'ranch' : 'farm')
   const zoneName = (id) =>
-    ({ farm: tr('种植园', 'Farm'), ranch: tr('牧场', 'Ranch'), town: tr('小镇', 'Town') })[id]
+    ({ farm: tr('种植园', 'Farm'), ranch: tr('牧场', 'Ranch'), town: tr('小镇', 'Town'), ocean: tr('海洋', 'Ocean') })[id]
   const week = [
     ['coin', 120],
     ['fruit1', 3],
@@ -187,6 +187,8 @@ const journey = (() => {
     document.title = tr('奇迹庄园 · 云海小镇', 'Wonder Farm · Cloud Town')
     if (typeof gameEnglish === 'function') gameEnglish(lang)
     $('travelTools').innerHTML = quick(true)
+    $('gardenDoor').querySelector('span').textContent = tr('装修', 'Decor')
+    $('bazaarDoor').querySelector('span').textContent = tr('集市', 'Market')
     paintTiles($('travelTools'))
     badges()
     const link = $('homeLink')
@@ -213,7 +215,7 @@ const journey = (() => {
     welcome.hidden = true
     j.started = true
     window.scrollTo(0, 0)
-    ranchSwitch(where === 'ranch', true, where === 'town')
+    ranchSwitch(where === 'ranch', true, where === 'town', where === 'ocean')
     wake()
     resize()
     render(performance.now())

@@ -17,6 +17,25 @@ Drag to pan in Farm, Ranch, or Town. Pinch, scroll the mouse wheel, or use **+**
 
 On mobile, tap a plot, animal, or building to see its actions. Swipe up on the card or tap the handle for all panels. Swipe down or tap empty space to close them. Tap the coin counter to see your exact balance.
 
+## Garden studio
+
+Tap **Decor** in Farm or open `#garden`. Preview either free layout and choose **Apply layout**, or select a piece and tap the grass. Use **Trail** to draw paths, fences and hedges with one swipe. Tap a preview tile to remove it from the trail. Confirm with **Place**.
+
+Tap a placed piece to move, turn or store it. Undo and redo work on up to 40 edits per island during play. Confirmed changes are saved automatically and appear on your postcards. Expanding a field stores any decorations in its footprint and resets that island's edit history.
+
+Eight designs are free. Unlock the cherry tree, windmill, gazebo and lucky cat with farm coins. Each unlock is permanent across all four islands and lets you place unlimited copies wherever they fit. Undoing a placement keeps the design unlocked and does not refund the coins.
+
+## Player market
+
+Open **Market** on the farm, use **Warehouse → Player market**, or visit `#bazaar`. Guests and offline copies start in a practice market with sample goods, a separate balance and a test buyer. Practice resets on reload. Select **Go online** to review the leaderboard profile and join the same server as other players.
+
+- Browse the 200 most recent active offers. Filter by product or sort by asking price. Each offer is one warehouse item. Purchased goods go directly to the warehouse and do not unlock album entries.
+- Store a harvest, animal product, workshop jar or town product and open **Sell**. Set an integer price from 1 to 99,999,999 farm coins. Listing removes the item from storage. Each player may have ten active offers.
+- **My stall** lets you withdraw an unsold item or collect the full price of a sale. The farm's market badge counts pending payouts. Withdraw listings and collect proceeds before deleting your server profile.
+- A transaction interrupted by a network error can be resumed by opening the market again with the same browser profile. The offline export excludes the online identity and pending requests. Resolve any pending trades before taking a portable copy.
+
+The SQLite service owns listing state and stores a receipt per request for safe retries. Wallets and inventories still come from local saves. This version is for friendly play. A competitive economy would require authoritative balances, inventory and item provenance on the server.
+
 ## Shop and Harvest Pass
 
 All prices are simulated in RM. Confirming an offer updates the current save and shop history. The game never sends payment requests or renews a purchase automatically.
@@ -36,6 +55,20 @@ Drag up and right to aim, then release. You can also use the arrow keys to aim a
 Tap or press Space over a basket to drop your heaviest fruit. Land in a basket to deliver the rest. Scoring with both a drop and a landing doubles the flight's points. A berry earns 100 points, a melon 150 and a pumpkin 200. Missed fruit returns on the next launch.
 
 Close Sling to pause and resume during the same session. Your best score is saved with your farm. Play for free with no inventory cost, then retry the same route or start a new run.
+
+## Ocean Adventure
+
+Select **Ocean** or open `#ocean`. Tap the sea to steer the cat's fishing boat, or choose a destination on the chart to sail to a sparkling shoal. Shell Bay, Coral Reef and Star Trench have separate pools of fish. Casting near a shoal improves the odds of encountering a rarer species.
+
+Cast for free, then tap **Hook** within three seconds of seeing the exclamation mark. Hold to raise tension and release to lower it. Keep the pointer in the moving green band to land the fish. The space bar also works. Tight or slack lines can lose a fish. Changing scenes ends a pending cast without a penalty.
+
+The album tracks all 20 species, their catch counts and their best weights. Sell the last catch from the log or open the basket to sell by species or sell everything. Sales credit farm coins and leave all the album records intact.
+
+Three destinations are available below the fishing controls. All three are free to visit.
+
+- **Aquarium** (`#aquarium`) holds one fish per species, up to six. Choose **Exhibit** after a catch or add fish from the basket. Tap the water to feed the fish. Tap an exhibit slot to return that fish to the basket at its reserved value. Basket sales leave exhibits alone. An empty tank shows demo fish without changing the album.
+- **Islands** (`#archipelago`) saves a separate treasure hunt on each island. Each clue counts horizontal and vertical steps. Only green squares still fit all the clues. First finds earn coins and a permanent dive perk. Repeat finds earn pearls. Find two different relics to unlock the Temple aquarium.
+- **Deep dive** (`#dive`) lets you steer by tapping a lane or pressing the left and right arrows. Pick up air, pearls and chests while avoiding jellyfish. Surface early to keep everything. Running out of air costs all chests and half the pearls rounded up. Reach 240 m to earn four bonus pearls and unlock the Grotto aquarium. Spend pearls on longer dives between trips. An interrupted dive resumes from the last saved position when you select **Resume dive**.
 
 ## Ranch Fair
 

@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { createHash, randomBytes } = require('node:crypto')
 const { DatabaseSync } = require('node:sqlite')
+const { openBazaar } = require('./bazaar.cjs')
 const visits = require('./src/social/visit.js')
 
 const root = fs.realpathSync(__dirname)
@@ -84,6 +85,7 @@ function openStore(file) {
     CREATE INDEX IF NOT EXISTS by_recipient ON links(recipient);
   `)
 
+  const bazaar = openBazaar(db, ApiError)
   const find = db.prepare('SELECT id, profile, weight, unlocked FROM players WHERE token_hash = ?')
   const exists = db.prepare('SELECT 1 FROM players WHERE id = ?')
   const save = db.prepare(`
@@ -137,6 +139,7 @@ function openStore(file) {
       result[job + 'Rank'] = cleared ? scores.rank.get(cleared).rank : null
     }
     if (me) {
+      result.marketDue = bazaar.due(me.id)
       for (const row of contacts.all(me.id, me.id, me.id)) {
         const list = row.accepted ? 'friends' : row.sender === me.id ? 'outgoing' : 'incoming'
         // Only mutual friends receive the optional garden snapshot.
@@ -181,6 +184,7 @@ function openStore(file) {
     }
     if (!me) throw new ApiError('unknown_player', 404)
     if (action === 'leave') {
+      bazaar.beforeLeave(me.id)
       drop.run(me.id)
       return null
     }
@@ -191,10 +195,14 @@ function openStore(file) {
   return {
     close: () => db.close(),
     execute(hash, command) {
-      // A reversed invitation cannot race a concurrent request in another process.
-      db.exec(command.action === 'read' ? 'BEGIN' : 'BEGIN IMMEDIATE')
+      const exchange = command.action === 'exchange'
+      const readOnly = command.action === 'read' || (exchange && command.target?.op === 'browse')
+      // Serialize mutations across processes, including both sides of a sale.
+      db.exec(readOnly ? 'BEGIN' : 'BEGIN IMMEDIATE')
       try {
-        const result = snapshot(apply(hash, command))
+        const result = exchange
+          ? bazaar.execute(find.get(hash)?.id, command.target)
+          : snapshot(apply(hash, command))
         db.exec('COMMIT')
         return result
       } catch (err) {

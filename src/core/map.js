@@ -1,4 +1,4 @@
-// All scenes pan in world coordinates. Farm and Ranch keep their original
+// Land scenes pan in world coordinates. Farm and Ranch keep their original
 // pixel canvases for drawing and postcards, and zoom only their displayed image.
 const gameMap = (() => {
   const viewport = $('mapViewport')
@@ -51,6 +51,7 @@ const gameMap = (() => {
     pending.clear()
   }
   function remember() {
+    if (sailing) return
     pending.set(inTown ? 'town' : grazing ? 'ranch' : 'farm', camera())
     clearTimeout(saveTimer)
     saveTimer = setTimeout(flush, 200)
@@ -61,6 +62,12 @@ const gameMap = (() => {
   })
 
   function refresh() {
+    // Keep all three fishing grounds visible without changing the farm camera.
+    if (sailing) {
+      C.classList.remove('zoomed')
+      C.style.transform = ''
+      return
+    }
     const view = camera()
     if (view.fit) {
       if (!sceneDetails.card()) Object.assign(view, islandView())
@@ -104,6 +111,7 @@ const gameMap = (() => {
 
   // Preserve the point beneath the cursor or the midpoint of a pinch.
   function zoom(factor, x, y) {
+    if (sailing) return
     const view = camera()
     const before = scale()
     if (!before) return
@@ -154,7 +162,7 @@ const gameMap = (() => {
   viewport.onpointermove = e => {
     const prev = pressed.get(e.pointerId)
     if (!prev) {
-      if (e.target !== C) clearHover()
+      if (sailing || e.target !== C) clearHover()
       else if (inTown) tHover = tHit(...toTownXY(e))
       else if (!grazing) hover = pointer(e)[0] ?? -1
       return
@@ -162,6 +170,7 @@ const gameMap = (() => {
     if (!dragged && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 5) return
     dragged = true
     clearHover()
+    if (sailing) return
     C.classList.add('panning')
     pressed.set(e.pointerId, e)
     const k = scale()

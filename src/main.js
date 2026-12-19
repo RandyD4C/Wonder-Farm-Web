@@ -1,12 +1,15 @@
 setInterval(tTick, 300)
 soundUI()
-ranchSwitch(grazing, false, inTown)
+ranchSwitch(grazing, false, inTown, location.hash === '#ocean')
 wake()
 farmClub.tick()
 journey.init()
 farmAssistant.tick()
 queueMicrotask(market.landing)
 queueMicrotask(clubPanel.landing)
+queueMicrotask(oceanGame.landAtHub)
+queueMicrotask(gardenStudio.land)
+queueMicrotask(playerBazaar.land)
 if (transferred) note('庄园已接回，点击「小镇」开启第一趟运输。', 3700)
 setInterval(() => {
   let ready = s.plots.map((p) => p?.g === 1),

@@ -21,6 +21,7 @@ const barn = (s.barn ??= {
 })
 P.jobs[3] ??= 0
 P.jobs[4] ??= 0
+let sailing = false
 let grazing = location.hash === '#ranch',
   spot = 0,
   hoverPen = -1,
@@ -52,16 +53,16 @@ function ranchManual() {
     labelOf('<b>游园会与点心</b><br>每轮进食后可以摸摸加速，或用 1 块点心换双份产物。游园会翻牌配对能赢点心和四叶草。用四叶草领养伙伴，带它出门，每收取 4 份蛋奶就能收到一次回礼。', '<b>Ranch Fair & treats</b><br>After feeding, either pet for speed or spend 1 treat to double this yield. Match pairs at the fair for treats and clovers. Adopt a pal with clovers and bring it along for a gift every 4 products.') + '</article>')
   ranchDrawIcons($('body'))
 }
-function ranchSwitch(show, change = true, town = false) {
+function ranchSwitch(show, change = true, town = false, ocean = false) {
   sceneDetails.close()
   if (change) {
-    bookState.scene = town ? 'town' : show ? 'ranch' : 'farm'
+    bookState.scene = ocean ? 'ocean' : town ? 'town' : show ? 'ranch' : 'farm'
     bookState.started = true
   }
   grazing = show
   document.body.classList.toggle('ranchMode', show)
   $('toRanch').setAttribute('aria-pressed', show)
-  $('toFarm').setAttribute('aria-pressed', !show)
+  $('toFarm').setAttribute('aria-pressed', !show && !ocean && !town)
   $('farm').setAttribute(
     'aria-label',
     show
@@ -77,9 +78,10 @@ function ranchSwitch(show, change = true, town = false) {
   hover = -1
   if (change) {
     try {
-      history.replaceState(null, '', town ? '#town' : show ? '#ranch' : '#farm')
+      history.replaceState(null, '', '#' + bookState.scene)
     } catch {}
   }
+  oceanGame.enter(ocean)
   tSceneMode(town)
   if (show) paintRoster()
   if (change) save()

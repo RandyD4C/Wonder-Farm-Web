@@ -43,14 +43,14 @@ function soilTile(i, wet) {
   return tile
 }
 
-function field(i, t, night) {
+function field(i, t, night, editing = false) {
   let [x, y] = plotPoint(i),
     sel = selected === i,
     over = hover === i,
     p = s.plots[i]
   if (owned(i)) {
     c.drawImage(soilTile(i, !!p?.wet), x - 38, y - 19)
-    if (!p && !printing) {
+    if (!p && !printing && !editing) {
       px(x - 5, y - 1, 11, 3, '#f6d795')
       px(x - 1, y - 5, 3, 11, '#f6d795')
     }
@@ -83,7 +83,7 @@ function field(i, t, night) {
         px(u, v - 4, 2, 3, '#ffb45d')
       }
     }
-    if (!printing && (i === nextLand() || over || sel)) {
+    if (!printing && !editing && (i === nextLand() || over || sel)) {
       px(x - 1, y - 6, 3, 11, '#724930')
       px(x - 8, y - 13, 17, 12, '#72412c')
       px(x - 7, y - 12, 15, 9, '#d4934b')
@@ -91,7 +91,7 @@ function field(i, t, night) {
       px(x - 3, y - 8, 7, 1, '#fff7ca')
     }
   }
-  if (!printing && (over || sel)) {
+  if (!printing && !editing && (over || sel)) {
     for (let a of [-1, 1])
       for (let b of [-1, 1])
         for (let j = 0; j < 20; j++) {

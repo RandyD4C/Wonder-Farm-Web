@@ -1,0 +1,174 @@
+#bazaarDoor {
+  position:absolute; display:grid; justify-items:center; bottom:19%; left:calc(1.8% + 64px);
+  color:#473037; font-size:12px; line-height:1.25;
+}
+#bazaarDoor canvas { width:48px; filter:drop-shadow(0 2px #381f3450) }
+#bazaarDue {
+  position:absolute; top:-5px;right:-4px; min-width:20px; padding:1px 4px;
+  font-size:12px; line-height:1.25; color:white; background:#d73c2c;
+  border:2px solid #fff8c8; border-radius:14px; box-shadow:0 1px 2px #64261c;
+}
+#bazaarDoor span {
+  padding:2px 6px 4px; min-width:50px; margin-top:-5px; background:linear-gradient(#ebffdc,#83ddaf);
+  border:2px solid; border-radius:9px; box-shadow:inset 0 -3px #4bae8c,0 2px #492f35;
+}
+body:is(.atSea,.inTown,.ranchMode) #bazaarDoor { display:none }
+@media (max-width:900px) {
+  #bazaarDoor { left:57px; bottom:calc(42px + 2%) }
+  #bazaarDoor canvas { width:41px }
+  @container (max-height:330px) {
+    #bazaarDoor { left:62px;bottom:46px }
+    #bazaarDoor canvas { display:none }
+    #bazaarDoor span { padding:6px; margin:0 }
+  }
+  @container (max-height:235px) and (min-width:480px) {
+    #bazaarDoor { left:133px; top:43px;bottom:auto }
+  }
+}
+#warehouseMarket { margin:0 0 10px; width:100% }
+#bazaarRoom {
+  width:min(540px,96vw); max-height:min(90dvh,850px); padding:14px;
+  overflow:hidden; background:linear-gradient(#fffadd,#ffedbc); color:var(--ink);
+  box-shadow:inset 0 0 0 4px #efac4e,0 4px #a95533,0 8px var(--edge);
+  font-size:14px; font-weight:700;
+}
+#bazaarRoom[open] { display:flex; flex-direction:column; gap:10px }
+.bzHeader,.bzTabs,.bzBuy,.bzProduct,.bzSeller,.bzMode,.bzPair,.bzSteps,.bzPages,.bzLine,.bzFilters,.bzFilters>div {
+  display:flex; gap:7px; align-items:center
+}
+.bzHeader h2 { margin:0; font-size:20px; line-height:1.2; flex:1 }
+.bzHeader>button {
+  width:34px; height:34px; border:2px solid #702f23; font-size:22px; font-weight:900; color:white;
+  background:linear-gradient(#ff985b,#e53c23); box-shadow:inset 0 2px #ffdf99,inset 0 -3px #ab3a1b;
+}
+.bzBalance,.bzMoney { display:inline-flex; align-items:center; gap:4px; vertical-align:middle; white-space:nowrap }
+.bzMoney { color:#63321d; font-weight:900 }
+.bzMoney i {
+  width:17px; height:17px; border-radius:50%; background:#ffbb25; border:2px solid #ad5421;
+  box-shadow:inset 2px 2px #ffed7b,inset -2px -2px #ed8618; position:relative;
+}
+.bzMoney i::after { content:''; position:absolute; inset:3px 5px; background:#fff49b }
+.bzBalance { border-radius:22px; padding:6px 9px; border:2px solid var(--edge); background:#ffe092; box-shadow:inset 0 2px #fffec0 }
+#bazaarRoom .bzBtn {
+  padding:6px 11px 8px; font-size:14px; line-height:1.3; font-weight:850; white-space:nowrap;
+  border:2px solid #75402b; color:#65321e; background:linear-gradient(#fffde0,#ffdb87);
+  box-shadow:inset 0 2px #fff,inset 0 -3px #df9144,0 2px #77432e;
+}
+#bazaarRoom .bzBtn.go {
+  color:white; text-shadow:0 1px #0f524b; border-color:#195754;
+  background:linear-gradient(#34c4a2,#10796f); box-shadow:inset 0 2px #8cf8da,inset 0 -3px #0c665d,0 2px #413641;
+}
+#bazaarRoom button:disabled { opacity:.55; filter:saturate(.4) }
+#bazaarRoom .bzTabs button { flex:1; font-size:14px; padding:8px 6px 10px }
+#bazaarRoom .bzMode {
+  padding:7px 10px 9px; border-radius:11px; justify-content:space-between;
+  background:#ffdf9a; color:#74391d; border:1px solid #dc9d59;
+}
+#bazaarRoom .bzMode.live { background:#daf1cf; border-color:#92be7c; color:#24564c }
+.bzMode b,.bzMode small { display:block }
+.bzMode.live > div { margin-right:auto }
+.bzMode.live small { font-family:monospace; letter-spacing:1px }
+#bazaarRoom .bzMode .bzBtn { font-size:12px; padding:5px 10px 7px }
+.bzMode small,.bzName small,.bzSub,.bzFocus small,.bzEmpty small { font-size:12px; font-weight:650 }
+#bzScroll {
+  min-height:0; padding:0 2px 5px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  scrollbar-color:#bc8450 #ffefc1;
+}
+#bzStrip { width:100%; border:2px solid #533438; border-radius:12px; background:#78d6ec }
+.bzFilters { margin:10px 0; justify-content:space-between; gap:4px }
+.bzFilters>div { gap:2px; flex:1 }
+#bazaarRoom .bzFilters button {
+  flex:auto; font-size:13px; padding:7px 4px; border:none; color:#804727; background:none; box-shadow:none;
+}
+#bazaarRoom .bzFilters .selected { background:#793e30; color:#fff9d5; box-shadow:inset 0 -3px #4e2d2c }
+#bzSort {
+  border:1px solid #99582b; padding:5px 6px; font:inherit; font-size:12px;
+  color:#65412f; border-radius:8px; background:#fff8dc;
+}
+.bzGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.bzCard,.bzLine,.bzFocus {
+  background:linear-gradient(#fffeee,#fff5cf); border:2px solid #944b2d; border-radius:14px;
+  box-shadow:inset 0 -4px #ffd187,0 2px #743c27; padding:10px 10px 13px;
+}
+.bzCard { min-width:0 }
+.bzPic {
+  width:55px; height:55px; display:grid; place-items:center; flex-shrink:0; overflow:hidden;
+  border-radius:11px; background:linear-gradient(#ddf8d7,#99dca6); border:2px solid #408475;
+  box-shadow:inset 0 3px #fffff0aa,inset 0 -3px #2e715126;
+}
+.bzPic canvas { width:96%; max-height:100%; object-fit:contain }
+.bzPic.quality1 { background:linear-gradient(#fff2aa,#ffc56c); border-color:#be6a39 }
+.bzPic.quality2 { background:linear-gradient(#cafaff,#88ceff); border-color:#477ea4 }
+.bzPic.quality3,.bzPic.quality4,.bzPic.quality5 {
+  background:linear-gradient(140deg,#ffbfb0,#fffaac,#a1f4ec,#cda3ff); border-color:#935789;
+}
+.bzName { flex:1; min-width:0; overflow-wrap:anywhere }
+.bzName b,.bzName small { display:block; line-height:1.3 }
+.bzName small { margin-top:3px; color:#845036; font-weight:700 }
+.bzSeller { margin:7px 0; gap:5px; color:#825233; font-size:12px; overflow:hidden }
+.bzSeller b { text-overflow:ellipsis; white-space:nowrap; overflow:hidden }
+.bzSeller canvas { width:24px; height:24px; background:#fcda94; border-radius:50% }
+.bzBuy { border-top:1px dashed #e4be77; padding:7px 0 1px; justify-content:space-between; flex-wrap:wrap }
+.bzBuy .bzBtn { min-width:61px }
+.bzMessage { text-align:center; padding:7px; border-radius:9px; font-size:13px; color:#115c51; background:#d6f1ca }
+.bzMessage.error { background:#ffd6a5; color:#932f20 }
+.bzSub { text-align:center; color:#71452b; margin:5px auto 10px }
+.bzLine { margin-bottom:9px }
+.bzLine:last-child { margin-bottom:0 }
+.bzFocus,.bzEmpty {
+  display:flex; flex-direction:column; align-items:center; text-align:center; gap:9px;
+  padding:17px 15px 21px; margin-bottom:3px;
+}
+.bzFocus h3,.bzFocus strong,.bzEmpty b { margin:0; font-size:18px; color:#244942 }
+.bzFocus .bzPic { width:95px; height:95px }
+.bzFocus p { margin:0; line-height:1.55; color:#7b4831; font-size:13px }
+.bzQuote,.bzPrice,.bzTotal { display:flex; align-items:center; gap:8px; justify-content:center }
+.bzQuote { font-size:13px; color:#80513b }
+.bzTotal { font-size:19px }
+.bzPrice { font-size:15px }
+#bzPrice {
+  background:#fffef4; border:2px solid #925427; border-radius:9px; color:#6e3924; padding:7px;
+  font-size:18px; font-weight:850; text-align:center; width:145px; box-shadow:inset 0 3px #f6c98c;
+}
+.bzPair { width:100%; margin-top:6px }
+.bzPair button { flex:1 }
+#bazaarRoom .bzPair button { min-height:42px; font-size:15px }
+#bazaarRoom .bzSteps button { font-size:12px }
+.bzPages { margin-top:12px; justify-content:space-around }
+.bzEmpty canvas { width:78px }
+@media (max-width:510px) {
+  #bazaarRoom { padding:12px 9px; max-height:94dvh; font-size:13px }
+  #bazaarRoom[open] { gap:9px }
+  .bzHeader h2 { font-size:17px }
+  .bzMode small { font-size:11px;line-height:1.3 }
+  #bazaarRoom .bzMode { padding:6px 7px 8px }
+  #bazaarRoom .bzBtn { font-size:12px; padding:6px 8px 9px }
+  #bazaarRoom .bzTabs button { padding-inline:2px; font-size:12px }
+  .bzTabs { gap:4px }
+  .bzCard { padding:7px 6px 10px }
+  .bzProduct { gap:5px }
+  .bzGrid { gap:9px 7px }
+  .bzPic { width:44px; height:44px }
+  .bzSeller { margin-block:4px; font-size:11px }
+  .bzMoney i { width:15px; height:15px }
+  .bzBuy { gap:2px }
+  .bzBuy .bzBtn { min-width:50px }
+  #bazaarRoom .bzFilters button { font-size:12px; padding:7px 3px }
+  .bzName small { font-size:11px }
+  .bzLine { flex-wrap:wrap; padding:8px 6px 11px; gap:5px }
+  .bzLine .bzName { min-width:65px }
+}
+@media (max-width:355px) {
+  #bazaarRoom .bzFilters button { font-size:11px; padding-inline:2px }
+  #bazaarRoom .bzTabs button {font-size:11px}
+  .bzHeader h2 { font-size:15px }
+  .bzFilters { flex-wrap:wrap }
+  .bzPic {width:38px;height:38px}
+  .bzName b {font-size:12px}
+  .bzBuy .bzBtn {min-width:41px}
+}
+@media (max-height:510px) and (orientation:landscape) {
+  #bazaarRoom[open] { gap:6px; max-height:97dvh; padding:7px 12px }
+  #bazaarRoom .bzMode { padding-block:3px 5px }
+  #bzStrip { display:none }
+}

@@ -45,8 +45,10 @@ async function snapshot() {
   for (let id of ['welcome', 'travelTools']) doc.querySelector('#' + id).replaceChildren()
   doc.querySelector('#friendAlert').hidden = true
   doc.querySelector('#friendAlert').textContent = ''
+  doc.querySelector('#bazaarDue').hidden = true
+  doc.querySelector('#bazaarDue').textContent = ''
   doc.querySelector('#townUfo').hidden = true
-  for (let id of ['mall', 'trade', 'journal', 'isleSheet', 'social', 'clubSheet', 'pasture', 'defense', 'sling', 'heist']) {
+  for (let id of ['mall', 'trade', 'journal', 'isleSheet', 'social', 'clubSheet', 'pasture', 'seaSheet', 'oceanHub', 'gardenRoom', 'bazaarRoom', 'defense', 'sling', 'heist']) {
     const panel = doc.querySelector('#' + id)
     panel.removeAttribute('open')
     panel.replaceChildren()
@@ -55,9 +57,12 @@ async function snapshot() {
   doc.querySelector('#body').innerHTML = ''
   doc.querySelector('#toast').className = ''
   doc.querySelector('#seeds').innerHTML = ''
+  for (const id of ['seaRoutes', 'seaLog', 'seaMap', 'seaSpot']) doc.querySelector('#' + id).replaceChildren()
   let id = 'windbell-copy-' + Date.now()
 
-  doc.querySelector('#save-data').textContent = JSON.stringify({ key: id, embedded: s }).replace(
+  // Pending operations are bound to this browser's online identity.
+  const { pendingTrade, ...portable } = s
+  doc.querySelector('#save-data').textContent = JSON.stringify({ key: id, embedded: portable }).replace(
     /</g,
     '\\u003c',
   )

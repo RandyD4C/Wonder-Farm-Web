@@ -24,7 +24,7 @@ $('photo').onclick = () => {
     g.fillStyle = '#69412c'
     g.font = 'bold 31px "Microsoft YaHei",sans-serif'
     g.fillText(
-      inTown
+      sailing ? labelOf('奇迹庄园　·　海洋大冒险','Wonder Farm · Ocean Adventure') : inTown
         ? '奇迹庄园　·　云海小镇'
         : grazing
           ? '奇迹庄园　·　云朵牧场'
@@ -41,7 +41,7 @@ $('photo').onclick = () => {
     render(t)
   }
   modal(
-    inTown ? '云海小镇明信片' : grazing ? '牧场明信片' : isleName(s.isle) + '明信片',
+    sailing ? labelOf('海洋明信片','Ocean postcard') : inTown ? '云海小镇明信片' : grazing ? '牧场明信片' : isleName(s.isle) + '明信片',
     '<div id="shot"></div><button class="mainbtn export" id="downloadPic">保存明信片 · PNG</button>',
   )
   postcard.className = 'postcard'

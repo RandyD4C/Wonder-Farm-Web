@@ -3,11 +3,13 @@ function expand(i) {
   if (s.cash < price()) return note('开垦还差 ' + (price() - s.cash) + ' 金币，先收获一些作物。')
   s.cash -= price()
   annex(i)
+  const packed = gardenStudio.annex(i)
   selected = i
   s.newField = i
   burst(i, 'soil')
   chime([392, 493, 588])
-  note('已选中第 ' + fieldNumber(i) + ' 块新田，在种子袋里选一种作物吧。')
+  if (packed) note(labelOf('新田已开垦，收回 '+packed+' 件装饰，可免费再摆放。', 'Plot ready. '+packed+' decorations stored for reuse.'))
+  else note('已选中第 ' + fieldNumber(i) + ' 块新田，在种子袋里选一种作物吧。')
   refresh()
 }
 $('expand').onclick = () => {

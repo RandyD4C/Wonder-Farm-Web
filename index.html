@@ -122,13 +122,19 @@
     <link rel="stylesheet" href="styles/defense.css?v=guard-5" />
     <link rel="stylesheet" href="styles/battlefield.css?v=guard-5" />
     <link rel="stylesheet" href="styles/pasture.css" />
+    <link rel="stylesheet" href="styles/ocean.css" />
+    <link rel="stylesheet" href="styles/expedition.css" />
     <link rel="stylesheet" href="styles/details.css?v=map-3" />
     <link rel="stylesheet" href="styles/heist.css" />
+    <link rel="stylesheet" href="styles/garden.css" />
+    <link rel="stylesheet" href="styles/bazaar.css" />
     <canvas id="world"></canvas>
     <div class="wrap">
       <header class="hud">
         <div class="mast" id="homeLink" role="button" tabindex="0" aria-label="返回首页" title="返回首页"><canvas data-icon="logo"></canvas><h1>奇迹庄园</h1></div>
-        <div id="switcher"><button id="toFarm"><canvas data-icon="logo"></canvas>种植园</button><button id="toRanch"><canvas data-ranch="barn"></canvas>牧场<span id="ranchReady"></span></button><button id="toTown"><canvas data-item="engine"></canvas>小镇<span id="townCount"></span></button></div><div class="tools">
+        <div id="switcher"><button id="toFarm"><canvas data-icon="logo"></canvas>种植园</button><button id="toRanch"><canvas data-ranch="barn"></canvas>牧场<span id="ranchReady"></span></button><button id="toTown"><canvas data-item="engine"></canvas>小镇<span id="townCount"></span></button>
+          <button id="toOcean"><canvas width="52" height="52" data-sea-icon="boat"></canvas>海洋</button>
+        </div><div class="tools">
           <button id="climate" class="pill"><canvas data-icon="cloud"></canvas><span id="weather"></span></button>
           <button id="coinBalance" class="pill" type="button" popovertarget="coinPopup"><canvas data-icon="coin"></canvas><b id="money"></b></button><span id="coinPopup" popover role="status"></span>
           <button class="sq" id="audio" title="音乐与音效" aria-label="音乐与音效"></button>
@@ -151,7 +157,22 @@
               <canvas id="stallIcon" width="56" height="42"></canvas><span>商城</span>
               <small><canvas width="94" height="62" id="doorGem"></canvas><b id="doorAmount">0</b></small></button>
             <div id="travelTools" data-intl-ignore></div>
+            <button id="gardenDoor" data-intl-ignore aria-haspopup="dialog"><canvas width="56" height="58" aria-hidden="true"></canvas><span>装修</span></button>
+            <button id="bazaarDoor" data-intl-ignore aria-haspopup="dialog"><canvas width="48" height="48" aria-hidden="true"></canvas><span>集市</span><small id="bazaarDue" hidden></small></button>
+            <div id="seaHud" class="seaOnly" data-intl-ignore>
+              <b id="seaArea"></b><button id="seaGuide" aria-haspopup="dialog"></button>
+              <div id="seaCall" role="status"></div>
+              <div id="seaGauge" hidden>
+                <div class="lineForce"><span></span><i></i></div>
+                <div class="seaProgress"><i></i></div>
+              </div>
+            </div>
             <button id="pace" title="切换动画速度"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 3l9 7-9 7zm9 0 9 7-9 7z"/></svg>动画 <b id="paceValue">1×</b></button><div id="toast" role="status"></div></div>
+          <nav class="dock seaOnly" id="seaDock" data-intl-ignore><div class="tray">
+            <button id="seaBasket" aria-haspopup="dialog"><canvas width="52" height="52" data-sea-icon="basket"></canvas><span></span></button>
+            <button id="seaRod"><canvas width="52" height="52" data-sea-icon="rod"></canvas><span></span></button>
+            <button id="seaBook" aria-haspopup="dialog"><canvas width="52" height="52" data-sea-icon="book"></canvas><span></span></button>
+          </div></nav>
           <nav class="dock townPart" id="townDock"><div class="tray">
               <button id="townOrders"><canvas data-item="mail"></canvas>居民订单</button>
               <button id="townRail"><canvas data-item="engine"></canvas>火车站</button>
@@ -179,7 +200,12 @@
           <button id="detailHandle" type="button" aria-controls="detailPanels" aria-expanded="false" data-intl-ignore>
             <svg viewBox="0 0 24 12" aria-hidden="true"><path d="m3 10 9-7 9 7"/></svg>
           </button>
-          <div class="side" id="detailPanels"><section id="townHead" class="panel townPart">
+          <div class="side" id="detailPanels">
+          <nav id="seaRoutes" class="seaOnly" data-intl-ignore></nav>
+          <section id="seaLog" class="panel seaOnly" data-intl-ignore></section>
+          <section id="seaMap" class="panel seaOnly" data-intl-ignore></section>
+          <section id="seaSpot" class="panel seaOnly" data-intl-ignore></section>
+          <section id="townHead" class="panel townPart">
             <div class="row"><div class="flex"><h2 id="townTitle">风铃镇</h2><button id="townLog">镇志</button></div>
               <div id="materials"><span title="木材"><canvas data-item="wood"></canvas><b id="woodAmt"></b></span><span title="砖块"><canvas data-item="brick"></canvas><b id="brickAmt"></b></span></div></div>
             <div class="bar"><span id="townXPBar"></span></div>
@@ -232,6 +258,10 @@
     <dialog id="pasture" data-intl-ignore aria-labelledby="pastureTitle"></dialog>
     <dialog id="sling" data-intl-ignore aria-labelledby="slingTitle"></dialog>
     <dialog id="heist" data-intl-ignore aria-labelledby="heistTitle"></dialog>
+    <dialog id="seaSheet" data-intl-ignore aria-labelledby="seaTitle"></dialog>
+    <dialog id="oceanHub" data-intl-ignore aria-labelledby="hubTitle"></dialog>
+    <dialog id="gardenRoom" data-intl-ignore aria-labelledby="gardenTitle"></dialog>
+    <dialog id="bazaarRoom" data-intl-ignore aria-labelledby="bzTitle"></dialog>
     <dialog id="defense" data-intl-ignore aria-labelledby="guardTitle"></dialog>
     <picture id="battleArt" hidden>
       <source media="(orientation: portrait)" srcset="src/art/battle-portrait.webp" />
@@ -277,6 +307,14 @@
     <script defer src="src/art/hero-victory.js"></script>
     <script defer src="src/art/alien-victory.js"></script>
     <script defer src="src/art/victory.js"></script>
+    <script defer src="src/art/ocean-landscape.js"></script>
+    <script defer src="src/art/ocean-fish.js"></script>
+    <script defer src="src/art/ocean-boat.js"></script>
+    <script defer src="src/art/ocean-tank.js"></script>
+    <script defer src="src/art/ocean-islands.js"></script>
+    <script defer src="src/art/ocean-dive.js"></script>
+    <script defer src="src/art/garden.js"></script>
+    <script defer src="src/art/bazaar.js"></script>
     <script defer src="src/art/ranch-landscape.js"></script>
     <script defer src="src/art/buildings.js"></script>
     <script defer src="src/art/railway.js"></script>
@@ -345,6 +383,12 @@
     <script defer src="src/market/benefits.js"></script>
     <script defer src="src/market/assistant.js"></script>
     <script defer src="src/ranch/festival.js"></script>
+    <script defer src="src/ocean/fishing.js"></script>
+    <script defer src="src/ocean/expedition.js"></script>
+    <script defer src="src/ocean/exhibits.js"></script>
+    <script defer src="src/ocean/explorer.js"></script>
+    <script defer src="src/ocean/scene.js"></script>
+    <script defer src="src/ocean/voyage.js"></script>
     <script defer src="src/i18n/phrases.js"></script>
     <script defer src="src/i18n/english.js"></script>
     <script defer src="src/welcome/scene.js"></script>
@@ -352,6 +396,11 @@
     <script defer src="src/social/visit.js"></script>
     <script defer src="src/social/players.js"></script>
     <script defer src="src/social/board.js"></script>
+    <script defer src="src/farm/garden.js"></script>
+    <script defer src="src/farm/garden-view.js"></script>
+    <script defer src="src/farm/designer.js"></script>
+    <script defer src="src/social/exchange.js"></script>
+    <script defer src="src/social/bazaar.js"></script>
 
     <script defer src="src/main.js"></script>
   </body>

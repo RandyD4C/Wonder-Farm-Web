@@ -125,6 +125,12 @@ const farmPlayers = (() => {
       clearTimeout(timer)
     }
   }
+  function marketBadge(count) {
+    const badge=$('bazaarDue')
+    if (!badge) return
+    badge.textContent=count || ''
+    badge.hidden=!count
+  }
   async function send(action, target) {
     const joining = action === 'join'
     if (joining) {
@@ -141,8 +147,11 @@ const farmPlayers = (() => {
       }
       action = 'sync'
     }
+    if (!token && action === 'exchange') throw Error('unknown_player')
     if (!token) return
     if (token !== localStorage.getItem(credentialKey)) throw Error('changed')
+    if (action === 'leave' && (s.pendingTrade || JSON.parse(localStorage.getItem(key))?.pendingTrade))
+      throw Error('exchange_open')
     const info = sharedProfile()
     if (action === 'refresh') action = JSON.stringify(info) === lastSent ? 'read' : 'sync'
     const body = action === 'sync' ? { action, profile: { ...info, cardId: account.id } } : { action, target }
@@ -152,6 +161,10 @@ const farmPlayers = (() => {
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
         body: JSON.stringify(body),
       })
+      if (action === 'exchange') {
+        marketBadge(result.mine?.filter(row=>row.status==='sold').length)
+        return result
+      }
       if (action === 'leave') {
         localStorage.removeItem(credentialKey)
         token = null
@@ -164,12 +177,13 @@ const farmPlayers = (() => {
         if (action === 'sync') lastSent = JSON.stringify(info)
       }
       offline = false
+      marketBadge(live?.marketDue)
     } catch (error) {
       if (joining && !live) {
         localStorage.removeItem(credentialKey)
         token = null
       }
-      offline = !['self', 'exists', 'not_found', 'limit', 'invalid'].includes(error.message)
+      offline = !['self', 'exists', 'not_found', 'limit', 'invalid', 'exchange_open'].includes(error.message)
       throw error
     } finally {
       const count = live?.incoming.length || 0

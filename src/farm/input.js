@@ -23,6 +23,7 @@ function pointer(e) {
 }
 function farmTap(e) {
   let [i, x, y] = pointer(e)
+  if (sailing) return oceanGame.move(x, y)
   if (grazing) return ranchClick(x, y)
   if (i === undefined) {
     if (sceneDetails.card()) return sceneDetails.close()

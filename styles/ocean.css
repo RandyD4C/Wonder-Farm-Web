@@ -1,0 +1,232 @@
+.seaOnly, .atSea #isleGo, .atSea #airship, .atSea #marketDoor, .atSea #pace, .atSea #sceneTools,
+.atSea #magic, .atSea #travelTools, .atSea .dock:not(.seaOnly),
+.atSea .side > .panel:not(.seaOnly) { display:none }
+.atSea .side > .seaOnly { display:block }
+.atSea #seaDock { display:flex; width:100%; margin-top:11px }
+.atSea #field {
+  border:3px solid #453042; border-radius:19px; overflow:hidden;
+  box-shadow:0 4px #2c6478, 0 7px #3d2f40, 0 13px 18px #24425e40;
+  background:#216faa;
+}
+.atSea #farm { cursor:crosshair }
+.atSea #seaHud {
+  display:flex; position:absolute; inset:0; padding:10px; align-items:start; justify-content:space-between;
+  pointer-events:none; color:#fffada; box-shadow:inset 0 0 0 3px #fff9cc61; border-radius:16px;
+}
+#seaArea, #seaGuide, #seaCall {
+  padding:6px 13px; font-size:14px; line-height:1.4; border-radius:12px;
+  background:#18385ddf; border:2px solid #fff2b8; box-shadow:0 2px #3029449c;
+  font-weight:800; text-align:center; text-shadow:0 1px #183853;
+}
+#seaGuide {
+  pointer-events:auto; background:linear-gradient(#fffbda,#ffd186); color:#643d30;
+  border-color:#644035; box-shadow:inset 0 -3px #d68a49,0 2px #4e3036; text-shadow:none;
+}
+#seaCall {
+  position:absolute; bottom:4%; left:50%; transform:translateX(-50%); width:max-content;
+  max-width:96%; padding-inline:16px; font-size:15px;
+}
+#seaCall.hot, #seaHud[data-phase="caught"] #seaCall { background:#106b5bfa; color:#fff6bc }
+#seaHud[data-phase="bite"] #seaCall { background:#b64027; color:white }
+#seaHud[data-phase="reeling"] #seaCall { bottom:13.5%; padding:3px 12px; font-size:14px }
+.atSea #toast { z-index:3; bottom:27% }
+#seaGauge {
+  position:absolute; left:10%; bottom:3%; width:80%; padding:5px 8px;
+  background:#112d49ef; border:2px solid #ffe3a2; border-radius:11px;
+  box-shadow:0 2px #1b1e3f;
+}
+.lineForce,.seaProgress {
+  position:relative; height:13px; border-radius:5px;
+  background:linear-gradient(90deg,#df6350,#ffbc65 18%,#ffbc65 82%,#df6350);
+}
+.lineForce span {
+  position:absolute; height:100%; background:#49df88; border-inline:2px solid #165b47;
+  box-shadow:inset 0 2px #b7ff94,inset 0 -2px #158575;
+}
+.lineForce i {
+  position:absolute; top:-4px; height:calc(100% + 8px); width:9px; transform:translateX(-50%); border-radius:4px;
+  background:white; border:2px solid #3a2a43; box-shadow:0 1px #21324b;
+}
+#seaGauge.critical { border-color:#ff5b4e; background:#8f3838 }
+.seaProgress { height:7px; background:#081d33; margin-top:6px; overflow:hidden }
+.seaProgress i { display:block; height:100%; background:#75e6ff; box-shadow:inset 0 2px #c9fffc }
+#seaDock .tray { width:min(515px,98%); gap:6px }
+#seaDock button { flex:1; width:auto; align-content:center; align-items:center; font-size:14px }
+#seaDock #seaRod {
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  display:flex; flex:1.7; gap:6px; align-items:center; justify-content:center;
+  color:white; font-weight:900; font-size:20px; text-shadow:0 2px #235057;
+  background:linear-gradient(#3cc8b4,#137568); box-shadow:inset 0 3px #9be89a,inset 0 -4px #115356;
+}
+#seaRod canvas { width:42px }
+#seaRod[aria-disabled=true] { filter:saturate(.55) }
+#seaDock #seaRod[data-phase="bite"] {
+  color:#753c25; text-shadow:0 1px #ffface;
+  background:linear-gradient(#fff289,#fd9b45); box-shadow:inset 0 3px #fff8ac,inset 0 -4px #d05833;
+  animation:ocBite .42s steps(2,end) infinite;
+}
+@keyframes ocBite { 50% {filter:brightness(1.18)} }
+#seaDock #seaRod[data-phase="reeling"] { background:linear-gradient(#45b6d6,#24699e) }
+#seaDock #seaRod:active { filter:brightness(.9) }
+.atSea #seaLog { display:flex; align-items:center; gap:13px }
+.ocCatch {
+  display:grid; place-items:center; width:86px; aspect-ratio:1; flex:none;
+  background:radial-gradient(circle at 75% 18%,#d8fcff 0 3%,transparent 4%),
+    radial-gradient(circle at 20% 73%,#c7fbff 0 3%,transparent 4%),
+    linear-gradient(#92f1e2,#40b7d8 63%,#2882c8);
+  border:2px solid #724235; border-radius:13px; box-shadow:inset 0 2px white,inset 0 -4px #195ba67a;
+}
+.ocCatch canvas { width:95% }
+.ocIntro { min-width:0 }
+.ocSub { display:flex; align-items:center; gap:6px; color:#9c5527; font-size:13px; font-weight:800 }
+.ocIntro h3,.ocProfile h3 { margin:3px 0; font-size:17px; line-height:1.32 }
+.ocIntro small,.ocRow small,.ocFoot,.ocHint,.ocProfile { font-size:13px; color:#764633; font-weight:600 }
+.ocRow,.ocRow h3,.ocFoot,#seaSheet header,.ocProfile,.ocGuide>div,.ocList>div,.ocPair {
+  display:flex; align-items:center; gap:8px;
+}
+.ocRow,.ocFoot,#seaSheet header { justify-content:space-between }
+.ocRow h3 { font-size:17px; gap:4px }
+.ocRow h3 canvas { width:30px }
+.ocRow button,.ocFoot button { font-size:13px; color:#08685d }
+.ocPorts,.ocShelf,.ocGrid { display:grid; gap:6px; margin-top:9px }
+.ocPorts { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.ocPort,.ocShelf button,.ocGrid button {
+  border:2px solid #b77545; background:#fff7d9; border-radius:10px;
+  box-shadow:inset 0 -3px #efd299,0 2px #9b5d34;
+}
+.ocPort { overflow:hidden; color:#674130; padding:0 0 6px; font-size:13px }
+.ocPort span { display:grid; place-items:center; background:linear-gradient(#b1f9c2,#37bdb8) }
+.ocPort.port1 span { background:linear-gradient(#8ae8ff,#2883c2) }
+.ocPort.port2 span { background:linear-gradient(#635b9c,#243469) }
+.ocPort canvas { width:90%; max-width:66px; height:58px; object-fit:contain }
+.ocPort b,.ocPort small { display:block }
+.ocPort b { margin:3px 0 1px }
+.ocPort small { font-weight:800; font-size:12px }
+.ocPort[aria-pressed=true],.ocGrid button[aria-pressed=true] {
+  background:#dbffbe; color:#154b41; border-color:#0f705e; box-shadow:inset 0 -3px #84d592,0 2px #166656;
+}
+.ocShelf { display:flex; margin-bottom:12px; gap:4px }
+.ocShelf button { flex:1; min-width:0; border-width:1px; border-radius:7px }
+.ocShelf canvas { width:100% }
+.ocShadow { filter:brightness(0) saturate(0) opacity(.36) }
+.ocButton {
+  background:linear-gradient(#fffde3,#ffdb95); padding:6px 11px 8px; border:2px solid #783f30;
+  color:#60362c; box-shadow:inset 0 2px #fff9df,inset 0 -3px #d99853,0 2px #673b31;
+  font-weight:800; font-size:14px; line-height:1.25;
+}
+.ocButton.gold { background:linear-gradient(#fff28b,#ffbc59); padding:5px 10px 7px; margin:3px 0 }
+.ocButton.green {
+  color:white; background:linear-gradient(#43c29b,#13826c);
+  border-color:#23594c; box-shadow:inset 0 2px #8aeaa4,inset 0 -3px #0a655d,0 2px #574137;
+  width:100%; padding-block:10px 12px;
+}
+.ocTier { font-size:12px; white-space:nowrap; font-weight:800; color:var(--tier) }
+.tier0 { --tier:#566354 }
+.tier1 { --tier:#12734b }
+.tier2 { --tier:#1662ad }
+.tier3 { --tier:#883d9f }
+.tier4 { --tier:#b24b1e }
+#seaSheet {
+  width:min(452px,96vw); max-height:calc(100dvh - 26px); padding:15px; color:#542f30;
+  font-size:14px; font-weight:700; overflow:auto; scrollbar-width:thin;
+}
+#seaSheet header { margin-bottom:10px }
+#seaSheet header button {
+  width:34px; height:34px; font:900 22px/1 system-ui; color:white; border:2px solid #73352e;
+  background:linear-gradient(#ff9662,#da4633); box-shadow:inset 0 -3px #b9322c,inset 0 2px #ffdb8a;
+}
+.ocProfile { padding:7px; border-radius:12px; background:#ffe7ac; gap:11px }
+.ocProfile .ocCatch { width:74px }
+.ocGrid { grid-template-columns:repeat(5,minmax(0,1fr)); row-gap:8px; margin-bottom:13px }
+.ocGrid button { min-width:0; padding:1px 1px 5px; color:var(--tier) }
+.ocGrid canvas { width:90%; max-width:65px; margin:auto }
+.ocGrid small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11px }
+.ocList>div { padding:7px; background:#ffe9b7; border-radius:11px; margin-bottom:7px; gap:8px }
+.ocList canvas { width:48px }
+.ocList>div>div { flex:1 }
+.ocList small,.ocHint { display:block }
+.ocList button { flex:none }
+.ocHint { text-align:center; margin:10px 0 }
+.ocPair button { flex:1 }
+.ocEmpty { text-align:center; padding:18px 0 }
+.ocEmpty canvas { width:72px; margin:auto }
+.ocEmpty small,.ocEmpty strong { display:block; margin:7px 0 }
+.ocEmpty strong { font-size:19px }
+.ocReceipt { background:#dbf2be; color:#1e6746; margin:8px 0; border-radius:10px; text-align:center; padding:6px }
+.ocGuide>div { align-items:flex-start; margin:14px 0 }
+.ocGuide canvas { width:44px; flex:none }
+.ocGuide p { font-weight:500; color:#6f493c; margin:3px 0 }
+@media (min-width:901px) {
+  .hud .pill b, .hud #weather { white-space:nowrap }
+}
+@media (min-width:901px) and (max-width:1300px) {
+  .hud #switcher button { padding-inline:6px; gap:3px }
+  .hud #switcher button canvas { display:none }
+  .hud { gap:5px }
+  .hud .tools { gap:6px }
+  .hud .tools .pill { padding-inline:7px; gap:4px }
+  .hud .pill b { font-size:16px }
+  .hud #money.long { font-size:13px }
+  .hud .sq { width:39px; height:39px }
+  .hud #climate { font-size:12px }
+  .hud .mast h1 { font-size:23px }
+  .hud .mast > canvas { width:44px }
+}
+@media (min-width:901px) and (max-width:1030px) {
+  .hud #switcher button { font-size:13px; padding-inline:5px }
+  .hud .mast h1 { font-size:21px; letter-spacing:1px }
+  .hud .mast > canvas { display:none }
+  #homeLink::before, #homeLink::after { display:none }
+  .hud .pill canvas { width:21px }
+  .hud .sq { width:34px; height:36px }
+}
+@media (max-width:900px) {
+  .atSea #field { width:100%; max-height:calc((100vw - 16px) * 19 / 24) }
+  .atSea #seaDock { margin-top:9px }
+  .atSea #seaHud { padding:6px }
+  #seaDock .tray { gap:4px; width:100% }
+  #seaDock button { font-size:12px }
+  #seaDock #seaRod { font-size:17px; gap:2px }
+  #seaRod canvas { width:34px }
+  #seaCall,#seaArea,#seaGuide { font-size:12px; padding:4px 8px }
+  #seaHud[data-phase="reeling"] #seaCall { bottom:15.5%; font-size:12px }
+  #seaGauge { width:84%; left:8%; padding:4px 6px; bottom:2% }
+  .lineForce { height:10px }
+  .seaProgress { height:5px }
+  .ocIntro h3,.ocRow h3 { font-size:16px }
+  .ocCatch { width:70px }
+  .ocPort canvas { height:49px }
+  #seaSheet { padding:12px }
+  .ocGrid canvas { max-width:53px }
+  .ocGrid { gap:6px 4px }
+}
+@media (max-width:510px) {
+  .hud #switcher button canvas { display:none }
+  .hud #switcher button { padding-inline:7px }
+  .hud #money { white-space:nowrap }
+  .hud:has(#money.long) .mast > canvas { display:none }
+  .hud:has(#money.long) #homeLink::before, .hud:has(#money.long) #homeLink::after { display:none }
+  .enFarm .hud .mast h1 { letter-spacing:1px }
+  .enFarm .hud:has(#money.long) .mast h1 { font-size:19px }
+  .enFarm .hud:has(#money.long) #money { font-size:11px }
+}
+@media (min-width:401px) and (max-width:455px) {
+  .enFarm .hud .mast > canvas { width:31px }
+  .enFarm .hud .mast h1 { font-size:20px }
+}
+@media (max-width:400px) {
+  .hud #switcher button { padding-inline:5px; font-size:12px; gap:2px }
+  .ocIntro small,.ocRow small,.ocFoot { font-size:12px }
+  #seaCall,#seaGuide,#seaArea { font-size:11px }
+  #seaRod canvas { width:28px }
+  #seaDock #seaRod { font-size:15px }
+}
+@media (max-width:355px) {
+  .hud #switcher button { padding-inline:4px; font-size:11px }
+  .hud #climate { font-size:11px; padding-inline:4px }
+  .hud #climate small { font-size:9px }
+  .ocRow h3 { font-size:14px }
+  #seaDock button { font-size:11px }
+  #seaHud[data-phase="reeling"] #seaCall { bottom:17% }
+  .ocPort { font-size:12px }
+}
