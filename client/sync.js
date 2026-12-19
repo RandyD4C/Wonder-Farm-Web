@@ -5,9 +5,11 @@ function writeId() {
 
 // Settle a provider return before reading the farm. The server also checks
 // unfinished orders after a closed tab or lost redirect.
-async function restoreCheckout(methods, request) {
+async function restoreCheckout(options, request) {
+  // Local servers started before the subscription update only expose an
+  // array of sandbox payment methods. They cannot accept new subscriptions.
   const checkout = {
-    methods,
+    ...(Array.isArray(options) ? { sandbox: true, methods: options, subscriptions: [] } : options),
     request: command => request(command, '/api/payments'),
   }
   const url = new URL(location.href)
@@ -15,15 +17,20 @@ async function restoreCheckout(methods, request) {
   const cancel = url.searchParams.get('cancel') === '1'
 
   if (id) {
-    for (const key of ['checkout', 'cancel', 'token', 'PayerID']) url.searchParams.delete(key)
+    for (const key of ['checkout', 'cancel', 'token', 'PayerID', 'subscription_id', 'ba_token']) {
+      url.searchParams.delete(key)
+    }
     history.replaceState(history.state, '', url)
   }
 
   try {
     const action = cancel ? 'cancel' : 'check'
-    checkout.result = await checkout.request(id ? { action, id } : { action: 'check' })
-  } catch {
-    checkout.result = { status: 'unavailable' }
+    const { club, onHold, ...result } = await checkout.request(id ? { action, id } : { action: 'check' })
+    checkout.club = club
+    checkout.onHold = Boolean(onHold)
+    checkout.result = result
+  } catch (error) {
+    checkout.result = { status: error.message === 'not_found' ? 'not_found' : 'unavailable' }
   }
 
   window.addEventListener('pageshow', event => {
@@ -34,10 +41,10 @@ async function restoreCheckout(methods, request) {
 
 // Keep one retryable request and coalesce subsequent saves. A lost response
 // must never cause the next change to be sent against the wrong version.
-export async function openFarm(user, projectId, methods = []) {
+export async function openFarm(user, projectId, payments) {
   const key = 'wonder-farm:' + projectId + ':' + user.uid
   const pendingKey = key + ':pending'
-  const checkout = methods.length ? await restoreCheckout(methods, request) : null
+  const checkout = payments ? await restoreCheckout(payments, request) : null
   const initial = await request({ action: 'load', offset: new Date().getTimezoneOffset() })
   if (!initial.wallet || !initial.rolls || !Number.isSafeInteger(initial.clock)) {
     throw Error('incompatible_server')

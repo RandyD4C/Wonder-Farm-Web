@@ -37,7 +37,7 @@ function checkWallet(progress, farm, rules) {
   check((progress.club?.season?.premium ?? false) === (farm.club?.season?.premium ?? false))
 
   match(progress.market, farm.market, ['records'])
-  match(progress.club, farm.club, ['owned', 'season', 'latest'])
+  match(progress.club, farm.club, ['owned', 'season', 'latest', 'lastClubClaim'])
   for (const id of Object.values(progress.market?.wear ?? {})) {
     check(!id || farm.market.owned.includes(id))
   }

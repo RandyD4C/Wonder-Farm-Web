@@ -59,7 +59,7 @@ test('a server update starts independently of the website and checks the public 
 
   const host = 'http://127.0.0.1:' + server.address().port
   assert.equal((await (await fetch(host + '/api/config')).json()).payments, undefined)
-  for (const route of ['/api/payments', '/api/payments/stripe']) {
+  for (const route of ['/api/payments', '/api/payments/stripe', '/api/webhooks/stripe', '/api/webhooks/paypal']) {
     assert.equal((await fetch(host + route, { method: 'POST' })).status, 404)
   }
 

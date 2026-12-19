@@ -114,7 +114,11 @@ function verify(state, { progress, profile, actions = [] }, now, receipt) {
       check(rules.journeyRewards.collect(id))
     },
     calendar: () => check(rules.farmClub.tick()),
-    memberGift: () => check(time.isToday() && rules.farmClub.daily()),
+    memberGift() {
+      const paidUntil = farm.club.month?.paidUntil
+      if (paidUntil) check(time.approvedTime() < paidUntil)
+      check(time.isToday() && rules.farmClub.daily())
+    },
     seasonLoot: season => check(rules.farmClub.claim(season)),
     outfit(id) {
       check(typeof id === 'string' && Object.hasOwn(rules.outfits, id))

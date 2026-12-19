@@ -31,9 +31,14 @@ const farmClub = (() => {
   const specials = Object.fromEntries(Object.entries(items).filter(([,v]) => typeof v[3] === 'number')
     .map(([id, v]) => [v[3], id]))
   const today = () => Math.max(state.latest, day())
-  const remaining = () => Math.max(0, (state.month?.end ?? 0) - today())
+  function remaining() {
+    if (state.month?.paidUntil) {
+      return Math.max(0, Math.ceil((state.month.paidUntil - gameTime()) / 86400000))
+    }
+    return Math.max(0, (state.month?.end ?? 0) - today())
+  }
   const active = () => Boolean(state.month && remaining() > 0)
-  const ready = () => active() && state.month.claimed < today()
+  const ready = () => active() && state.month.claimed < today() && (state.month.claims ?? 0) < 30
   const level = () => Math.min(50, 1 + Math.floor(state.season.xp / 100))
   const seasonDays = (asOf = today()) => Math.max(0, state.season.start + 30 - asOf)
   const name = (id) => labelOf(...(items[id] || offers[id]))
@@ -81,6 +86,13 @@ const farmClub = (() => {
       setOutfit(item)
     }
   }
+  // Only the receipt handler supplies a paid period. Renewals must not
+  // re-equip items or reset a gift claimed earlier on the same farm day.
+  function subscribe(paidUntil, firstPeriod) {
+    const claimed = state.month?.claimed ?? state.lastClubClaim ?? -1
+    if (firstPeriod) grant('member')
+    state.month = { paidUntil, claimed, claims: 0 }
+  }
   function purchase(id, expectedSeason) {
     if (!actionAllowed() || !canBuy(id)) return false
     if (id === 'pass' && expectedSeason !== state.season.number) return false
@@ -93,6 +105,7 @@ const farmClub = (() => {
     if (!actionAllowed() || !ready()) return false
     globalThis.farmCloud?.record('memberGift')
     state.month.claimed = today()
+    if (state.month.paidUntil) state.month.claims = (state.month.claims ?? 0) + 1
     commit('club-day', 10)
     return true
   }
@@ -143,11 +156,13 @@ const farmClub = (() => {
   }
   function tick(fromGain = false) {
     const now = day()
-    if (now <= state.latest || !actionAllowed()) return false
+    const expired = state.month && !active()
+    if ((now <= state.latest && !expired) || !actionAllowed()) return false
     // A harvest or production replay also calls gain, including any rollover.
     if (!fromGain) globalThis.farmCloud?.record('calendar')
-    state.latest = now
-    if (state.month && !active()) {
+    state.latest = Math.max(now, state.latest)
+    if (expired) {
+      if (state.month.paidUntil) state.lastClubClaim = state.month.claimed
       barn.autoFeed = false
       for (const [slot, id] of Object.entries(state.wear)) {
         if (items[id]?.[3] === 'member') delete state.wear[slot]
@@ -176,7 +191,7 @@ const farmClub = (() => {
   s.records.forEach(remember)
   return {
     state, offers, items, name, available, worn, frame, equip, purchase, canBuy, eligible, grant, active, ready, remaining,
-    daily, tick, seasonDays, level, reward, readyLoot, claim, gain,
+    subscribe, daily, tick, seasonDays, level, reward, readyLoot, claim, gain,
     planted: () => gain(2), produced: () => gain(15),
     harvest(record) { remember(record); gain(8) },
   }

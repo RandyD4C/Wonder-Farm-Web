@@ -307,3 +307,67 @@ test('a ripe harvest pays its exact value once and earns one regional album entr
     assert.throws(() => verify(baseline(null, null, now), wrong, now), /unverified/)
   }
 })
+
+test('a Club payment expires at the provider timestamp even if a claim is backdated within the same farm day', () => {
+  const day = Math.floor(now / 86400000)
+  const { progress, profile } = starter()
+  progress.club = {
+    latest: day, gift: false, month: { paidUntil: now + 60000, claimed: -1 }, owned: [], wear: {},
+    season: { start: day, number: 1, xp: 0, claimed: [], premium: false },
+  }
+  const active = baseline(progress, profile, now)
+  const expired = structuredClone(active)
+  progress.club.month.claimed = day
+  progress.club.month.claims = 1
+  progress.market.gems = 10
+  progress.market.records = [{ at: now, type: 'club-day', i: 0, delta: 10, balance: 10 }]
+  const claim = { progress, profile, actions: [[now, 'memberGift']] }
+  verify(active, claim, now)
+  assert.throws(() => verify(expired, claim, now + 120000), /unverified/)
+})
+
+test('renewing Club preserves today’s claim and outfit, even after a short gap in paid access', () => {
+  const { game } = require('../server/game.cjs')
+  const state = baseline(null, null, now)
+  const { farmClub: club, barn } = game(state)
+  club.subscribe(now + 60000, true)
+  barn.autoFeed = true
+  assert.equal(club.worn('pet'), 'bunny')
+  assert.equal(club.daily(), true)
+  club.equip('bunny')
+  assert.equal(club.worn('pet'), '')
+  club.subscribe(now + 120000, false)
+  assert.equal(club.daily(), false)
+  assert.equal(club.worn('pet'), '')
+  assert.equal(club.remaining(), 1)
+
+  state.last = now + 120000
+  assert.equal(club.active(), false)
+  assert.equal(club.tick(), true)
+  assert.equal(barn.autoFeed, false)
+  assert.equal(club.tick(), false)
+  club.subscribe(now + 28 * 86400000, false)
+  assert.equal(club.daily(), false)
+  state.last += 86400000
+  assert.equal(club.daily(), true)
+  assert.equal(state.farm.market.gems, 20)
+})
+
+test('thirty days of paid Club time cannot grant a 31st daily gift on the last partial day', () => {
+  const { game } = require('../server/game.cjs')
+  const state = baseline(null, null, now)
+  const { farmClub: club } = game(state)
+  club.subscribe(now + 30 * 86400000, true)
+  for (let day = 0; day < 30; day++) {
+    state.last = now + day * 86400000
+    assert.equal(club.daily(), true)
+  }
+  state.last = now + 30 * 86400000 - 3600000
+  assert.equal(club.active(), true)
+  assert.equal(club.daily(), false)
+  assert.equal(state.farm.market.gems, 300)
+  state.last += 3600000
+  club.subscribe(now + 60 * 86400000, false)
+  assert.equal(club.daily(), true)
+  assert.equal(state.farm.market.gems, 310)
+})

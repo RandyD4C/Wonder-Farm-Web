@@ -188,7 +188,7 @@ async function boot() {
     panel.replaceChildren()
     loading.classList.remove('accountOpen')
     try {
-      const session = await openFarm(user, config.projectId, emulator ? payments : undefined)
+      const session = await openFarm(user, config.projectId, payments)
       if (auth.currentUser?.uid !== owner) return
 
       session.language = language

@@ -4,6 +4,8 @@ const path = require('node:path')
 const { firebase } = require('./server/firebase.cjs')
 const { ApiError } = require('./server/profile.cjs')
 const { openStore } = require('./server/store.cjs')
+const { openPayments } = require('./server/payments/orders.cjs')
+const { productionProviders, paymentOptions } = require('./server/payments/config.cjs')
 
 const root = fs.realpathSync(__dirname)
 
@@ -61,21 +63,19 @@ function localCheckout(req) {
   return local && ['127.0.0.1:' + port, 'localhost:' + port, '[::1]:' + port].includes(req.headers.host)
 }
 
-function createFarmServer(providers) {
+function createFarmServer(localProviders) {
   const { auth, db, config } = firebase()
   const gameOrigin = process.env.GAME_ORIGIN
   const store = openStore(db)
-  let payments
   const local = host => /^(127\.0\.0\.1|localhost|\[::1\]):\d+$/.test(host)
-  if (!gameOrigin && local(config.emulator) && local(process.env.FIRESTORE_EMULATOR_HOST)) {
-    if (!providers && process.argv.includes('--dev')) {
-      providers = require('./server/sandbox/providers.cjs').localProviders()
-    }
-    if (providers && Object.keys(providers).length) {
-      const { openPayments } = require('./server/sandbox/orders.cjs')
-      payments = openPayments(db, store.paymentFarm, providers)
-    }
+  const sandbox = !gameOrigin && local(config.emulator) && local(process.env.FIRESTORE_EMULATOR_HOST)
+  let providers = productionProviders(config, process.env)
+  if (sandbox) {
+    if (localProviders) providers = localProviders
+    else if (process.argv.includes('--dev')) providers = require('./server/sandbox/providers.cjs').localProviders()
   }
+  const payments = Object.keys(providers).length ? openPayments(db, store.paymentFarm, providers, !sandbox) : null
+
   const requests = new Map()
   let reset = Date.now() + 60000
   const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
@@ -84,17 +84,23 @@ function createFarmServer(providers) {
     res.setHeader('Referrer-Policy', 'no-referrer')
     try {
       const route = req.url.split('?')[0]
-      const sandbox = payments && localCheckout(req)
-      const checkout = sandbox && route === '/api/payments'
-      if (sandbox && providers.stripe?.notification && route === '/api/payments/stripe') {
+      const enabled = payments && (!sandbox || localCheckout(req))
+      const checkout = enabled && route === '/api/payments'
+      const webhook = sandbox && route === '/api/payments/stripe'
+        ? 'stripe'
+        : /^\/api\/webhooks\/(stripe|paypal)$/.exec(route)?.[1]
+
+      if (enabled && webhook && providers[webhook]?.notification) {
         if (req.method !== 'POST') throw new ApiError('invalid', 405)
         const body = await readBody(req, 256 * 1024)
-        const session = providers.stripe.notification(body, req.headers['stripe-signature'])
-        if (session) await payments.notifyStripe(session)
+        const signature = webhook === 'stripe' ? req.headers['stripe-signature'] : req.headers
+        const event = await providers[webhook].notification(body, signature)
+        if (event) await payments.notify(webhook, event)
         return json(res, 200, { received: true })
       }
+
       if (route === '/api/config' && req.method === 'GET') {
-        return json(res, 200, sandbox ? { ...config, payments: Object.keys(providers) } : config)
+        return json(res, 200, enabled ? { ...config, payments: paymentOptions(providers, !sandbox) } : config)
       }
       if (route !== '/api/farm' && route !== '/api/save' && !checkout) return await serveGame(req, res, route)
 
@@ -131,7 +137,7 @@ function createFarmServer(providers) {
       if ((command.action === 'save') !== saving) throw new ApiError()
 
       if (checkout) {
-        return json(res, 200, await payments.execute(user.uid, command, 'http://' + host))
+        return json(res, 200, await payments.execute(user.uid, command, gameOrigin || 'http://' + host))
       }
 
       json(res, 200, await store.execute(user.uid, command))

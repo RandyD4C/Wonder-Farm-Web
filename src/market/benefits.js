@@ -3,11 +3,26 @@ const clubPanel = (() => {
   let page = 'gift', step = '', group = 0, message = '', last = -1000, seasonNumber, returnPage
   const tabs = ['gift', 'member', 'pass', 'closet']
   const online = Boolean(globalThis.farmCloud)
+  const checkout = globalThis.farmCloud?.checkout
+
+  function currentSubscription() {
+    const agreement = checkout?.club
+    if (agreement?.renewal === 'stopped' && agreement.paidUntil <= gameTime()) return null
+    return agreement
+  }
+
+  function forSale(id) {
+    if (!online) return true
+    if (checkout?.onHold || !checkout?.methods.length) return false
+    if (id === 'gift') return checkout.sandbox !== false
+    if (id === 'member') return !currentSubscription() && Boolean(checkout.subscriptions?.length)
+    return true
+  }
+
   function visibleTabs() {
-    if (!online || cloudFarm.checkout) return tabs
     return tabs.filter(id => {
-      if (id === 'gift') return state.gift
-      if (id === 'member') return club.active()
+      if (id === 'gift') return state.gift || forSale(id)
+      if (id === 'member') return club.active() || currentSubscription() || forSale(id)
       return true
     })
   }
@@ -25,7 +40,7 @@ const clubPanel = (() => {
   const price = (id) => 'RM ' + club.offers[id][2]
   const offer = (id) => id === 'pass' ? t('高级通行证','Premium pass') : title(id)
   const ids = (id) => Object.keys(club.items).filter((item) => club.items[item][3] === id)
-  const dayText = (n) => t('剩余 ' + n + ' 天', n + ' days left')
+  const dayText = (n) => t('剩余 ' + n + ' 天', n === 1 ? '1 day left' : n + ' days left')
   function paint(ms, force = false) {
     const parent = box.open ? box : $('mall')
     if (!force && (!parent.open || ms - last < (reduce ? 260 : 90))) return
@@ -84,8 +99,12 @@ const clubPanel = (() => {
     return `<div class="cbPrizes">${ids(id).map((item) => mini(item)).join('')}</div>`
   }
   function goBuy(id) {
-    if (cloudFarm?.checkout) return button('pay', t('测试购买', 'Test purchase') + ' · ' + price(id), 'buy')
-    if (online) return ''
+    if (!forSale(id)) return ''
+    if (checkout) {
+      const buy = id === 'member' ? t('订阅', 'Subscribe') : t('购买', 'Buy')
+      const label = checkout.sandbox !== false ? t('测试购买', 'Test purchase') : buy
+      return button('pay', label + ' · ' + price(id), 'buy')
+    }
     return button('ask',t('模拟购买','Simulate')+' · '+price(id),'buy')
   }
   function gift() {
@@ -95,16 +114,46 @@ const clubPanel = (() => {
       `<p class="cbCopy">${t('招财猫会坐在岛上挥手。金穗头像框可在排行榜展示，收获作物还会落下金币雨。','A waving cat, a gold profile frame and a shower of coins at harvest.')}</p>` +
       (state.gift ? button('closet',t('已领取 · 管理装扮','Claimed · Outfits'),'accept') : goBuy('gift'))
   }
+  function billing(subscription) {
+    if (!subscription) return ''
+    const { renewal, paidUntil, provider, sen } = subscription
+    const method = provider === 'stripe' ? 'Stripe' : 'PayPal'
+    const date = paidUntil ? farmCheckout.date(paidUntil) : ''
+    let text
+    if (!paidUntil) {
+      text = method + t(' · 正在确认首笔付款。', ' · Waiting for the first payment.')
+    } else if (renewal === 'active' && !club.active()) {
+      text = t('正在确认续费，请刷新查看。', 'Reload to check your renewal.')
+    } else if (renewal === 'active') {
+      text = method + ' · RM ' + (sen / 100).toFixed(2) + t(' 每 30 天续费，下次 ', ' every 30 days. Renews ') + date
+    } else if (renewal === 'stopped') {
+      text = t('已取消续费，权益保留至 ', 'Renewal cancelled. Access ends ') + date
+    } else {
+      text = t('续费未成功，请查看 ', 'Renewal failed. Check ') + method + t(' 账号。', '.')
+      if (club.active()) text += t(' 权益保留至 ', ' Access ends ') + date
+    }
+    const stop = renewal === 'stopped' ? '' : button('stopRenewal', t('取消自动续费', 'Cancel renewal'))
+    return `<p class="cbCopy">${text}</p>` + stop
+  }
+
   function member() {
+    const subscription = currentSubscription()
     const paid = club.active()
+    const claim = state.month?.claims === 30 ? t('本期已领完', 'All gifts claimed') : t('今日已领取', 'Claimed today')
+    const daily = club.ready() ? t('领取今日 10 钻','Claim 10 gems') : claim
+    let heading = t('30 天 · 到期不续费', '30 days · No auto-renewal')
+    if (paid) heading = dayText(club.remaining())
+    else if (subscription) heading = t('续费待处理', 'Renewal pending')
+    else if (online) heading = t('每 30 天自动续费', 'Renews every 30 days')
+
     return banner('member', t('月兔管家','Moon bunny club'),
       t('每天领取 10 钻，30 天共 300 钻','10 gems a day, up to 300 gems'),
-      paid ? dayText(club.remaining()) : t('30 天 · 到期不续费','30 days · No auto-renewal'),'bunny') +
+      heading,'bunny') +
       contents('member') +
       `<div class="cbPerks"><b>${t('种植园','Farm')}</b><span>${t('一键出售、入库或播种，只用现有种子。','Sell, store or sow an island using stocked seeds.')}</span>
       <b>${t('牧场','Ranch')}</b><span>${t('可开启自动喂养，只用库存饲料。','Optional automatic feeding using your own feed.')}</span>
       <b>${t('有效期','Duration')}</b><span>${t('含开通当天，每日零点刷新。装扮和助手到期停用。','Starts today. Resets at local midnight. Club items and helpers expire together.')}</span></div>` +
-      (paid ? `<div class="cbActions">${button('closet',title('closet'))}${button('daily',club.ready() ? t('领取今日 10 钻','Claim 10 gems') : t('今日已领取','Claimed today'),'accept',!club.ready())}</div>` : goBuy('member'))
+      (paid ? `<div class="cbActions">${button('closet',title('closet'))}${button('daily',daily,'accept',!club.ready())}</div>` : goBuy('member')) + billing(subscription)
   }
   function prize(n, paid) {
     const [id, amount] = club.reward(n,paid)
@@ -210,7 +259,8 @@ const clubPanel = (() => {
     if (tabs.includes(cmd)) return open(cmd)
     if (club.tick() || seasonNumber !== state.season.number) return open(page)
     message = ''
-    if (cmd === 'pay' && cloudFarm?.checkout && club.eligible(page)) return testCheckout.open(page)
+    if (cmd === 'stopRenewal') return farmCheckout.stopRenewal()
+    if (cmd === 'pay' && checkout && forSale(page) && club.eligible(page)) return farmCheckout.open(page)
     if (cmd === 'back') step = ''
     if (cmd === 'help') step = 'help'
     if (cmd === 'ask' && club.canBuy(page)) step = 'confirm'

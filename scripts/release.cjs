@@ -43,7 +43,7 @@ function prepareServer(directory) {
     'bazaar.cjs',
     'src/social/visit.js',
     ...require('../server/game.cjs').files,
-    ...fs.globSync('server/*.cjs'),
+    ...fs.globSync(['server/*.cjs', 'server/payments/*.cjs']),
   ]
 
   for (const file of files) copy(file, directory)

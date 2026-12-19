@@ -23,7 +23,7 @@ test('emulator checkout is opt-in, refuses live Stripe keys and requires both Pa
 })
 
 test('Stripe Checkout requests a one-time MYR payment, then requires the matching test payment and exact amount', async t => {
-  const { stripeProvider } = require('../server/sandbox/stripe.cjs')
+  const { stripeProvider } = require('../server/payments/stripe.cjs')
   const external = 'cs_test_123'
   const base = {
     id: external, mode: 'payment', client_reference_id: order.id, livemode: false,
@@ -83,7 +83,7 @@ test('Stripe Checkout requests a one-time MYR payment, then requires the matchin
 })
 
 test('Stripe only accepts signed checkout events in test mode, including verification of the original bytes', () => {
-  const { stripeProvider } = require('../server/sandbox/stripe.cjs')
+  const { stripeProvider } = require('../server/payments/stripe.cjs')
   const stripe = new Stripe('sk_test_fixture')
   const secret = 'whsec_fixture'
   const service = stripeProvider(stripe, secret)
@@ -101,7 +101,7 @@ test('Stripe only accepts signed checkout events in test mode, including verific
 })
 
 test('PayPal requests MYR, captures an approved order once and accepts only a matching completed capture', async () => {
-  const { paypalProvider } = require('../server/sandbox/paypal.cjs')
+  const { paypalProvider } = require('../server/payments/paypal.cjs')
   const requests = []
   const amount = { currency_code: 'MYR', value: '12.90' }
   const purchase = { custom_id: order.id, amount }
@@ -183,4 +183,29 @@ test('PayPal requests MYR, captures an approved order once and accepts only a ma
   status = 503
   response = { name: 'SERVICE_UNAVAILABLE', message: 'Try later' }
   await assert.rejects(service.inspect(payment, true), { statusCode: 503 })
+})
+
+test('Stripe billing events identify a subscription but cannot declare the paid amount or new expiration', () => {
+  const { stripeProvider } = require('../server/payments/stripe.cjs')
+  const stripe = new Stripe('sk_test_fixture')
+  const secret = 'whsec_fixture'
+  const service = stripeProvider(stripe, secret)
+  function notify(type, object) {
+    const payload = JSON.stringify({ livemode: false, type, data: { object } })
+    const signature = stripe.webhooks.generateTestHeaderString({ payload, secret })
+    return service.notification(Buffer.from(payload), signature)
+  }
+
+  const metadata = { farm_order: order.id }
+  const invoice = {
+    id: 'in_club', amount_paid: 999999, parent: { subscription_details: { subscription: 'sub_club', metadata } },
+  }
+  assert.deepEqual(notify('invoice.paid', invoice), {
+    subscription: 'sub_club', id: order.id, invoice: 'in_club',
+  })
+  assert.deepEqual(notify('invoice.payment_failed', invoice), { subscription: 'sub_club', id: order.id })
+  assert.deepEqual(notify('customer.subscription.deleted', { id: 'sub_club', metadata }), {
+    subscription: 'sub_club', id: order.id,
+  })
+  assert.equal(notify('invoice.paid', { id: 'in_unrelated' }), undefined)
 })

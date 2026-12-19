@@ -205,3 +205,33 @@ for (const failure of ['before', 'after']) {
     assert.equal(next.state, 'saved')
   })
 }
+
+test('a PayPal subscription return is private and a paused store still lets the account manage renewal', async () => {
+  const id = 'f1'.repeat(16)
+  const location = new URL('https://wonder-farm.web.app/?checkout=' + id + '&ba_token=secret&subscription_id=I-test&token=opaque#farm')
+  const club = { id, provider: 'paypal', renewal: 'active', paidUntil: Date.now() + 86400000, sen: 1290 }
+  const calls = []
+  const open = script.runInNewContext({
+    AbortSignal, URL, location,
+    history: { replaceState(state, title, url) { location.href = url.href } },
+    window: { addEventListener() {} }, document: { hidden: false },
+    localStorage: { getItem: () => null },
+    async fetch(url, { body }) {
+      calls.push([url, JSON.parse(body)])
+      if (url === '/api/payments') return { ok: true, json: () => ({ status: 'paid', club, onHold: true }) }
+      return { ok: true, json: () => ({
+        version: 2, clock: Date.now(), rolls: {}, wallet: { cash: 160, gems: 20 }, progress: {},
+      }) }
+    },
+  })
+  const farm = await open({ uid: 'test', getIdToken: () => 'owner' }, 'wonder-farm', {
+    methods: [], subscriptions: [], sandbox: false,
+  })
+  assert.equal(location.href, 'https://wonder-farm.web.app/#farm')
+  assert.deepEqual(calls[0], ['/api/payments', { action: 'check', id }])
+  assert.equal(farm.checkout.club.renewal, 'active')
+  assert.equal(farm.checkout.onHold, true)
+  assert.equal(farm.checkout.sandbox, false)
+  await farm.checkout.request({ action: 'cancelRenewal', id })
+  assert.deepEqual(calls.at(-1), ['/api/payments', { action: 'cancelRenewal', id }])
+})

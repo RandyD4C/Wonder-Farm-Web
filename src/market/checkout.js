@@ -1,27 +1,29 @@
 // The game never handles card details or applies a receipt to the wallet.
 // A return from either provider opens a fresh, server-verified farm.
-const testCheckout = (() => {
+const farmCheckout = (() => {
   const checkout = globalThis.farmCloud?.checkout
   const t = labelOf
+  const sandbox = checkout?.sandbox !== false
   const providers = {
     stripe: 'https://checkout.stripe.com',
-    paypal: 'https://www.sandbox.paypal.com',
+    paypal: sandbox ? 'https://www.sandbox.paypal.com' : 'https://www.paypal.com',
   }
 
   function productName(id) {
     const pack = gemPacks.find(item => item.id === id)
     if (pack) return num(pack.base + pack.gift) + t(' 钻石', ' gems')
     if (Object.hasOwn(farmClub.offers, id)) return farmClub.name(id)
-    return t('测试购买', 'Test purchase')
+    return t('购买', 'Purchase')
   }
 
-  function ledger({ at, i, delta, balance, provider, sen }, icon) {
+  function ledger({ at, i, delta, balance, provider, sen, type }, icon) {
+    const prefix = type === 'sandbox' ? t('测试 · ', 'Test · ') : ''
     const method = provider === 'stripe' ? 'Stripe' : 'PayPal'
     const date = new Date(at).toLocaleDateString(t('zh-CN', 'en-GB'))
     const credit = delta ? '+' + num(delta) + t(' 钻石', ' gems') : t('已解锁', 'Unlocked')
 
     return `<div class="ledgerRow" data-intl-ignore>${icon}
-      <div><strong>${t('测试 · ', 'Test · ')}${productName(i)}</strong>
+      <div><strong>${prefix}${productName(i)}</strong>
         <small>${date} · ${method} · RM ${(sen / 100).toFixed(2)}</small></div>
       <div class="income"><b>${credit}</b><small>${t('余额 ', 'Balance ')}${num(balance)}</small></div></div>`
   }
@@ -34,14 +36,14 @@ const testCheckout = (() => {
     const button = document.createElement('button')
     button.className = secondary ? 'secondary' : 'mainbtn'
     button.textContent = label
-    button.onclick = () => navigate(run)
+    button.onclick = run ? () => navigate(run) : closeModal
     $('body').querySelector('.checkout').append(button)
     return button
   }
 
   function redirect(order) {
     const url = new URL(order.url)
-    if (url.origin !== providers[order.provider]) throw Error('invalid_provider')
+    if (url.origin !== providers[order.provider] || url.username || url.password) throw Error('invalid_provider')
     location.assign(url.href)
   }
 
@@ -57,7 +59,7 @@ const testCheckout = (() => {
       await run()
     } catch (error) {
       checkout.busy = false
-      if (error.message === 'in_progress' || error.message === 'unavailable_product') {
+      if (['in_progress', 'unavailable_product', 'payment_review'].includes(error.message)) {
         location.reload()
         return
       }
@@ -65,51 +67,119 @@ const testCheckout = (() => {
     }
   }
 
+  function renewalTerms(cost) {
+    const terms = t(
+      '我同意每 30 天自动扣款 RM ' + cost + '。可在庄园月卡中随时取消，已付权益保留至到期。',
+      'I agree to pay RM ' + cost + ' every 30 days until I cancel. Cancel anytime in Farm Club and keep paid access until it expires.',
+    )
+    return `<label><input type="checkbox" data-renewal><span>${terms}</span></label>`
+  }
+
+  function confirmRenewal() {
+    const consent = $('body').querySelector('[data-renewal]')
+    if (!consent) return
+    const buttons = $('body').querySelectorAll('[data-provider]')
+    function update() {
+      for (const button of buttons) button.disabled = !consent.checked
+    }
+    consent.onchange = update
+    update()
+  }
+
   function open(id) {
-    if (!checkout) return
+    if (!checkout || checkout.onHold) return
     if (checkout.result) return receipt(checkout.result)
+    const recurring = id === 'member'
+    const methods = recurring ? checkout.subscriptions : checkout.methods
+    if (!methods?.length || (id === 'gift' && !sandbox)) return
 
     const pack = gemPacks.find(item => item.id === id)
     const cost = pack ? pack.price.toFixed(2) : farmClub.offers[id][2]
-    show(t('测试支付', 'Test payment'), `
-      <strong>${productName(id)} · RM ${cost}</strong>
-      <div>${t('仅使用测试账号或测试卡，不会真实扣款。', 'Use a test card or sandbox account. No real charges.')}</div>`)
+    const warning = sandbox ? t('仅使用测试账号或测试卡，不会真实扣款。', 'Use a test card or sandbox account. No real charges.') : ''
+    const offer = recurring ? productName(id) : productName(id) + ' · RM ' + cost
+    const season = id === 'pass' ? t('仅解锁本赛季的高级奖励。', 'Premium rewards for this season only.') : ''
+    show(sandbox ? t('测试支付', 'Test payment') : t('确认购买', 'Confirm purchase'), `
+      <strong>${offer}</strong>
+      ${season ? '<div>' + season + '</div>' : ''}
+      ${warning ? '<div>' + warning + '</div>' : ''}
+      ${recurring ? renewalTerms(cost) : ''}`)
 
-    for (const provider of checkout.methods) {
-      const label = provider === 'stripe' ? t('银行卡 · Stripe', 'Bank card · Stripe') : 'PayPal'
+    for (const provider of methods) {
+      const label = provider === 'stripe' ? t('银行卡 · Stripe', 'Bank card · Stripe') : t('PayPal · 马来西亚', 'PayPal · Malaysia')
       const button = action(label, async () => {
-        const order = await checkout.request({ action: 'start', product: id, provider })
+        const order = await checkout.request({ action: recurring ? 'subscribe' : 'start', product: id, provider })
         if (order.status === 'open') return redirect(order)
         checkout.busy = false
         receipt(order)
       })
       button.dataset.provider = provider
     }
+    confirmRenewal()
+  }
+
+  function date(at) {
+    return new Date(at).toLocaleString(t('zh-CN', 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' })
+  }
+
+  function stopRenewal() {
+    const club = checkout?.club
+    if (!club || club.renewal === 'stopped') return
+    const until = club.paidUntil > gameTime()
+      ? t('已付权益保留至 ', 'You keep access until ') + date(club.paidUntil) + t('。', '.')
+      : t('将停止自动续费。', 'This stops future renewals.')
+    show(t('取消自动续费？', 'Cancel renewal?'), until)
+    action(t('确认取消续费', 'Cancel renewal'), async () => {
+      await checkout.request({ action: 'cancelRenewal', id: club.id })
+      history.replaceState(null, '', '/#membership')
+      location.reload()
+    })
+    action(t('保留自动续费', 'Keep renewal'), null, true)
   }
 
   function receipt(order) {
     const { status, product, id } = order
     const messages = {
-      paid: t('测试购买成功', 'Test purchase complete'),
-      cancelled: t('测试支付已取消', 'Test payment cancelled'),
-      open: t('测试支付未完成', 'Unfinished test payment'),
-      pending: t('正在确认测试支付', 'Test payment pending'),
-      unavailable: t('无法连接测试支付平台', 'Test checkout unavailable'),
-      review: t('权益已过期或已领取，未重复发放。', 'Offer expired or already claimed. No rewards added.'),
+      paid: sandbox ? t('测试购买成功', 'Test purchase complete') : t('购买成功', 'Purchase complete'),
+      cancelled: sandbox ? t('测试支付已取消', 'Test payment cancelled') : t('已取消支付', 'Payment cancelled'),
+      open: sandbox ? t('测试支付未完成', 'Unfinished test payment') : t('支付未完成', 'Unfinished payment'),
+      pending: sandbox ? t('正在确认测试支付', 'Test payment pending') : t('正在确认支付', 'Payment pending'),
+      unavailable: sandbox ? t('无法连接测试支付平台', 'Test checkout unavailable') : t('暂时无法支付', 'Checkout unavailable'),
+      review: t('支付待审核，未发放奖励', 'Payment under review'),
+      not_found: t('请使用下单的账号登录', 'Sign in to the account used at checkout'),
+      ineligible: t('仅限马来西亚 PayPal 账号', 'Use a Malaysian PayPal account'),
+      season_ending: t('本季即将结束', 'Season ending soon'),
     }
     const provider = order.provider === 'stripe' ? 'Stripe' : 'PayPal'
     const detail = product ? productName(product) + ' · RM ' + (order.sen / 100).toFixed(2) + ' · ' + provider : ''
     const bonus = order.first ? t('赠送金冠小鸡', 'Royal Chick added') : ''
-    show(messages[status], `<div data-receipt>${detail}</div>${bonus}`)
-    if (['paid', 'cancelled', 'review'].includes(status)) {
+    const terms = order.recurring && status === 'open' ? renewalTerms((order.sen / 100).toFixed(2)) : ''
+    let extra = status === 'review' ? t('订单 ', 'Order ') + id : ''
+    if (status === 'season_ending') {
+      extra = t('本赛季最后 30 分钟无法使用银行卡购买。', 'Card checkout closes 30 minutes before the season ends.')
+    }
+    show(messages[status], `<div data-receipt>${detail}</div>${bonus}${terms}<div>${extra}</div>`)
+    if (['paid', 'cancelled', 'review', 'ineligible', 'not_found', 'season_ending'].includes(status)) {
       checkout.result = null
       return
     }
 
     checkout.result = order
     const path = id ? '/?checkout=' + encodeURIComponent(id) : '/'
-    if (status === 'open') action(t('继续支付', 'Resume checkout'), () => redirect(order))
-    action(t('查看支付状态', 'Check payment'), () => location.replace(path), status === 'open')
+    if (status === 'open' && !checkout.onHold) {
+      const resume = action(t('继续支付', 'Resume checkout'), () => redirect(order))
+      resume.dataset.provider = order.provider
+      confirmRenewal()
+    }
+    const check = () => id ? location.replace(path) : location.reload()
+    action(t('查看支付状态', 'Check payment'), check, status === 'open')
+    if (status === 'pending' && checkout.club?.id === id && checkout.club.renewal !== 'stopped') {
+      checkout.result = null
+      const manage = action(t('管理庄园月卡', 'Manage Farm Club'), null, true)
+      manage.onclick = () => {
+        closeModal()
+        clubPanel.open('member', 'topup')
+      }
+    }
     if (id && status !== 'pending') {
       action(t('取消支付', 'Cancel checkout'), () => location.replace(path + '&cancel=1'), true)
     }
@@ -126,5 +196,5 @@ const testCheckout = (() => {
     receipt(checkout.result)
   }
 
-  return { open, landing, ledger }
+  return { open, landing, ledger, date, stopRenewal }
 })()

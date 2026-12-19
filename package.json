@@ -16,14 +16,14 @@
     "test": "npm run build && node scripts/firebase.cjs emulators:exec --only auth,firestore --project demo-wonder-farm-test \"node --test --test-concurrency=1 tests/*.test.cjs\""
   },
   "dependencies": {
-    "firebase-admin": "^14.7.0"
+    "@paypal/paypal-server-sdk": "^2.5.0",
+    "firebase-admin": "^14.7.0",
+    "stripe": "^23.4.0"
   },
   "devDependencies": {
-    "@paypal/paypal-server-sdk": "^2.5.0",
     "cross-spawn": "^7.1.2",
     "esbuild": "^0.28.2",
-    "firebase-tools": "^16.0.1",
-    "stripe": "^23.4.0"
+    "firebase-tools": "^16.0.1"
   },
   "overrides": {
     "firebase-admin": {

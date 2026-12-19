@@ -65,7 +65,9 @@ The game saves a reservation to Firestore before sending a trade. The server che
 
 Online players can earn gems, spend them on outfits, and collect rewards from the free Harvest Pass. Existing purchases, membership benefits and premium rewards remain valid until their usual expiry. New simulated top-ups, starter gifts, memberships and premium upgrades are disabled online.
 
-Developers can [test Stripe Checkout and PayPal Sandbox in MYR](docs/payments.md) with the local Firebase emulators. Test purchases only affect that local farm. The hosted game has no payment routes enabled.
+Developers can [test Stripe Checkout and PayPal Sandbox in MYR](docs/payments.md) with the local Firebase emulators. Test purchases only affect that local farm.
+
+**Real payments default to off.** The [production setup guide](docs/production-payments.md) covers provider activation, webhook verification, Cloud Run secrets and pausing sales. When explicitly enabled, the hosted shop offers gem packs, the current Harvest Pass and Farm Club at RM 12.90 every 30 days. Players must agree to auto-renewal and can cancel from Farm Club while keeping paid access. Existing one-time memberships never convert automatically.
 
 Downloaded offline games still include the following simulated RM offers. Offline copies never send payment requests or renew a purchase automatically.
 

@@ -292,9 +292,13 @@ const market = (() => {
   const packs = gemPacks
   const sections = { shop: '精选装扮', owned: '我的装扮', topup: '模拟充值', ledger: '收支明细' }
   const online = Boolean(globalThis.farmCloud)
-  const sandbox = Boolean(globalThis.farmCloud?.checkout)
-  if (online && !sandbox) delete sections.topup
-  const topupTitle = () => sandbox ? labelOf('测试充值', 'Test top-up') : sections.topup
+  const checkout = globalThis.farmCloud?.checkout
+  const sandbox = checkout && checkout.sandbox !== false
+  if (online && !checkout?.methods.length) delete sections.topup
+  function topupTitle() {
+    if (!online) return sections.topup
+    return sandbox ? labelOf('测试充值', 'Test top-up') : labelOf('充值', 'Top up')
+  }
   const wallet = (s.market ??= { gems: 0, owned: [], wear: { pet: '', fx: '' }, records: [] })
   const mall = $('mall'),
     trade = $('trade'),
@@ -415,11 +419,12 @@ const market = (() => {
     }
     if (recharge) {
       caption = topupTitle()
-      sub = first ? '首充任意档位，赠金冠小鸡。' : '钻石仅用于本地游戏。'
+      sub = first ? '首充任意档位，赠金冠小鸡。' : labelOf('钻石仅限游戏内使用。', 'Gems are for this game only.')
     }
     const warning = sandbox ? labelOf('不会真实扣款', 'No real charges') : '仅供体验 · 不会真实扣款'
+    const notice = !online || sandbox ? `<b class="noPay">${warning}</b>` : ''
     return `<div class="mallHero ${tab}"><div class="heroCopy"><h3>${caption}</h3>
-  <p>${sub}</p>${recharge ? `<b class="noPay">${warning}</b>` : `<button class="mallButton gold" data-m="${act}">${button} <i>›</i></button>`}</div>
+  <p>${sub}</p>${recharge ? notice : `<button class="mallButton gold" data-m="${act}">${button} <i>›</i></button>`}</div>
   <div class="heroPet">${product(icon)}</div>
   <canvas class="heroArt" width="194" height="84" data-hero="${tab}" aria-hidden="true"></canvas></div>`
   }
@@ -432,9 +437,9 @@ const market = (() => {
  <span class="price ${using(id) ? 'worn' : ''}">${state || gem + num(cost)}</span></span></button>`
   }
   function packCard({ price, base, gift, name }, i) {
-    const cost = sandbox ? 'RM ' + price.toFixed(2) : '模拟 RM ' + price
-    const description = sandbox
-      ? labelOf(`测试充值 ${cost}，获得 ${base + gift} 钻石`, `Test ${cost} for ${base + gift} gems`)
+    const cost = online ? 'RM ' + price.toFixed(2) : '模拟 RM ' + price
+    const description = online
+      ? labelOf(`${cost}，获得 ${base + gift} 钻石`, `${cost} for ${base + gift} gems`)
       : `模拟充值 RM ${price}，获得 ${base + gift} 钻石`
 
     return `<button class="packCard pack${i}" data-m="pack:${i}" aria-label="${description}">
@@ -453,7 +458,7 @@ const market = (() => {
     const rows = wallet.records
       .map(record => {
         const { at, type, i, delta, balance, currency } = record
-        if (type === 'sandbox') return testCheckout.ledger(record, diamonds(1))
+        if (type === 'sandbox' || type === 'purchase') return farmCheckout.ledger(record, diamonds(1))
         if (type.startsWith('club-')) return clubPanel.ledger(at, type, delta, balance)
         const incoming = type === 'topup' || type === 'first'
         const earned = type === 'daily' || type === 'quest' || type === 'pasture'
@@ -483,7 +488,13 @@ const market = (() => {
   }
   function contents() {
     if (tab === 'ledger') return ledger()
-    if (tab === 'topup') return hero() + clubPanel.promos() + `<div class="packGrid">${packs.map(packCard).join('')}</div>`
+    if (tab === 'topup') {
+      if (checkout?.onHold) {
+        const message = labelOf('订单审核中，已暂停新购买。', 'New purchases are paused while a payment is under review.')
+        return `<p class="cbCopy" data-intl-ignore>${message}</p>` + clubPanel.promos()
+      }
+      return hero() + clubPanel.promos() + `<div class="packGrid">${packs.map(packCard).join('')}</div>`
+    }
     const items = tab === 'shop' ? Object.keys(goods).filter((id) => goods[id].cost) : wallet.owned
     return (
       (tab === 'shop' ? clubPanel.promos() : hero() + clubPanel.wardrobeLink()) +
@@ -565,7 +576,7 @@ const market = (() => {
           : '　·　还差 ' + num(item.cost - wallet.gems) + ' 钻石')
     let cta = mine ? (worn ? '卸下装扮' : '使用装扮') : '购买并使用'
     if (!mine && !enough) {
-      cta = sandbox ? topupTitle() : online ? labelOf('钻石不足', 'Not enough gems') : '去模拟充值'
+      cta = online ? (sections.topup ? topupTitle() : labelOf('钻石不足', 'Not enough gems')) : '去模拟充值'
     }
     const action = mine ? 'wear' : enough ? 'buy' : 'fund'
     openTrade(
@@ -620,7 +631,7 @@ const market = (() => {
     )
   }
   function askPack(i) {
-    if (sandbox) return testCheckout.open(packs[i].id)
+    if (checkout) return farmCheckout.open(packs[i].id)
     if (online) return
     const { base, gift, price, name } = packs[i]
     pending = i
