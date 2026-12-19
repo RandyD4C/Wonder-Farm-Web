@@ -3,13 +3,46 @@ function writeId() {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
+// Settle a provider return before reading the farm. The server also checks
+// unfinished orders after a closed tab or lost redirect.
+async function restoreCheckout(methods, request) {
+  const checkout = {
+    methods,
+    request: command => request(command, '/api/payments'),
+  }
+  const url = new URL(location.href)
+  const id = url.searchParams.get('checkout')
+  const cancel = url.searchParams.get('cancel') === '1'
+
+  if (id) {
+    for (const key of ['checkout', 'cancel', 'token', 'PayerID']) url.searchParams.delete(key)
+    history.replaceState(history.state, '', url)
+  }
+
+  try {
+    const action = cancel ? 'cancel' : 'check'
+    checkout.result = await checkout.request(id ? { action, id } : { action: 'check' })
+  } catch {
+    checkout.result = { status: 'unavailable' }
+  }
+
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && checkout.busy) location.reload()
+  })
+  return checkout
+}
+
 // Keep one retryable request and coalesce subsequent saves. A lost response
 // must never cause the next change to be sent against the wrong version.
-export async function openFarm(user, projectId) {
+export async function openFarm(user, projectId, methods = []) {
   const key = 'wonder-farm:' + projectId + ':' + user.uid
   const pendingKey = key + ':pending'
+  const checkout = methods.length ? await restoreCheckout(methods, request) : null
   const initial = await request({ action: 'load', offset: new Date().getTimezoneOffset() })
-  if (!initial.wallet || !initial.rolls || !Number.isSafeInteger(initial.clock)) throw Error('unavailable')
+  if (!initial.wallet || !initial.rolls || !Number.isSafeInteger(initial.clock)) {
+    throw Error('incompatible_server')
+  }
+
   const opened = Date.now()
   const events = []
   let currentTime
@@ -34,17 +67,17 @@ export async function openFarm(user, projectId) {
   let timer
   let state = 'saved'
 
-  async function request(command) {
+  async function request(command, route = command.action === 'save' ? '/api/save' : '/api/farm') {
     const token = await user.getIdToken()
     const body = JSON.stringify(command)
-    const response = await fetch(command.action === 'save' ? '/api/save' : '/api/farm', {
+    const response = await fetch(route, {
       method: 'POST',
       mode: 'same-origin',
       redirect: 'error',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body,
       keepalive: document.hidden && new Blob([body]).size < 60000,
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(route === '/api/payments' ? 30000 : 15000),
     })
     if (response.status === 413) throw Error('too_large')
     const result = await response.json()
@@ -171,7 +204,7 @@ export async function openFarm(user, projectId) {
   }
 
   const session = {
-    key, progress, stage, flush, command, record, now,
+    key, progress, stage, flush, command, record, now, checkout,
     start: initial.start, rolls: initial.rolls, wallet: initial.wallet,
     diveFrame(lane, dt) {
       if (events.at(-1)?.[1] !== 'dive') record('dive', [])
@@ -181,7 +214,7 @@ export async function openFarm(user, projectId) {
     },
     day: () => Math.floor((now() - initial.offset * 60000) / 86400000),
     get paused() {
-      return (state !== 'saving' && state !== 'saved') || session.approving
+      return (state !== 'saving' && state !== 'saved') || session.approving || Boolean(checkout?.busy)
     },
     get approving() {
       return [writing, queued].some(save => save && (

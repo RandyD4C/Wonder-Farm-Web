@@ -11,6 +11,7 @@
     "deploy:web": "npm run build && node scripts/deploy.cjs web",
     "deploy:server": "node scripts/deploy.cjs server",
     "start": "node server.cjs",
+    "predev": "node scripts/check-dev.cjs",
     "dev": "npm run build && node scripts/firebase.cjs emulators:exec --only auth,firestore --project demo-wonder-farm --import=.emulator-data --export-on-exit=.emulator-data \"node server.cjs --dev\"",
     "test": "npm run build && node scripts/firebase.cjs emulators:exec --only auth,firestore --project demo-wonder-farm-test \"node --test --test-concurrency=1 tests/*.test.cjs\""
   },
@@ -18,9 +19,11 @@
     "firebase-admin": "^14.7.0"
   },
   "devDependencies": {
+    "@paypal/paypal-server-sdk": "^2.5.0",
     "cross-spawn": "^7.1.2",
     "esbuild": "^0.28.2",
-    "firebase-tools": "^16.0.1"
+    "firebase-tools": "^16.0.1",
+    "stripe": "^23.4.0"
   },
   "overrides": {
     "firebase-admin": {

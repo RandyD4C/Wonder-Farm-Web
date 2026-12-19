@@ -12,7 +12,7 @@ function json(res, status, data) {
   res.end(JSON.stringify(data))
 }
 
-async function readCommand(req, maxBody) {
+async function readBody(req, maxBody) {
   if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) throw new ApiError()
   if (Number(req.headers['content-length']) > maxBody) throw new ApiError('limit', 413)
   const chunks = []
@@ -22,9 +22,14 @@ async function readCommand(req, maxBody) {
     if (size > maxBody) throw new ApiError('limit', 413)
     chunks.push(chunk)
   }
+  return Buffer.concat(chunks)
+}
+
+async function readCommand(req, maxBody) {
+  const body = await readBody(req, maxBody)
   let command
   try {
-    command = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    command = JSON.parse(body.toString('utf8'))
   } catch {
     throw new ApiError()
   }
@@ -50,10 +55,27 @@ async function serveGame(req, res, route) {
   res.end(req.method === 'HEAD' ? undefined : data)
 }
 
-function createFarmServer() {
+function localCheckout(req) {
+  const port = req.socket.localPort
+  const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+  return local && ['127.0.0.1:' + port, 'localhost:' + port, '[::1]:' + port].includes(req.headers.host)
+}
+
+function createFarmServer(providers) {
   const { auth, db, config } = firebase()
   const gameOrigin = process.env.GAME_ORIGIN
   const store = openStore(db)
+  let payments
+  const local = host => /^(127\.0\.0\.1|localhost|\[::1\]):\d+$/.test(host)
+  if (!gameOrigin && local(config.emulator) && local(process.env.FIRESTORE_EMULATOR_HOST)) {
+    if (!providers && process.argv.includes('--dev')) {
+      providers = require('./server/sandbox/providers.cjs').localProviders()
+    }
+    if (providers && Object.keys(providers).length) {
+      const { openPayments } = require('./server/sandbox/orders.cjs')
+      payments = openPayments(db, store.paymentFarm, providers)
+    }
+  }
   const requests = new Map()
   let reset = Date.now() + 60000
   const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000 }, async (req, res) => {
@@ -62,8 +84,19 @@ function createFarmServer() {
     res.setHeader('Referrer-Policy', 'no-referrer')
     try {
       const route = req.url.split('?')[0]
-      if (route === '/api/config' && req.method === 'GET') return json(res, 200, config)
-      if (route !== '/api/farm' && route !== '/api/save') return await serveGame(req, res, route)
+      const sandbox = payments && localCheckout(req)
+      const checkout = sandbox && route === '/api/payments'
+      if (sandbox && providers.stripe?.notification && route === '/api/payments/stripe') {
+        if (req.method !== 'POST') throw new ApiError('invalid', 405)
+        const body = await readBody(req, 256 * 1024)
+        const session = providers.stripe.notification(body, req.headers['stripe-signature'])
+        if (session) await payments.notifyStripe(session)
+        return json(res, 200, { received: true })
+      }
+      if (route === '/api/config' && req.method === 'GET') {
+        return json(res, 200, sandbox ? { ...config, payments: Object.keys(providers) } : config)
+      }
+      if (route !== '/api/farm' && route !== '/api/save' && !checkout) return await serveGame(req, res, route)
 
       const { origin, host, authorization } = req.headers
       // Firebase Hosting can forward the request with Cloud Run's internal Host.
@@ -96,6 +129,10 @@ function createFarmServer() {
       const saving = route === '/api/save'
       const command = await readCommand(req, saving ? 4 * 1024 * 1024 : 2048)
       if ((command.action === 'save') !== saving) throw new ApiError()
+
+      if (checkout) {
+        return json(res, 200, await payments.execute(user.uid, command, 'http://' + host))
+      }
 
       json(res, 200, await store.execute(user.uid, command))
     } catch (err) {

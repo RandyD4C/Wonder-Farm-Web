@@ -56,12 +56,17 @@ function showPanel() {
   document.title = t('奇迹庄园', 'Wonder Farm')
 }
 
-function unavailable(auth) {
+function unavailable(auth, error) {
+  const message = auth?.emulatorConfig && error?.message === 'incompatible_server'
+    ? t('本地服务器版本过旧。请在原终端按回车，等待导出完成，再运行 npm.cmd run dev 并重试。',
+      'The local server needs an update. Press Enter in its terminal, wait for Export complete, then run npm.cmd run dev and retry.')
+    : t('无法加载庄园，请检查网络和浏览器存储后重试。',
+      'Couldn’t load your farm. Check your connection and browser storage.')
+
   showPanel()
   panel.innerHTML = `
     <h1>${document.title}</h1>
-    <p role="alert">${t('无法加载庄园，请检查网络和浏览器存储后重试。',
-      'Couldn’t load your farm. Check your connection and browser storage.')}</p>
+    <p role="alert">${message}</p>
     <button class="mainbtn">${t('重试', 'Retry')}</button>
     ${auth?.currentUser ? '<button class="accountLink">' + t('退出登录', 'Sign out') + '</button>' : ''}`
   panel.querySelector('.mainbtn').onclick = () => location.reload()
@@ -164,7 +169,7 @@ function launchGame() {
 async function boot() {
   const response = await fetch('/api/config', { mode: 'same-origin', redirect: 'error' })
   if (!response.ok) throw Error('config')
-  const { emulator, ...config } = await response.json()
+  const { emulator, payments, ...config } = await response.json()
   const auth = getAuth(initializeApp(config))
   if (emulator) connectAuthEmulator(auth, 'http://' + emulator, { disableWarnings: true })
 
@@ -183,7 +188,7 @@ async function boot() {
     panel.replaceChildren()
     loading.classList.remove('accountOpen')
     try {
-      const session = await openFarm(user, config.projectId)
+      const session = await openFarm(user, config.projectId, emulator ? payments : undefined)
       if (auth.currentUser?.uid !== owner) return
 
       session.language = language
@@ -194,8 +199,8 @@ async function boot() {
       }
       window.farmCloud = session
       launchGame()
-    } catch {
-      unavailable(auth)
+    } catch (error) {
+      unavailable(auth, error)
     }
   })
 }

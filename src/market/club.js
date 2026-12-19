@@ -44,12 +44,12 @@ const farmClub = (() => {
   }
   const frame = () => ({ frameGold: 'gold', frameMint: 'mint', frameCosmos: 'cosmos' })[worn('frame')] || ''
   const actionAllowed = () => !staleBook && !olderJournal()
-  function canBuy(id) {
-    if (globalThis.farmCloud) return false
+  function eligible(id) {
     if (id === 'gift') return !state.gift
     if (id === 'member') return !active()
     return id === 'pass' && !state.season.premium && seasonDays() > 0
   }
+  const canBuy = id => !globalThis.farmCloud && eligible(id)
   function setOutfit(id) {
     const slot = items[id][2]
     state.wear[slot] = id
@@ -69,11 +69,9 @@ const farmClub = (() => {
     commit()
     return true
   }
-  function purchase(id, expectedSeason) {
-    if (!actionAllowed() || !canBuy(id)) return false
-    if (id === 'pass' && expectedSeason !== state.season.number) return false
-    const first = !s.market.owned.includes('chick')
-    if (first) s.market.owned.push('chick')
+  // Used by the offline shop and the server's confirmed receipt handler.
+  // The cloud save API never accepts a purchase as a player action.
+  function grant(id) {
     if (id === 'gift') state.gift = true
     if (id === 'member') state.month = { end: today() + 30, claimed: -1 }
     if (id === 'pass') state.season.premium = true
@@ -82,6 +80,12 @@ const farmClub = (() => {
       if (id === 'gift') state.owned.push(item)
       setOutfit(item)
     }
+  }
+  function purchase(id, expectedSeason) {
+    if (!actionAllowed() || !canBuy(id)) return false
+    if (id === 'pass' && expectedSeason !== state.season.number) return false
+    if (!s.market.owned.includes('chick')) s.market.owned.push('chick')
+    grant(id)
     commit('club-' + id, id === 'gift' ? 100 : 0)
     return true
   }
@@ -171,7 +175,7 @@ const farmClub = (() => {
   }
   s.records.forEach(remember)
   return {
-    state, offers, items, name, available, worn, frame, equip, purchase, canBuy, active, ready, remaining,
+    state, offers, items, name, available, worn, frame, equip, purchase, canBuy, eligible, grant, active, ready, remaining,
     daily, tick, seasonDays, level, reward, readyLoot, claim, gain,
     planted: () => gain(2), produced: () => gain(15),
     harvest(record) { remember(record); gain(8) },

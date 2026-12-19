@@ -4,7 +4,7 @@ const clubPanel = (() => {
   const tabs = ['gift', 'member', 'pass', 'closet']
   const online = Boolean(globalThis.farmCloud)
   function visibleTabs() {
-    if (!online) return tabs
+    if (!online || cloudFarm.checkout) return tabs
     return tabs.filter(id => {
       if (id === 'gift') return state.gift
       if (id === 'member') return club.active()
@@ -84,6 +84,7 @@ const clubPanel = (() => {
     return `<div class="cbPrizes">${ids(id).map((item) => mini(item)).join('')}</div>`
   }
   function goBuy(id) {
+    if (cloudFarm?.checkout) return button('pay', t('测试购买', 'Test purchase') + ' · ' + price(id), 'buy')
     if (online) return ''
     return button('ask',t('模拟购买','Simulate')+' · '+price(id),'buy')
   }
@@ -131,7 +132,7 @@ const clubPanel = (() => {
         <strong>${t('高级','Plus')}</strong>${levels.map(n=>prize(n,true)).join('')}
       </div>
       <div class="cbActions">${paid ? button('closet',t('高级已开 · 装扮','Premium · Outfits')) :
-        online ? '' : button('ask',t('模拟解锁高级','Demo upgrade')+'<br>'+price('pass'),'buy')}
+        online ? goBuy('pass') : button('ask',t('模拟解锁高级','Demo upgrade')+'<br>'+price('pass'),'buy')}
       ${button('claim',qty ? t('领取 '+qty+' 份奖励',qty === 1 ? 'Claim 1 reward' : 'Claim '+qty+' rewards') : t('暂无可领','Up to date'),'accept',!qty)}</div>`
   }
   function closet() {
@@ -209,6 +210,7 @@ const clubPanel = (() => {
     if (tabs.includes(cmd)) return open(cmd)
     if (club.tick() || seasonNumber !== state.season.number) return open(page)
     message = ''
+    if (cmd === 'pay' && cloudFarm?.checkout && club.eligible(page)) return testCheckout.open(page)
     if (cmd === 'back') step = ''
     if (cmd === 'help') step = 'help'
     if (cmd === 'ask' && club.canBuy(page)) step = 'confirm'

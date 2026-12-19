@@ -289,15 +289,12 @@ const market = (() => {
   }
 
   const goods = outfits
-  const packs = [
-    { price: 6, base: 60, gift: 0, name: '一捧钻石' },
-    { price: 18, base: 180, gift: 20, name: '旅行小袋' },
-    { price: 30, base: 300, gift: 60, name: '满载木箱' },
-    { price: 68, base: 680, gift: 200, name: '星冠宝藏' },
-  ]
+  const packs = gemPacks
   const sections = { shop: '精选装扮', owned: '我的装扮', topup: '模拟充值', ledger: '收支明细' }
   const online = Boolean(globalThis.farmCloud)
-  if (online) delete sections.topup
+  const sandbox = Boolean(globalThis.farmCloud?.checkout)
+  if (online && !sandbox) delete sections.topup
+  const topupTitle = () => sandbox ? labelOf('测试充值', 'Test top-up') : sections.topup
   const wallet = (s.market ??= { gems: 0, owned: [], wear: { pet: '', fx: '' }, records: [] })
   const mall = $('mall'),
     trade = $('trade'),
@@ -322,7 +319,7 @@ const market = (() => {
     door.title = '云朵商城 · ' + num(gems) + ' 钻石'
     if (online && mall.open) {
       const balance = mall.querySelector('.mallWallet')
-      balance?.setAttribute('aria-label', '余额 ' + num(gems) + ' 钻石')
+      balance?.setAttribute('aria-label', balanceLabel(gems))
     }
   }
   function draw(t) {
@@ -417,11 +414,12 @@ const market = (() => {
       icon = wallet.wear.pet || 'cat'
     }
     if (recharge) {
-      caption = '模拟充值'
+      caption = topupTitle()
       sub = first ? '首充任意档位，赠金冠小鸡。' : '钻石仅用于本地游戏。'
     }
+    const warning = sandbox ? labelOf('不会真实扣款', 'No real charges') : '仅供体验 · 不会真实扣款'
     return `<div class="mallHero ${tab}"><div class="heroCopy"><h3>${caption}</h3>
-  <p>${sub}</p>${recharge ? '<b class="noPay">仅供体验 · 不会真实扣款</b>' : `<button class="mallButton gold" data-m="${act}">${button} <i>›</i></button>`}</div>
+  <p>${sub}</p>${recharge ? `<b class="noPay">${warning}</b>` : `<button class="mallButton gold" data-m="${act}">${button} <i>›</i></button>`}</div>
   <div class="heroPet">${product(icon)}</div>
   <canvas class="heroArt" width="194" height="84" data-hero="${tab}" aria-hidden="true"></canvas></div>`
   }
@@ -434,11 +432,16 @@ const market = (() => {
  <span class="price ${using(id) ? 'worn' : ''}">${state || gem + num(cost)}</span></span></button>`
   }
   function packCard({ price, base, gift, name }, i) {
-    return `<button class="packCard pack${i}" data-m="pack:${i}" aria-label="模拟充值 RM ${price}，获得 ${base + gift} 钻石">
+    const cost = sandbox ? 'RM ' + price.toFixed(2) : '模拟 RM ' + price
+    const description = sandbox
+      ? labelOf(`测试充值 ${cost}，获得 ${base + gift} 钻石`, `Test ${cost} for ${base + gift} gems`)
+      : `模拟充值 RM ${price}，获得 ${base + gift} 钻石`
+
+    return `<button class="packCard pack${i}" data-m="pack:${i}" aria-label="${description}">
  <strong>${name}</strong>${diamonds(i + 1)}
  <span class="packSum">${num(base + gift)} <small>钻石</small></span>
  <small>${gift ? base + ' ＋ 赠 ' + gift : '基础档'}</small>
- <span class="mallButton mint">模拟 RM ${price}</span></button>`
+ <span class="mallButton mint">${cost}</span></button>`
   }
   function emptyList(history) {
     if (online && history) return '<div class="emptyShop">暂无收支记录</div>'
@@ -448,7 +451,9 @@ const market = (() => {
   }
   function ledger() {
     const rows = wallet.records
-      .map(({ at, type, i, delta, balance, currency }) => {
+      .map(record => {
+        const { at, type, i, delta, balance, currency } = record
+        if (type === 'sandbox') return testCheckout.ledger(record, diamonds(1))
         if (type.startsWith('club-')) return clubPanel.ledger(at, type, delta, balance)
         const incoming = type === 'topup' || type === 'first'
         const earned = type === 'daily' || type === 'quest' || type === 'pasture'
@@ -472,7 +477,9 @@ const market = (() => {
    <div class="${incoming || earned ? 'income' : 'outgo'}"><b>${delta > 0 ? '+' : ''}${num(delta)} 钻石</b><small>余额 ${num(balance)}</small></div></div>`
       })
       .join('')
-    return `<div class="ledgerTitle"><span>当前余额　<b>${walletBalance('gems')} 钻石</b></span><small>仅记录最近 80 笔</small></div>${rows || emptyList(true)}`
+    return `<div class="ledgerTitle">
+      <span data-intl-ignore>${labelOf('当前余额', 'Balance')} <b>${walletBalance('gems')} ${labelOf('钻石', 'gems')}</b></span>
+      <small>仅记录最近 80 笔</small></div>${rows || emptyList(true)}`
   }
   function contents() {
     if (tab === 'ledger') return ledger()
@@ -483,21 +490,36 @@ const market = (() => {
       (items.length ? `<div class="mallGrid">${items.map(card).join('')}</div>` : emptyList(false))
     )
   }
+  function balanceLabel(gems) {
+    const balance = labelOf('余额 ' + num(gems) + ' 钻石', 'Balance ' + num(gems) + ' gems')
+    return sections.topup ? balance + ' · ' + topupTitle() : balance
+  }
+
+  function walletButton() {
+    const target = sections.topup ? 'topup' : 'ledger'
+    const amount = online ? cloudFarm.wallet.gems : wallet.gems
+    return `<button class="mallWallet" data-m="page:${target}" aria-label="${balanceLabel(amount)}">
+      ${gem}<b>${walletBalance('gems')}</b>${sections.topup ? '<i>+</i>' : ''}</button>`
+  }
+
+  function footer() {
+    if (tab === 'topup' || tab === 'ledger') return online ? '' : '本地模拟 · 不连接支付平台'
+    return tab === 'owned' ? '点击装扮即可使用或卸下' : '点击商品预览 · 三个场景通用'
+  }
+
   function page(dest, keep = false) {
     const pos = keep ? $('mallScroll')?.scrollTop || 0 : 0
-    tab = online && dest === 'topup' ? 'shop' : dest
+    tab = !sections.topup && dest === 'topup' ? 'shop' : dest
     if (!keep) returnItem = ''
     const tabs = Object.entries(sections)
-      .map(([id, title]) => `<button data-m="page:${id}" aria-pressed="${id === tab}">${title}</button>`)
+      .map(([id, title]) => `<button data-m="page:${id}" aria-pressed="${id === tab}">${id === 'topup' ? topupTitle() : title}</button>`)
       .join('')
     mall.innerHTML = `<div class="mallHead"><canvas data-stall="1" width="56" height="42" aria-hidden="true"></canvas><h2 id="mallName">云朵商城</h2>
-  ${online
-    ? `<button class="mallWallet" data-m="page:ledger" aria-label="余额 ${num(cloudFarm.wallet.gems)} 钻石">${gem}<b>${walletBalance('gems')}</b></button>`
-    : `<button class="mallWallet" data-m="page:topup" aria-label="余额 ${num(wallet.gems)} 钻石，模拟充值">${gem}<b>${num(wallet.gems)}</b><i>+</i></button>`}
+  ${walletButton()}
   ${cross('close', '关闭商城')}</div>
   <nav class="mallTabs" aria-label="商城分类">${tabs}</nav>
   <div id="mallScroll">${contents()}</div>
-  <div class="mallFoot">${returnItem ? `<button data-m="item:${returnItem}">‹ 返回${goods[returnItem].name}</button>` : ''}${online && tab === 'ledger' ? '' : tab === 'topup' || tab === 'ledger' ? '本地模拟 · 不连接支付平台' : tab === 'owned' ? '点击装扮即可使用或卸下' : '点击商品预览 · 三个场景通用'}</div>`
+  <div class="mallFoot">${returnItem ? `<button data-m="item:${returnItem}">‹ 返回${goods[returnItem].name}</button>` : ''}${footer()}</div>`
     art(mall, sceneClock(performance.now()))
     clubPanel.paint(performance.now(), true)
     if (!mall.open) mall.showModal()
@@ -541,7 +563,10 @@ const market = (() => {
         (enough
           ? '　·　购买后剩 ' + num(wallet.gems - item.cost)
           : '　·　还差 ' + num(item.cost - wallet.gems) + ' 钻石')
-    let cta = mine ? (worn ? '卸下装扮' : '使用装扮') : enough ? '购买并使用' : online ? labelOf('钻石不足', 'Not enough gems') : '去模拟充值'
+    let cta = mine ? (worn ? '卸下装扮' : '使用装扮') : '购买并使用'
+    if (!mine && !enough) {
+      cta = sandbox ? topupTitle() : online ? labelOf('钻石不足', 'Not enough gems') : '去模拟充值'
+    }
     const action = mine ? 'wear' : enough ? 'buy' : 'fund'
     openTrade(
       '装扮预览',
@@ -549,7 +574,7 @@ const market = (() => {
  <span>${inTown ? '云海小镇' : grazing ? '云朵牧场' : '种植园'} · 实景预览</span></div>
  <div class="tradeProduct"><span class="mallFrame ${item.color}">${product(id)}</span><div><h3>${item.name} <small>${label(id)}</small></h3><p>${item.desc}</p></div></div>
  <div class="tradeMath">${mine ? '' : `<b>${gem}${item.cost}</b>`}${info}</div>
- <div class="tradeActions"><button class="mallButton" data-m="back">返回</button><button class="mallButton mint" data-m="${action}" ${online && action === 'fund' ? 'disabled' : ''}>${cta}</button></div>`,
+ <div class="tradeActions"><button class="mallButton" data-m="back">返回</button><button class="mallButton mint" data-m="${action}" ${!sections.topup && action === 'fund' ? 'disabled' : ''}>${cta}</button></div>`,
     )
   }
   async function purchase(buy) {
@@ -595,6 +620,7 @@ const market = (() => {
     )
   }
   function askPack(i) {
+    if (sandbox) return testCheckout.open(packs[i].id)
     if (online) return
     const { base, gift, price, name } = packs[i]
     pending = i

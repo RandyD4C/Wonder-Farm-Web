@@ -39,6 +39,8 @@ test('a server update starts independently of the website and checks the public 
   const api = path.join(dir, 'api')
   assert.equal(fs.existsSync(path.join(api, 'index.html')), false)
   assert.equal(fs.existsSync(path.join(api, 'Dockerfile')), true)
+  assert.equal(fs.existsSync(path.join(api, '.env.payments')), false)
+  assert.equal(fs.existsSync(path.join(api, 'server/sandbox')), false)
 
   const origin = 'https://wonder-farm.web.app'
   t.mock.property(process, 'env', {
@@ -50,12 +52,17 @@ test('a server update starts independently of the website and checks the public 
   })
 
   const { createFarmServer } = require(path.join(api, 'server.cjs'))
-  const server = createFarmServer()
+  const server = createFarmServer({ stripe: { notification: assert.fail } })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   t.after(() => server.close())
 
   const host = 'http://127.0.0.1:' + server.address().port
+  assert.equal((await (await fetch(host + '/api/config')).json()).payments, undefined)
+  for (const route of ['/api/payments', '/api/payments/stripe']) {
+    assert.equal((await fetch(host + route, { method: 'POST' })).status, 404)
+  }
+
   for (const route of ['/api/farm', '/api/save']) {
     const post = sender => fetch(host + route, { method: 'POST', headers: { Origin: sender } })
     assert.equal((await post(origin)).status, 401)

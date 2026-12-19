@@ -15,6 +15,7 @@ queueMicrotask(gardenStudio.land)
 queueMicrotask(playerBazaar.land)
 queueMicrotask(greenhouse.land)
 queueMicrotask(ultimateAlbum.land)
+queueMicrotask(testCheckout.landing)
 if (transferred) note('庄园已接回，点击「小镇」开启第一趟运输。', 3700)
 setInterval(() => {
   if (cloudFarm?.paused) return

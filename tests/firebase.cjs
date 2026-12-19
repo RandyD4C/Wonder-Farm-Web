@@ -77,8 +77,8 @@ async function legacy(key, profile, progress = {}) {
   return { id, version: 1, progress: farm }
 }
 
-async function start(t) {
-  const server = createFarmServer()
+async function start(t, providers) {
+  const server = createFarmServer(providers)
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   async function close() {

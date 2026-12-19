@@ -7,10 +7,10 @@ const vm = require('node:vm')
 const script = new vm.Script(readFileSync(join(__dirname, '../client/sync.js'), 'utf8')
   .replace('export async function', 'async function') + '\nopenFarm')
 
-function session() {
+function session(initial) {
   const saved = new Map()
   const requests = []
-  let remote = {
+  let remote = initial ?? {
     version: 0, progress: null, clock: Date.now(), offset: 0, rolls: {}, wallet: { cash: 160, gems: 0 },
   }
   let fail = false
@@ -46,6 +46,49 @@ function session() {
     interrupt(when) { fail = when },
   }
 }
+
+test('a pre-validation farm response requires a server update and leaves unsynced progress untouched', async () => {
+  const local = session({ id: 'FERN', version: 14, writeId: 'previous', progress: { cash: 160 } })
+  const pending = JSON.stringify({ version: 14, latest: { writeId: 'pending', progress: { cash: 280 } } })
+  local.saved.set('wonder-farm:test:owner:pending', pending)
+
+  await assert.rejects(local.open(), /incompatible_server/)
+  assert.equal(local.saved.get('wonder-farm:test:owner:pending'), pending)
+  assert.equal(local.requests.length, 0)
+})
+
+test('a checkout return opens the updated farm and keeps provider details out of the game API and URL', async () => {
+  const id = 'b4'.repeat(16)
+  const location = new URL('http://127.0.0.1:8000/?checkout=' + id + '&token=order&PayerID=buyer#farm')
+  let gems = 20
+  const open = script.runInNewContext({
+    AbortSignal, URL, location,
+    history: { replaceState(state, title, url) { location.href = url.href } },
+    window: { addEventListener() {} }, document: { hidden: false },
+    localStorage: { getItem: () => null },
+    async fetch(url, { headers, body }) {
+      assert.equal(headers.Authorization, 'Bearer owner')
+      const command = JSON.parse(body)
+      if (url === '/api/payments') {
+        assert.deepEqual(command, { action: 'check', id })
+        gems += 60
+        return { ok: true, json: () => ({ id, status: 'paid' }) }
+      }
+
+      assert.equal(url, '/api/farm')
+      assert.equal(command.action, 'load')
+      return { ok: true, json: () => ({
+        version: 2, clock: Date.now(), rolls: {}, wallet: { cash: 160, gems }, progress: { market: { gems } },
+      }) }
+    },
+  })
+
+  const farm = await open({ uid: 'test', getIdToken: () => 'owner' }, 'demo-test', ['paypal'])
+  assert.equal(location.href, 'http://127.0.0.1:8000/#farm')
+  assert.equal(farm.checkout.result.status, 'paid')
+  assert.equal(farm.wallet.gems, 80)
+  assert.equal(farm.progress.market.gems, 80)
+})
 
 test('pending coins remain unavailable until the successful response, even through a retry', async () => {
   const local = session()

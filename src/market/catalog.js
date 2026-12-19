@@ -1,3 +1,10 @@
+const gemPacks = [
+  { id: 'gems60', price: 6, base: 60, gift: 0, name: '一捧钻石' },
+  { id: 'gems200', price: 18, base: 180, gift: 20, name: '旅行小袋' },
+  { id: 'gems360', price: 30, base: 300, gift: 60, name: '满载木箱' },
+  { id: 'gems880', price: 68, base: 680, gift: 200, name: '星冠宝藏' },
+]
+
 const outfits = {
   cat: {
     name: '星披风猫',

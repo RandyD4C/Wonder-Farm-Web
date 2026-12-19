@@ -65,7 +65,9 @@ The game saves a reservation to Firestore before sending a trade. The server che
 
 Online players can earn gems, spend them on outfits, and collect rewards from the free Harvest Pass. Existing purchases, membership benefits and premium rewards remain valid until their usual expiry. New simulated top-ups, starter gifts, memberships and premium upgrades are disabled online.
 
-Downloaded offline games still include the following simulated RM offers. The game never sends payment requests or renews a purchase automatically.
+Developers can [test Stripe Checkout and PayPal Sandbox in MYR](docs/payments.md) with the local Firebase emulators. Test purchases only affect that local farm. The hosted game has no payment routes enabled.
+
+Downloaded offline games still include the following simulated RM offers. Offline copies never send payment requests or renew a purchase automatically.
 
 - **Starter gift** (RM 3.90) grants 100 gems and three permanent cosmetics once per save. Any first simulated purchase also grants the crowned chick.
 - **Farm Club** (RM 12.90) lasts 30 local calendar days including the purchase date. Claim 10 gems each day. Batch harvesting, sowing, optional auto-feed and the club outfits last until expiry. The helpers only use existing seeds or feed.
@@ -163,6 +165,8 @@ npm run dev
 
 For later sessions, just run `npm run dev`. Stop the game before reinstalling dependencies with `npm ci` or running `npm test`. A clean install replaces `node_modules` and can interrupt a running emulator's save export.
 
+If the game port is in use, `npm run dev` stops before rebuilding. To reload server changes or `.env.payments`, press **Enter** in the original Wonder Farm terminal, wait for **Export complete**, then run `npm.cmd run dev` in PowerShell. Refresh the page and use the same emulator account if prompted.
+
 <details>
 <summary>Use separate Node and Java installations for Wonder Farm</summary>
 
@@ -183,6 +187,8 @@ Open [Wonder Farm](http://127.0.0.1:8000). **Create account** registers a test e
 - Press Enter in the terminal and wait for **Export complete** before closing it. The next `npm run dev` imports accounts and progress from the ignored `.emulator-data/` directory. A forced shutdown can lose changes since the last export.
 - Use separate browser profiles to test two players or sign into the same account to switch devices. A connected Android device can use `adb reverse tcp:8000 tcp:8000` and `adb reverse tcp:9099 tcp:9099`, then open the same loopback URL.
 - `npm test` builds the sign-in bundle and runs the gameplay and API tests in a separate, disposable `demo-wonder-farm-test` project.
+
+For optional gem and membership purchases in the emulators, follow [Test payments locally](docs/payments.md). The automated payment tests run without provider accounts or network calls to Stripe or PayPal.
 
 ## Connect a live Firebase project
 
@@ -243,7 +249,7 @@ Every new Firebase account starts with a fresh farm. The game leaves the previou
 - [index.html](index.html) contains the page markup and lists the stylesheets and scripts in load order.
 - [styles/](styles/) contains shared and screen-specific CSS.
 - [src/main.js](src/main.js) starts the game and runs the update and rendering loops.
-- [src/market/](src/market/) handles cosmetics, simulated purchases, member tools and season rewards.
+- [src/market/](src/market/) handles cosmetics, offline purchases, local test checkout, member tools and season rewards.
 - [src/core/](src/core/) handles shared state, saves, exports, audio, motion settings, and common UI controls.
 - [src/art/](src/art/) draws the pixel artwork. [src/render/](src/render/) combines scenes and creates postcards.
 - [client/](client/) signs players in and loads their farm before starting the game. [src/social/](src/social/) handles profiles, scorecards, rankings and contacts.

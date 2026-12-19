@@ -37,7 +37,7 @@ const simulate = compileFunction(`
   return {
     crops, plantMutations, advance, weather, ripe, plant, cost, canRescue, collectCrop,
     owned, isleOf, annex, nextLand, readyZone, costLand, recipeFor, fieldsIn,
-    P, T, barn, farmClub, createGarden, journeyRewards, outfits, recordGems,
+    P, T, barn, farmClub, createGarden, journeyRewards, outfits, gemPacks, recordGems,
     useGoods, findGoods, acceptOrder, charms, recipes, jamPrice, clockHand, works,
     invasion, townCombat, createFishery, createExpedition, nearShoal, roundRandom,
     stateOf, seconds, animalType, ranchPrice, newResident, barnTake, barnFeed, pastureFair,

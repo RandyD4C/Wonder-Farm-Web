@@ -272,7 +272,27 @@ function openStore(db) {
     return snapshot(me)
   }
 
-  return { execute }
+  // A payment changes the same versioned snapshots as a gameplay save. The
+  // transaction that records the payment also owns these two writes.
+  async function paymentFarm(tx, uid) {
+    const ref = farms.doc(uid)
+    const { current, proof, state } = await readFarm(tx, ref)
+    if (!current) throw new ApiError('unknown_player', 404)
+    const progress = await unpack(current.progress)
+
+    async function commit() {
+      const version = current.version + 1
+      tx.set(proof, { version, data: await pack(state) })
+      tx.update(ref, {
+        version, progress: await pack(progress),
+        writeId: randomBytes(16).toString('hex'), payload: null,
+      })
+    }
+
+    return { state, progress, commit }
+  }
+
+  return { execute, paymentFarm }
 }
 
 module.exports = { openStore }

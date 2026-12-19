@@ -1,4 +1,16 @@
 /* Cloud shop */
+.checkout strong {
+  font-size: 18px;
+}
+#body .checkout button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+}
+.checkout [role="status"]:not(:empty) {
+  margin-top: 8px;
+  font-weight: bold;
+}
 #marketDoor {
   position: absolute;
   display: flex;
