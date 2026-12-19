@@ -91,7 +91,6 @@ const farmAssistant = (() => {
       if (result.mutation?.comboFresh) combos++
       if (result.mutation?.complete) rewards++
     }
-    farmPlayers.harvested()
     selected = ready.includes(selected) ? selected : ready[0]
     commit()
     chime([523, 659, 784, 1047])

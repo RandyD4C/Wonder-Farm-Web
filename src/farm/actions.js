@@ -87,7 +87,6 @@ function action(store = false, aim = null, materials = null) {
     }
   } else if (was) {
     const { fresh, charging, complete, mutation } = harvestField(selected, store)
-    farmPlayers.harvested()
     let message = store
       ? '已入库 · ' + nameOf(p) + '，点击热气球查看订单。'
       : charging

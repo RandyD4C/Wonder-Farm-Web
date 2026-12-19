@@ -152,15 +152,10 @@ const heistUI = (() => {
         ${button('retry', '再来一次', 'Rematch')}${won ? button('watch', '观看回放', 'Watch replay') : ''}${button('levels', '关卡', 'Levels')}
       </footer>`
   }
-  function recordWin() {
-    if (heistProgress.win(h) && farmPlayers.member) {
-      farmPlayers.request('refresh').catch(() => {})
-    }
-  }
   function show() {
     clearInput()
     elapsed = 0
-    if (h.phase === 'won') recordWin()
+    if (h.phase === 'won') heistProgress.win(h)
     text($('heistLevel'), levelName(h.map.level))
     const panel = $('heistSheet')
     panel.innerHTML = sheet()

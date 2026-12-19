@@ -1,8 +1,45 @@
-$('save').onclick = () =>
-  modal(
-    '存档管理',
-    '<p>进度保存在当前浏览器。可以下载一份含当前进度的可玩游戏副本，在新浏览器打开副本时会接着当前进度继续。</p><button class="mainbtn" onclick="snapshot()">下载带存档的游戏</button>',
-  )
+$('save').onclick = () => {
+  if (!cloudFarm) {
+    modal(
+      '存档管理',
+      '<p>进度保存在当前浏览器。可以下载一份含当前进度的可玩游戏副本，在新浏览器打开副本时会接着当前进度继续。</p><button class="mainbtn" onclick="snapshot()">下载带存档的游戏</button>',
+    )
+    return
+  }
+
+  const t = labelOf
+  modal(t('账号与存档', 'Account & save'), `
+    <div data-intl-ignore>
+      <b id="accountEmailLabel"></b>
+      <span id="cloudStatus" role="status"></span>
+      <p id="cloudError" role="alert"></p>
+      <button class="mainbtn" id="syncNow">${t('立即同步', 'Sync now')}</button>
+      <button class="secondary" id="downloadCopy">${t('下载离线副本', 'Download offline copy')}</button>
+      <button class="accountLink" id="signOut">${t('退出登录', 'Sign out')}</button>
+    </div>`)
+  $('accountEmailLabel').textContent = cloudFarm.email
+  showCloudStatus(cloudFarm.state)
+  $('downloadCopy').onclick = snapshot
+
+  async function sync(exit) {
+    const error = $('cloudError')
+    const button = $('signOut')
+    button.disabled = true
+    error.textContent = ''
+    try {
+      persistFarm(s)
+      await cloudFarm.flush()
+      if (exit) await cloudFarm.signOut()
+    } catch {
+      error.textContent = t('请联网并完成同步后再退出。', 'Reconnect and sync before signing out.')
+    } finally {
+      button.disabled = false
+    }
+  }
+
+  $('syncNow').onclick = () => sync(false)
+  $('signOut').onclick = () => sync(true)
+}
 
 // Inline the same resources, in document order, so a downloaded copy also
 // works offline and can export another copy without contacting the server.
@@ -41,6 +78,10 @@ async function snapshot() {
       ? gameEnglish.copySource()
       : document.documentElement.cloneNode(true)
   doc.querySelector('body').classList.remove('onStage', 'gameReady')
+  for (const el of doc.querySelectorAll('#accountPanel, #cloudNotice, #cloudConflict, iframe, script[src^="http"]')) {
+    el.remove()
+  }
+  doc.querySelector('#save').textContent = ''
   doc.querySelector('#welcome').hidden = true
   for (let id of ['welcome', 'travelTools']) doc.querySelector('#' + id).replaceChildren()
   doc.querySelector('#friendAlert').hidden = true
@@ -60,8 +101,8 @@ async function snapshot() {
   for (const id of ['seaRoutes', 'seaLog', 'seaMap', 'seaSpot']) doc.querySelector('#' + id).replaceChildren()
   let id = 'windbell-copy-' + Date.now()
 
-  // Pending operations are bound to this browser's online identity.
-  const { pendingTrade, ...portable } = s
+  // Neither account-specific data nor unsettled market operations are portable.
+  const { pendingTrade, farmer, ...portable } = s
   doc.querySelector('#save-data').textContent = JSON.stringify({ key: id, embedded: portable }).replace(
     /</g,
     '\\u003c',

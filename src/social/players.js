@@ -1,7 +1,7 @@
-// Social identity is local to this browser. It is deliberately separate from the portable farm save.
+// The Firebase account owns the profile. Offline copies only keep local scorecards.
 const farmPlayers = (() => {
   const storeKey = key + ':farmers-v1'
-  const credentialKey = storeKey + ':key'
+  const cloud = globalThis.farmCloud
   const randomHex = (bytes) =>
     Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (n) => n.toString(16).padStart(2, '0')).join('')
   const validName = (name) =>
@@ -20,21 +20,31 @@ const farmPlayers = (() => {
     (p.heist === undefined || heistProgress.places.every(job => heistProgress.valid(p.heist?.[job]))) &&
     (p.frame === undefined || farmVisits.validFrame(p.frame)) &&
     (p.visit === undefined || farmVisits.valid(p.visit))
-  const web = /^https?:$/.test(location.protocol) && !embedded
-  let account, token, live = null, offline = false
-  let scheduled, lastSent = '', tail = Promise.resolve()
-  try {
-    account = JSON.parse(localStorage.getItem(storeKey))
-    if (web) token = localStorage.getItem(credentialKey)
-  } catch {}
-  if (!/^[a-f0-9]{64}$/.test(token)) token = null
+  let account = cloud ? s.farmer : null
+  let live = null
+  let offline = false
+  let tail = Promise.resolve()
+
+  if (!cloud) {
+    try {
+      account = JSON.parse(localStorage.getItem(storeKey))
+    } catch {}
+  }
   if (!validId(account?.id)) {
     account = { id: 'c' + randomHex(6), name: '', avatar: 0, cards: [] }
-    try { write(account) } catch {}
+    if (!cloud) {
+      try { write(account) } catch {}
+    }
   }
+
   if (!slot(account.avatar)) account.avatar = 0
   if (!validName(account.name)) account.name = ''
   account.cards = Array.isArray(account.cards) ? account.cards.filter(validCard).slice(0, 100) : []
+  if (cloud) {
+    if (!account.name) account.name = labelOf('庄园主', 'Farmer') + account.id.slice(-4).toUpperCase()
+    s.farmer = account
+  }
+
   const sharing = () => account.allowVisits === true
   const myFarm = () => farmVisits.snapshot(account.shelf)
   function setVisits(enabled, shelf) {
@@ -42,6 +52,14 @@ const farmPlayers = (() => {
   }
 
   function write(next) {
+    if (cloud) {
+      if (staleBook) throw Error('changed')
+      s.farmer = next
+      account = next
+      save()
+      return
+    }
+
     try {
       localStorage.setItem(storeKey, JSON.stringify(next))
       account = next
@@ -69,7 +87,7 @@ const farmPlayers = (() => {
   }
   function card() {
     const p = profile()
-    write({ ...account, name: p.name })
+    if (!account.name) write({ ...account, name: p.name })
     const crop = p.best && [Math.round(p.best.w * 100), p.best.n, p.best.k, p.best.r]
     const fields = [account.id, p.name, p.avatar, crop, p.album, Date.now()]
     if (sharing() || p.frame || p.heist) fields.push(p.frame)
@@ -109,111 +127,57 @@ const farmPlayers = (() => {
     write({ ...account, cards: account.cards.filter((p) => p.id !== id) })
   }
 
-  // Only explicit enrolment enables requests. A static web host can still exchange scorecards.
-  async function fetchFarm(options = {}) {
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 7000)
-    try {
-      const result = await fetch('api/farm', {
-        ...options, signal: controller.signal, cache: 'no-store', redirect: 'error', mode: 'same-origin',
-      })
-      if (!result.headers.get('content-type')?.includes('application/json')) throw Error('unavailable')
-      const data = await result.json()
-      if (!result.ok) throw Error(data.error || 'unavailable')
-      return data
-    } finally {
-      clearTimeout(timer)
-    }
+  function sharedProfile() {
+    const info = { ...profile(), cardId: account.id }
+    if (sharing()) info.visit = myFarm()
+    return info
   }
-  function marketBadge(count) {
-    const badge=$('bazaarDue')
-    if (!badge) return
-    badge.textContent=count || ''
-    badge.hidden=!count
+
+  function badge(id, count) {
+    const el = $(id)
+    el.textContent = count || ''
+    el.hidden = !count
   }
+
   async function send(action, target) {
-    const joining = action === 'join'
-    if (joining) {
-      if (!web || (await fetchFarm()).version !== 1) throw Error('unavailable')
-      if (!token) {
-        personalize(profile().name, account.avatar)
-        const secret = randomHex(32)
-        try {
-          localStorage.setItem(credentialKey, secret)
-        } catch {
-          throw Error('storage')
-        }
-        token = secret
-      }
-      action = 'sync'
-    }
-    if (!token && action === 'exchange') throw Error('unknown_player')
-    if (!token) return
-    if (token !== localStorage.getItem(credentialKey)) throw Error('changed')
-    if (action === 'leave' && (s.pendingTrade || JSON.parse(localStorage.getItem(key))?.pendingTrade))
-      throw Error('exchange_open')
-    const info = sharedProfile()
-    if (action === 'refresh') action = JSON.stringify(info) === lastSent ? 'read' : 'sync'
-    const body = action === 'sync' ? { action, profile: { ...info, cardId: account.id } } : { action, target }
+    if (!cloud || staleBook) throw Error('unavailable')
     try {
-      const result = await fetchFarm({
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify(body),
-      })
+      const result = await cloud.command(action, target)
+      offline = false
+      if (action === 'search') return result.matches
+
       if (action === 'exchange') {
-        marketBadge(result.mine?.filter(row=>row.status==='sold').length)
+        badge('bazaarDue', result.mine.filter(row => row.status === 'sold').length)
         return result
       }
-      if (action === 'leave') {
-        localStorage.removeItem(credentialKey)
-        token = null
-        lastSent = ''
-        live = null
+
+      if (action === 'status') {
+        badge('friendAlert', result.incoming)
       } else {
-        if (!result.me?.id || !Array.isArray(result.friends)) throw Error('unavailable')
         live = result
         heistProgress.update(result.me.heist)
-        if (action === 'sync') lastSent = JSON.stringify(info)
+        badge('friendAlert', result.incoming.length)
       }
-      offline = false
-      marketBadge(live?.marketDue)
+
+      badge('bazaarDue', result.marketDue)
     } catch (error) {
-      if (joining && !live) {
-        localStorage.removeItem(credentialKey)
-        token = null
-      }
-      offline = !['self', 'exists', 'not_found', 'limit', 'invalid', 'exchange_open'].includes(error.message)
+      offline = !['self', 'exists', 'not_found', 'limit', 'invalid'].includes(error.message)
       throw error
-    } finally {
-      const count = live?.incoming.length || 0
-      $('friendAlert').hidden = !count
-      $('friendAlert').textContent = count || ''
     }
   }
+
   function request(action, target) {
     const next = tail.then(() => send(action, target))
     tail = next.catch(() => {})
     return next
   }
-  function sharedProfile() {
-    const info = profile()
-    if (sharing()) info.visit = myFarm()
-    return info
-  }
-  function harvested() {
-    if (!token || staleBook) return
-    clearTimeout(scheduled)
-    scheduled = setTimeout(() => {
-      if (token && JSON.stringify(sharedProfile()) !== lastSent) request('sync').catch(() => {})
-    }, 750)
-  }
+
   function points(p, tab) {
     if (tab === 'album') return p.album.reduce((a, b) => a + b, 0)
     if (tab === 'bakery' || tab === 'ranch') return p.heist?.[tab] || 0
     return p.best?.w || 0
   }
-  const me = () => ({ id: live?.me.id || account.id, ...profile() })
+  const me = () => ({ id: live?.me.id || cloud?.id || account.id, ...profile() })
   function friends() {
     const current = live?.friends || []
     const synced = new Set(current.map((p) => p.cardId))
@@ -234,9 +198,9 @@ const farmPlayers = (() => {
     return { rows, place }
   }
   return {
-    web, me, profile, personalize, card, decode, importCard, removeCard, harvested, points, scores,
+    me, profile, sharedProfile, personalize, card, decode, importCard, removeCard, points, scores,
     friends, request, sharing, setVisits, myFarm,
-    get member() { return !!token },
+    get member() { return !!cloud },
     get online() { return live },
     get offline() { return offline },
   }

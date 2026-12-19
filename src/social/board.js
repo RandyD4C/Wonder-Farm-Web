@@ -5,6 +5,7 @@
   const t = labelOf
   let tab = 'weight', scope = 'friends', page = '', subject = null, avatar = 0
   let sharing = '', message = '', busy = false, revision = 0
+  let query = '', matches = []
   let visiting = null, region = 0, choices = []
   const safe = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;')
@@ -110,13 +111,13 @@
   function leaderboard() {
     const book = tab === 'album', world = scope === 'world'
     const scopes = [
-      ['friends', t('好友榜', 'Friends')], ['world', t('全服榜', 'Server')],
+      ['friends', t('好友榜', 'Friends')], ['world', t('全球榜', 'Global')],
     ]
     if (!heist()) scopes.push(['mine', book ? t('四岛进度', 'Islands') : t('个人纪录', 'My top 10')])
     const menu = `<div class="sfScopes">${scopes.map(([id, text]) =>
       `<button data-s="scope ${id}" aria-pressed="${scope === id}">${text}</button>`).join('')}</div>`
     if (scope === 'mine') return menu + mine()
-    if (world && !players.member) return menu + joinBox()
+    if (world && !players.member) return menu + hint(t('离线版可以交换名片，参加好友榜。', 'Use scorecards to compare results offline.'))
     if (world && !players.online) return menu + hint(t('正在等待服务器数据。','Waiting for server data.'))
     const { rows, place } = players.scores(tab, world)
     const label = heist() ? t('最高通关关卡', 'Highest level cleared')
@@ -125,19 +126,11 @@
     return menu + `<div class="sfMeta"><span>${label}</span>
       <b>${t('我的排名', 'My rank')} ${place ? '#' + place : '—'}</b></div>` +
       (rows.length ? rows.map(({ p, rank }) => row(p, rank)).join('') : blank()) +
-      (world ? hint(t('全服展示前 50 名，同成绩并列。','First 50 players on this server. Ties share a rank.'))
+      (world ? hint(t('全球前 50 名，同成绩并列。','Top 50 worldwide. Ties share a rank.'))
         : `<div class="sfInvite">${badge('pals')}<span>${players.friends().length ?
            t('好友同分并列，名片成绩需重新导入才能更新。','Ties share a rank. Import a new card to update its score.')
            : t('邀请好友来比比成绩！', 'Invite friends to compare scores.')}</span>
            ${btn('tab friends', t('加好友','Add friends'), 'green')}</div>`)
-  }
-  function joinBox() {
-    if (!players.web) return hint(t('离线版可以交换名片，参加好友榜。','Use scorecards to compare results offline.')) +
-      btn('tab friends', t('交换名片','Scorecards'), 'green')
-    return `<div class="sfJoin">${badge('cup')}<b>${t('加入全服排行榜','Join the server board')}</b>
-      ${hint(t('加入后，同一服务器的玩家可以看到昵称、头像、好友码、最重作物、图鉴进度和大盗最高通关关卡。成绩会自动更新。','Players on this server can see your name, avatar, friend code, best crop, album counts and highest cleared heist levels. Scores update automatically.'))}
-      ${hint(t('名片编号仅用于好友去重。清除浏览器数据后无法找回联网身份。','Card IDs match friends. Clearing browser data loses access.'))}
-      ${btn('join', t('同意并加入','Agree and join'), 'green') + btn('tab friends', t('仅交换名片','Use cards'))}</div>`
   }
   function contact(p, state) {
     const actions = state === 'incoming'
@@ -155,7 +148,8 @@
       ? `<h3 class="sfGroup">${title} · ${list.length}</h3>` + list.map((p) => contact(p, state)).join('') : ''
     const intro = !members.length && !data?.incoming.length && !data?.outgoing.length
       ? `<div class="sfBlank">${badge('pals')}<b>${t('还没有好友', 'No friends yet')}</b>
-          ${hint(t('把成绩名片发给朋友，互相导入就能一起排名。', 'Exchange scorecards to appear on each other’s boards.'))}</div>` : ''
+          ${hint(players.member ? t('搜索昵称或分享好友码。', 'Search by nickname or share your code.') :
+            t('把成绩名片发给朋友，互相导入就能一起排名。', 'Exchange scorecards to compare scores.'))}</div>` : ''
     const garden = `<button data-s="garden" class="fvEntry">${plotIcon(5, 4, 0)}
       <span><b>${t('我的庄园与展示柜','My farm & trophy case')}</b>
       <small>${players.sharing() ? t('已开放好友参观','Visits enabled') : t('仅自己可见','Private')}</small></span>›</button>`
@@ -163,8 +157,7 @@
       btn('share', t('分享成绩名片','Share scorecard'))}</div>` +
       group(data?.incoming, 'incoming', t('好友申请','Requests')) +
       group(data?.outgoing, 'outgoing', t('等待对方同意','Sent')) +
-      group(members, 'friends', t('我的好友','My friends')) + intro +
-      (players.web && !players.member ? `<div class="sfInvite">${badge('cup')}<span>${t('加入全服榜，用 8 位好友码互加，成绩自动更新。','Join to use friend codes and automatic updates.')}</span>${btn('world',t('去加入','Join'))}</div>` : '')
+      group(members, 'friends', t('我的好友','My friends')) + intro
   }
   function profileEditor() {
     const labels = t(['橘猫','白兔','小鸡','奶牛','小狗','小熊'],['Cat','Bunny','Chick','Cow','Pup','Bear'])
@@ -175,15 +168,21 @@
       <h3>${t('选择头像','Choose your avatar')}</h3><div class="sfAvatars">
       ${labels.map((label,i) =>
         `<button type="button" data-s="avatar ${i}" aria-label="${label}" aria-pressed="${avatar === i}">${face({avatar:i})}</button>`).join('')}</div>
-      <button class="sfBtn green">${t('保存资料','Save profile')}</button>
-      ${players.member ? btn('leave', t('退出全服榜','Leave server'), 'link') : ''}</form>`
+      <button class="sfBtn green">${t('保存资料','Save profile')}</button></form>`
   }
   function addForm() {
-    return `<form id="sfAddForm"><label for="sfInput">${t('好友码或成绩名片','Friend code or scorecard')}</label>
-      <textarea id="sfInput" rows="3" maxlength="660" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="${t('输入 8 位好友码，或粘贴 WF1. 开头的名片','8-character code or a WF1. scorecard')}"></textarea>
-      ${hint(t('好友码需双方在同一服务器加入全服榜。名片可以离线添加，导入新版名片即可更新成绩。',
-        'Codes require both players to join the same server. Offline cards update when imported again.'))}
-      <button class="sfBtn green">${t('下一步','Continue')} ›</button></form>`
+    const label = players.member ? t('昵称、好友码或成绩名片', 'Nickname, friend code or scorecard')
+      : t('成绩名片', 'Scorecard')
+    return `<form id="sfAddForm">
+      <label for="sfInput">${label}</label>
+      <input id="sfInput" type="search" maxlength="660" spellcheck="false" required
+        autocorrect="off" autocomplete="off" value="${safe(query)}">
+      <button class="sfBtn green">${players.member ? t('搜索', 'Search') : t('下一步', 'Continue')}</button>
+    </form>` + matches.map(p => `
+      <button data-s="view ${p.id}" class="sfRow">
+        ${face(p)}<span class="sfText"><span>${playerName(p)}</span><small>${p.id}</small></span>
+        <span class="sfArrow">›</span>
+      </button>`).join('')
   }
   function friendDetails(p, mode) {
     const data = players.online
@@ -247,10 +246,6 @@
             : t('当前未分享庄园，可在「我的庄园与展示柜」开放参观。','Enable visits in My farm & trophy case to include your farm.'))}
           <textarea id="sfShare" rows="3" readonly aria-label="${t('我的名片','My card')}">${sharing}</textarea>
           ${btn('copy',t('复制名片','Copy card'),'green')}`
-      case 'leave':
-        return hint(t('退出将删除服务器上的个人资料、成绩和双向好友关系。保留本机农场进度和名片好友。',
-          'Leaving deletes your server profile, scores and online friendships. Your farm and imported cards stay here.')) +
-          btn('delete', t('删除联网资料并退出','Delete server profile'), 'danger') + btn('back',t('取消','Cancel'))
     }
   }
   function title() {
@@ -258,7 +253,7 @@
       visit: t('参观庄园','Visit farm'), garden: t('我的庄园','My farm'), arrange: t('布置展示柜','Arrange trophies'),
       add: t('添加好友','Add friend'), edit: t('编辑资料','Edit profile'), view: t('庄园名片','Profile'),
       share: t('分享成绩名片','Share scorecard'), import: t('确认名片','Review card'),
-      remove: t('移除好友','Remove friend'), leave: t('退出全服榜','Leave server'),
+      remove: t('移除好友','Remove friend'),
     })[page] || t('庄园排行榜', 'Farm rankings')
   }
   function flash(text) {
@@ -296,7 +291,6 @@
       outdated: t('已经有这张或更新的名片了。','You already have this or a more recent card.'),
       not_found: t('找不到该好友码或申请，请检查后重试。','Code or request not found. Check and retry.'),
       invalid: t('资料或好友码格式无效。','Check the profile or friend code.'),
-      exchange_open: t('请先到集市撤回在售商品、结清货款，再退出。','Cancel active listings and collect proceeds in the market first.'),
       limit: t('好友列表已满或操作过于频繁。','Friend limit reached or too many requests.'),
     })[error.message] || t('无法连接排行榜服务。可先交换成绩名片。','Server unavailable. You can still exchange scorecards.')
   }
@@ -322,11 +316,12 @@
   function change(action, arg) {
     if (action === 'tab') openTab(arg)
     if (action === 'scope') scope = arg
-    if (action === 'world') {
-      openTab('weight')
-      scope = 'world'
+    if (action === 'back') {
+      if (page === 'visit') page = 'view'
+      else if (page === 'arrange') page = 'garden'
+      else if (page === 'view' && matches.length) page = 'add'
+      else page = ''
     }
-    if (action === 'back') page = page === 'visit' ? 'view' : page === 'arrange' ? 'garden' : ''
     if (action === 'garden' || action === 'visit') {
       visiting = action === 'garden' ? players.myFarm() : subject?.visit
       if (!farmVisits.valid(visiting)) throw Error('invalid')
@@ -348,10 +343,15 @@
     }
     if (action === 'view') {
       subject = [players.me(), ...players.friends(), ...(players.online?.[tab] || []),
-        ...(players.online?.incoming || []), ...(players.online?.outgoing || [])].find((p) => p.id === arg)
+        ...(players.online?.incoming || []), ...(players.online?.outgoing || []), ...matches].find((p) => p.id === arg)
       if (subject) page = 'view'
     }
-    if (action === 'add' || action === 'leave') page = action
+    if (action === 'add') {
+      page = 'add'
+      query = ''
+      matches = []
+    }
+    if (!page) matches = []
     if (action === 'confirm') page = 'remove'
   }
   async function task(action, arg) {
@@ -362,7 +362,7 @@
       visiting = players.myFarm()
       page = 'garden'
       if (players.member) {
-        try { await players.request('sync') }
+        try { await players.request('read') }
         catch {
           return share ? t('已在本地保存，联网后同步。','Saved locally. Will sync when connected.')
             : t('服务器尚未收到关闭请求，请恢复联网后刷新。','Server may still allow visits. Refresh once connected.')
@@ -374,20 +374,21 @@
     if (action === 'save') {
       players.personalize($('sfName').value.trim(), avatar)
       page = ''
-      if (players.member) await players.request('sync')
+      if (players.member) await players.request('read')
       return t('资料已保存。','Profile saved.')
     }
     if (action === 'check') {
-      const code = $('sfInput').value.trim().replace(/\s/g, '')
-      if (/^[A-HJ-NP-Z2-9]{8}$/i.test(code)) {
-        if (!players.member) return t('请先加入全服榜，再使用 8 位好友码。','Join the server before using a friend code.')
-        action = 'request'
-        arg = code.toUpperCase()
-      } else {
+      query = $('sfInput').value.trim()
+      const code = query.replace(/\s/g, '')
+      if (!players.member || (code.startsWith('WF1.') && code.length > 24)) {
         subject = players.decode(code)
         page = 'import'
         return
       }
+
+      matches = await players.request('search', query)
+      if (!matches.length) return t('找不到该玩家，请检查昵称或好友码。', 'No player found. Check the nickname or code.')
+      return
     }
     if (action === 'import') {
       players.importCard(subject)
@@ -403,22 +404,14 @@
       page = ''
       return t('已移除好友。','Friend removed.')
     }
-    if (action === 'join') {
-      await players.request('join')
-      return t('已加入，可在好友列表复制好友码。','Joined! Find your code in Friends.')
-    }
-    if (action === 'delete') {
-      await players.request('leave')
-      openTab('friends')
-      return t('已退出全服榜。','Left the server.')
-    }
     if (action === 'refresh') {
-      await players.request('refresh')
+      await players.request('read')
       return t('成绩已更新。','Scores refreshed.')
     }
     if (['request','accept','reject','cancel'].includes(action)) {
       await players.request(action === 'reject' || action === 'cancel' ? 'remove' : action, arg)
       page = ''
+      matches = []
       return ({
         request: t('申请已发送。','Request sent.'), accept: t('已成为好友！','You’re friends!'),
         reject: t('已拒绝申请。','Request declined.'), cancel: t('已撤回申请。','Request cancelled.'),
@@ -472,7 +465,7 @@
     if (!players.member || busy || staleBook || document.hidden) return
     const ticket = revision
     const before = players.online, wasOffline = players.offline
-    try { await players.request('refresh') } catch {}
+    try { await players.request('read') } catch {}
     if (ticket !== revision || !panel.open || page || busy) return
     if (players.offline !== wasOffline || JSON.stringify(before) !== JSON.stringify(players.online)) {
       message = ''
@@ -482,7 +475,8 @@
   function launch(next) {
     revision++
     openTab(next)
-    scope = 'friends'
+    scope = players.member && next !== 'friends' ? 'world' : 'friends'
+    matches = []
     message = ''
     show()
     panel.showModal()
@@ -506,11 +500,13 @@
   $('rank').onclick = () => launch('weight')
   $('friends').onclick = () => launch('friends')
   paint($('farmTray'))
-  // Already enrolled players receive requests even when the dialog is closed.
-  let ticks = 0
-  setInterval(() => {
-    ticks++
-    if ((panel.open && !page) || ticks % 6 === 0) update()
-  }, 10000)
-  if (players.member) update()
+  // Check for requests and payouts without fetching four boards in the background.
+  if (players.member) {
+    setInterval(() => {
+      if (panel.open && !page) update()
+    }, 10000)
+    setInterval(() => {
+      if (!panel.open && !document.hidden && !staleBook) players.request('status').catch(() => {})
+    }, 30000)
+  }
 })()

@@ -7,8 +7,7 @@ const playerBazaar = (() => {
     freshId: ()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''),
     persist(next) {
       if (!current()) throw Error('changed')
-      try { localStorage.setItem(key,JSON.stringify(next)) }
-      catch { throw Error('storage') }
+      persistFarm(next)
     },
   })
   function locked(fn) {
@@ -64,16 +63,7 @@ const playerBazaar = (() => {
       simulate:t('练习买家已购买，可以收款了。','A practice buyer purchased your item.'),
     })[op]
   }
-  function intro() {
-    const p=players.profile()
-    return `<div class="bzFocus"><h3>${t('加入联网集市','Join the player market')}</h3>
-      <b>${text(p.name)}</b>
-      <p>${t('集市与全服榜共用身份。加入后，同一服务器的玩家能看到昵称、头像、好友码、最重作物和图鉴进度，收获后成绩会更新。','The market shares your leaderboard profile. Players on this server can see your name, avatar, friend code, best crop and album counts. Scores update after harvest.')}</p>
-      <p>${t('上架时会公开该件货物和标价。仅使用游戏金币，练习进度不会带入。清除浏览器数据会丢失联网身份。','Listings show the item and asking price. Only farm coins are used. Practice progress stays separate. Clearing browser data loses your profile.')}</p>
-      <div class="bzPair">${btn('back',t('返回','Back'))}${btn('enroll',t('同意并加入','Agree and join'),'go')}</div></div>`
-  }
   function focus() {
-    if (detail.kind==='join') return intro()
     const {row,kind}=detail, selling=kind==='post', q=row.good
     const low=!selling && cash()<row.price
     return `<div class="bzFocus">
@@ -140,7 +130,7 @@ const playerBazaar = (() => {
         (demo?btn('simulate '+r.id,t('模拟售出','Test sale'),'go'):'')+btn('cancel '+r.id,t('撤回','Cancel'))))
   }
   function historyList() {
-    const rows=data.mine.filter(r=>r.status==='claimed'||r.status==='cancelled').concat(data.purchases.map(r=>({...r,status:'bought'}))).sort((a,b)=>b.id-a.id)
+    const rows=data.mine.filter(r=>r.status==='claimed'||r.status==='cancelled').concat(data.purchases.map(r=>({...r,status:'bought'}))).sort((a,b)=>(b.created || b.id)-(a.created || a.id))
     const labels={claimed:t('已收款','Collected'),cancelled:t('已撤回','Withdrawn'),bought:t('已买入','Purchased')}
     if (!rows.length) return empty(t('暂无记录','No trades yet'),t('购买、收款和撤回的商品会出现在这里。','Purchases, payouts and withdrawals appear here.'),btn('tab market',t('逛集市','Browse'),'go'))
     return pages(rows,r=>line(r.good,'#'+r.id+' · '+labels[r.status],r.status==='cancelled'?'':`<b>${r.status==='bought'?'−':'+'}${money(r.price)}</b>`))
@@ -158,7 +148,7 @@ const playerBazaar = (() => {
       ${data && !s.pendingTrade ? btn('practice',t('练习','Practice')) : ''}${btn('refresh','↻ '+t('刷新','Refresh'))}</div>`
     return `<div class="bzMode"><div><b>${t('练习集市','Practice market')}</b>
       <small>${t('模拟买卖，不影响庄园存档','Simulated trades. Your farm stays unchanged.')}</small></div>
-      ${players.web?btn('join',t('联网交易','Go online'),'go'):btn('why',t('如何联网','Online?'))}</div>`
+      ${players.member ? btn('join',t('联网交易','Go online'),'go') : ''}</div>`
   }
   function show(keep=false) {
     if (!room.open) return
@@ -184,7 +174,7 @@ const playerBazaar = (() => {
     ${showTabs?`<nav class="bzTabs">${Object.entries(opts).map(([id,title])=>btn('tab '+id,title,id===tab?'go':'')).join('')}</nav>`:''}
     ${message?`<div role="status" class="bzMessage ${failed?'error':''}">${text(message)}</div>`:''}
     <div id="bzScroll">${banner?'<canvas id="bzStrip" width="408" height="106" aria-hidden="true"></canvas>':''}${content}</div>
-    ${detail&&demo&&detail.kind!=='join'?`<small class="bzSub">${t('练习交易 · 不影响实际金币和库存','Practice only · Farm coins and storage stay unchanged')}</small>`:''}`
+    ${detail && demo?`<small class="bzSub">${t('练习交易 · 不影响实际金币和库存','Practice only · Farm coins and storage stay unchanged')}</small>`:''}`
     if (busy) for (const b of room.querySelectorAll('button,input,select')) b.disabled=true
     for (const cv of room.querySelectorAll('[data-face]')) drawFarmBadge(cv.getContext('2d'),'avatar',Number(cv.dataset.face))
     icons(room)
@@ -228,24 +218,20 @@ const playerBazaar = (() => {
       }
     } catch {}
   }
-  async function sync(enroll=false) {
-    if (busy || (demo && !enroll)) return
+  async function sync() {
+    if (busy || demo) return
     const recovery=s.pendingTrade?.target.op
     busy=true
     inform('')
-    if (enroll) { detail=null; demo=false; data=null }
     show(true)
     try {
-      if (enroll && !players.member) await players.request('join')
       const result=await locked(()=>{
         if (s.pendingTrade && !current()) throw Error('changed')
         return exchange.read()
       })
       if (recovery) refresh()
       settled(result,recovery)
-      if (!recovery && enroll) inform(t('已连接全服集市，使用庄园金币。','Connected. Trades now use farm coins.'))
     } catch (e) {
-      if (enroll && !players.member) { demo=true; data=practice.read() }
       inform(problem(e.message),true)
     } finally {
       busy=false
@@ -294,12 +280,12 @@ const playerBazaar = (() => {
     const id=Number(arg)
     if (cmd==='close') return close()
     if (cmd==='back') detail=null
-    if (cmd==='join') {
-      if (players.member) { demo=false;data=null;changeTab('market');return sync() }
-      detail={kind:'join'}
+    if (cmd === 'join') {
+      demo = false
+      data = null
+      changeTab('market')
+      return sync()
     }
-    if (cmd==='enroll') { changeTab('market');return sync(true) }
-    if (cmd==='why') inform(t('离线副本只提供练习。用浏览器打开同一台庄园服务器，加入全服榜后即可交易。','Offline copies support practice. Open the same farm server in your browsers and join to trade.'))
     if (cmd==='practice') { demo=true;data=practice.read();changeTab('market') }
     if (cmd==='refresh') return sync()
     if (cmd==='tab') changeTab(arg)

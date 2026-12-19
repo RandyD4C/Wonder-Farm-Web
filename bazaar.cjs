@@ -1,6 +1,7 @@
-// The server owns each listing and its settlement. Browser saves still own the
-// wallet and warehouse, so these checks establish plausibility, not provenance.
-const { createHash } = require('node:crypto')
+// Validate sale goods independently of the private save. The game still
+// simulates harvesting and spending on the client.
+const { createHash, randomInt } = require('node:crypto')
+const { FieldValue } = require('firebase-admin/firestore')
 
 const bases = [100, 150, 260, 450, 620, 880]
 const quality = [1, 3, 10, 50, 200, 1000]
@@ -95,122 +96,128 @@ function fingerprint(target) {
 }
 
 function openBazaar(db, ApiError) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS lots (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      seller TEXT REFERENCES players(id) ON DELETE SET NULL,
-      buyer TEXT REFERENCES players(id) ON DELETE SET NULL,
-      status TEXT NOT NULL CHECK (status IN ('open','sold','claimed','cancelled')),
-      good TEXT NOT NULL, price INTEGER NOT NULL CHECK (price BETWEEN 1 AND 99999999),
-      created INTEGER NOT NULL, updated INTEGER NOT NULL,
-      CHECK (buyer IS NULL OR buyer <> seller),
-      CHECK (seller IS NOT NULL OR status IN ('claimed','cancelled'))
-    );
-    CREATE INDEX IF NOT EXISTS lots_open ON lots(status, id DESC);
-    CREATE INDEX IF NOT EXISTS lots_seller ON lots(seller, status, updated DESC);
-    CREATE INDEX IF NOT EXISTS lots_buyer ON lots(buyer, updated DESC);
-    CREATE TABLE IF NOT EXISTS exchange_receipts (
-      player TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
-      rid TEXT NOT NULL, intent TEXT NOT NULL, receipt TEXT NOT NULL,
-      PRIMARY KEY (player, rid)
-    ) WITHOUT ROWID;
-  `)
-  const seen = db.prepare('SELECT intent, receipt FROM exchange_receipts WHERE player=? AND rid=?')
-  const remember = db.prepare('INSERT INTO exchange_receipts(player,rid,intent,receipt) VALUES (?,?,?,?)')
-  const lookup = db.prepare('SELECT seller,status,good,price FROM lots WHERE id=?')
-  const count = db.prepare("SELECT COUNT(*) AS n FROM lots WHERE seller=? AND status='open'")
-  const pending = db.prepare("SELECT 1 FROM lots WHERE seller=? AND status IN ('open','sold') LIMIT 1")
-  const sold = db.prepare("SELECT COUNT(*) AS n FROM lots WHERE seller=? AND status='sold'")
-  const discard = db.prepare(`
-    DELETE FROM lots WHERE (seller=? AND buyer IS NULL) OR (buyer=? AND seller IS NULL)
-  `)
-  const post = db.prepare(`
-    INSERT INTO lots(seller,good,price,created,updated,status) VALUES(?,?,?,?,?,'open')
-  `)
-  const buy = db.prepare("UPDATE lots SET buyer=?,updated=?,status='sold' WHERE id=? AND status='open'")
-  const cancel = db.prepare("UPDATE lots SET updated=?,status='cancelled' WHERE id=? AND status='open'")
-  const claim = db.prepare("UPDATE lots SET status='claimed' WHERE id=? AND status='sold'")
+  const players = db.collection('players')
+  const lots = db.collection('lots')
 
-  // Only the seller's public name and portrait cross account boundaries.
-  const select = `
-    SELECT l.id, l.seller, l.status, l.good, l.price, l.created, p.profile
-    FROM lots l LEFT JOIN players p ON p.id=l.seller
-  `
-  const offers = db.prepare(select + " WHERE l.status='open' ORDER BY l.id DESC LIMIT 200")
-  const active = db.prepare(select + " WHERE l.seller=? AND l.status IN ('open','sold') ORDER BY l.updated DESC,l.id DESC")
-  const history = db.prepare(select + " WHERE l.seller=? AND l.status IN ('cancelled','claimed') ORDER BY l.updated DESC,l.id DESC LIMIT 30")
-  const purchases = db.prepare(select + ' WHERE l.buyer=? ORDER BY l.updated DESC,l.id DESC LIMIT 30')
-  function item(row) {
-    const { name, avatar } = row.profile ? JSON.parse(row.profile) : { name: '', avatar: 0 }
-    return {
-      id: row.id, seller: row.seller, name, avatar,
-      price: row.price, good: JSON.parse(row.good), created: row.created,
-    }
-  }
-  function beforeLeave(me) {
-    if (pending.get(me)) throw new ApiError('exchange_open', 409)
-    // Delete private records. The other party retains an anonymous sale.
-    discard.run(me, me)
-  }
-
-  function settle(me, target) {
+  async function settle(tx, me, target) {
     const { op, id, price } = target
     const now = Date.now()
     if (op === 'post') {
       const good = cleanGood(target.good)
       if (!only(target, ['op', 'rid', 'good', 'price']) || !good || !priceOK(price)) return { error: 'invalid' }
-      if (count.get(me).n >= 10) return { error: 'limit' }
-      return { id: post.run(me, JSON.stringify(good), price, now, now).lastInsertRowid }
+      const seller = players.doc(me)
+      if ((await tx.get(seller)).get('open') >= 10) return { error: 'limit' }
+
+      // Preserve the game's numeric listing IDs without a global counter.
+      let newId
+      do {
+        newId = randomInt(1, 2 ** 48)
+      } while ((await tx.get(lots.doc(String(newId)))).exists)
+
+      tx.create(lots.doc(String(newId)), {
+        seller: me, status: 'open', price, good, created: now, updated: now,
+      })
+      tx.update(seller, { open: FieldValue.increment(1) })
+      return { id: newId }
     }
+
     if (!['buy', 'cancel', 'claim'].includes(op) || !integer(id, 1, Number.MAX_SAFE_INTEGER) ||
         !(op === 'buy' ? only(target, ['op', 'rid', 'id', 'price']) && priceOK(price) :
           only(target, ['op', 'rid', 'id']))) return { error: 'invalid' }
-    const row = lookup.get(id)
+
+    const ref = lots.doc(String(id))
+    const row = (await tx.get(ref)).data()
     if (!row) return { error: 'gone' }
+    const seller = players.doc(row.seller)
+
     if (op === 'buy') {
       if (row.seller === me) return { error: 'self' }
       if (row.status !== 'open') return { error: 'gone' }
       if (row.price !== price) return { error: 'price' }
-      if (!buy.run(me, now, id).changes) return { error: 'gone' }
-      return { id, good: JSON.parse(row.good) }
+
+      tx.update(ref, { buyer: me, updated: now, status: 'sold' })
+      tx.update(seller, { open: FieldValue.increment(-1), sold: FieldValue.increment(1) })
+      return { id, good: row.good }
     }
+
     if (row.seller !== me) return { error: 'forbidden' }
     if (op === 'cancel') {
-      if (!cancel.run(now, id).changes) return { error: 'gone' }
-      return { id, good: JSON.parse(row.good) }
+      if (row.status !== 'open') return { error: 'gone' }
+
+      tx.update(ref, { updated: now, status: 'cancelled' })
+      tx.update(seller, { open: FieldValue.increment(-1) })
+      return { id, good: row.good }
     }
-    if (!claim.run(id).changes) return { error: 'gone' }
+
+    if (row.status !== 'sold') return { error: 'gone' }
+
+    tx.update(ref, { status: 'claimed', updated: now })
+    tx.update(seller, { sold: FieldValue.increment(-1) })
     return { id, coins: row.price }
   }
 
-  // Called inside the server's BEGIN IMMEDIATE. Commit the receipt alongside
-  // the listing change, including business failures that trigger a local refund.
-  function execute(me, target) {
-    if (!me) throw new ApiError('unknown_player', 404)
+  async function transact(farm, me, target) {
+    const rid = target?.rid
+    if (typeof rid !== 'string' || !/^[0-9a-f]{32}$/.test(rid)) throw new ApiError()
+
+    const intent = fingerprint(target)
+    const ref = players.doc(me).collection('receipts').doc(rid)
+    return db.runTransaction(async tx => {
+      const prior = (await tx.get(ref)).data()
+      if (prior) {
+        if (intent !== prior.intent) throw new ApiError('rid_conflict', 409)
+        return prior.receipt
+      }
+
+      const pending = (await tx.get(farm)).get('pending')
+      if (pending?.intent !== intent) throw new ApiError('changed', 409)
+
+      const outcome = await settle(tx, me, target)
+      const receipt = { rid, ok: !outcome.error, ...outcome }
+      tx.create(ref, { intent, receipt })
+      return receipt
+    })
+  }
+
+  async function execute(farm, me, target) {
     let receipt = null
     if (target?.op === 'browse') {
       if (!only(target, ['op'])) throw new ApiError()
     } else {
-      const rid = target?.rid
-      if (typeof rid !== 'string' || !/^[0-9a-f]{32}$/.test(rid)) throw new ApiError()
-      const intent = fingerprint(target)
-      const prior = seen.get(me, rid)
-      if (prior) {
-        if (intent !== prior.intent) throw new ApiError('rid_conflict', 409)
-        receipt = JSON.parse(prior.receipt)
-      } else {
-        const outcome = settle(me, target)
-        receipt = { rid, ok: !outcome.error, ...outcome }
-        remember.run(me, rid, intent, JSON.stringify(receipt))
-      }
+      receipt = await transact(farm, me, target)
     }
+
+    const sellerLots = lots.where('seller', '==', me)
+    const [offers, active, history, purchases] = await Promise.all([
+      lots.where('status', '==', 'open').orderBy('created', 'desc').limit(200).get(),
+      sellerLots.where('status', 'in', ['open', 'sold']).orderBy('updated', 'desc').get(),
+      sellerLots.where('status', 'in', ['cancelled', 'claimed']).orderBy('updated', 'desc').limit(30).get(),
+      lots.where('buyer', '==', me).orderBy('updated', 'desc').limit(30).get(),
+    ])
+
+    const mine = [...active.docs, ...history.docs]
+    const sellers = new Set([...offers.docs, ...mine, ...purchases.docs].map(doc => doc.get('seller')))
+    const profiles = new Map()
+    if (sellers.size) {
+      const refs = Array.from(sellers, id => players.doc(id))
+      const docs = await db.getAll(...refs, { fieldMask: ['profile'] })
+      for (const doc of docs) profiles.set(doc.id, JSON.parse(doc.get('profile')))
+    }
+
+    function item(doc) {
+      const { seller, price, good, created } = doc.data()
+      const { name, avatar } = profiles.get(seller)
+      return { id: Number(doc.id), seller, name, avatar, price, good, created }
+    }
+
     return {
-      me, receipt, offers: offers.all().map(item),
-      mine: [...active.all(me), ...history.all(me)].map(row => ({ ...item(row), status: row.status })),
-      purchases: purchases.all(me).map(item),
+      me, receipt, offers: offers.docs.map(item),
+      mine: mine.map(doc => ({ ...item(doc), status: doc.get('status') })),
+      purchases: purchases.docs.map(item),
     }
   }
-  return { execute, beforeLeave, due: me => sold.get(me).n }
+
+  return { execute }
 }
 
-module.exports = { openBazaar }
+module.exports = { openBazaar, fingerprint }

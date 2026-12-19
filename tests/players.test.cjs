@@ -2,38 +2,34 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
-const { once } = require('node:events')
+const { buildSync } = require('esbuild')
 const vm = require('node:vm')
-const { createFarmServer } = require('../server.cjs')
+const { integration, register, start, project } = require('./firebase.cjs')
 const script = new vm.Script(['town/heist-progress', 'social/visit', 'social/players'].map((name) =>
   readFileSync(join(__dirname, '../src/' + name + '.js'), 'utf8')).join('\n') + '\n;farmPlayers')
 
 // Use separate storage per browser and the same crop records as the harvest handler.
-function browser({ mass = 0, album = 0, heist, storage = new Map(), server, embedded = null } = {}) {
+function browser({ mass = 0, album = 0, heist, storage = new Map(), cloud } = {}) {
   const records = mass ? [{ w: mass, n: 2, k: 1, region: 1, v: 100 }] : []
   const requests = []
-  const farm = { records, plots: [], cash: 12345678, heist }
+  const farm = cloud?.progress || { records, plots: [], cash: 12345678, heist, journal: { revision: 0 } }
   let time = Date.now()
   const players = script.runInNewContext({
     Date: class extends Date { static now() { return ++time } },
     crypto, TextEncoder, TextDecoder, AbortController, btoa, atob, setTimeout, clearTimeout,
-    key: 'farm-test', location: { protocol: 'http:' }, embedded, staleBook: false,
+    key: 'farm-test', farmCloud: cloud, staleBook: false,
     localStorage: {
       getItem: (k) => storage.get(k) ?? null,
       setItem: (k, v) => storage.set(k, v),
       removeItem: (k) => storage.delete(k),
     },
     s: farm, owned: (i) => i < 6, bookState: { revision: 0 }, olderJournal: () => false,
-    save: () => storage.set('farm-test', JSON.stringify(farm)),
+    save: () => cloud.stage(farm, players.sharedProfile()),
     labelOf: (cn) => cn, $: () => ({}),
     islandNames: [0, 1, 2, 3], regionCount: (n) => n === 0 ? album : 0,
-    fetch: (route, options) => {
-      requests.push(options)
-      if (!server) throw Error('No backend')
-      return fetch('http://127.0.0.1:' + server.address().port + '/' + route, options)
-    },
+    fetch: route => requests.push(route),
   })
-  return { players, requests, storage, records }
+  return { players, requests, storage, farm }
 }
 
 test('cards persist, reject malformed data, replace older scores and share ranks', () => {
@@ -84,62 +80,80 @@ test('scorecards rank the two heists separately and pre-heist cards still work',
   assert.throws(() => p.decode('WF1.' + Buffer.from(JSON.stringify(invalid)).toString('base64url')), /card/)
 })
 
-test('an enrolled player recovers a higher cleared level without losing progress made offline', async (t) => {
-  const server = createFarmServer(':memory:')
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  t.after(() => server.close())
-  const storage = new Map()
-  const original = browser({ server, storage, heist: { bakery: 14, ranch: 3 } })
-  await original.players.request('join')
-  const local = { bakery: 7, ranch: 8 }
-  const returning = browser({ server, storage, heist: local }).players
-  await returning.request('refresh')
-  assert.equal(returning.scores('bakery', true).place, 1)
-  assert.deepEqual(local, { bakery: 14, ranch: 8 })
-  assert.deepEqual(JSON.parse(storage.get('farm-test')).heist, local)
-  assert.equal(returning.me().heist.bakery, 14)
-  assert.equal(returning.online.me.heist.ranch, 8)
+// Run the real browser save queue in separate device contexts against the Auth
+// and Firestore emulators, including the browser's local retry storage.
+const sync = new vm.Script(buildSync({
+  entryPoints: [join(__dirname, '../client/sync.js')],
+  bundle: true, write: false, format: 'iife', globalName: 'sync',
+}).outputFiles[0].text + '\n;sync.openFarm')
+
+async function device(api, user, options = {}) {
+  const { storage = new Map(), send = fetch } = options
+  const open = sync.runInNewContext({
+    crypto, setTimeout, clearTimeout, AbortSignal, document: { hidden: false },
+    window: { addEventListener() {} },
+    fetch: (url, args) => send(api.base + url, args),
+    localStorage: {
+      getItem: key => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: key => storage.delete(key),
+    },
+  })
+
+  const cloud = await open({ uid: user.localId, getIdToken: () => user.idToken }, project)
+  const client = browser({ ...options, cloud })
+  function save() {
+    cloud.stage(client.farm, client.players.sharedProfile())
+    return cloud.flush()
+  }
+  if (cloud.state !== 'conflict') await save()
+  return { ...client, cloud, save }
+}
+
+integration('a returning player recovers higher heist scores without losing local bests', async t => {
+  const api = await start(t)
+  const user = await register()
+  const first = await device(api, user, { heist: { bakery: 14, ranch: 3 } })
+  first.farm.heist.bakery = 7
+  first.farm.heist.ranch = 8
+  await first.save()
+  await first.players.request('read')
+  await first.cloud.flush()
+  const returning = await device(api, user)
+  await returning.players.request('read')
+  assert.equal(returning.players.scores('bakery', true).place, 1)
+  assert.equal(returning.farm.heist.bakery, 14)
+  assert.equal(returning.farm.heist.ranch, 8)
 })
 
-test('online contacts supersede snapshots and exports stay disconnected', async (t) => {
-  const server = createFarmServer(':memory:')
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  t.after(() => server.close())
-  const a = browser({ mass: 4, server })
-  const b = browser({ mass: 3, server })
+integration('online contacts supersede snapshots and offline copies stay disconnected', async t => {
+  const api = await start(t)
+  const a = await device(api, await register(), { mass: 4 })
+  const b = await device(api, await register(), { mass: 3 })
   const p = a.players
   p.importCard(p.decode(b.players.card()))
-  await p.request('join')
-  await b.players.request('join')
   await p.request('request', b.players.me().id)
   await b.players.request('accept', p.me().id)
-  await p.request('refresh')
+  await p.request('read')
   assert.equal(p.friends().length, 1)
   assert.equal(p.friends()[0].id, b.players.me().id)
   assert.ok(!Object.hasOwn(p.online.weight[0], 'cardId'))
   assert.equal(p.scores('weight', true).place, 1)
-  b.records[0].w = 5.26
-  b.players.harvested()
-  await new Promise((resolve) => setTimeout(resolve, 850))
-  await b.players.request('read')
-  await p.request('refresh')
+  b.farm.records[0].w = 5.26
+  await b.save()
+  await p.request('read')
   assert.equal(p.scores('weight').place, 2)
   assert.equal(p.scores('weight', true).place, 2)
-  const exported = browser({ embedded: { records: [] }, server })
-  await assert.rejects(exported.players.request('join'), /unavailable/)
+  const exported = browser()
+  await assert.rejects(exported.players.request('read'), /unavailable/)
   assert.equal(exported.requests.length, 0)
 })
 
-test('only shared farms appear on scorecards and accepted friend lists', async (t) => {
-  const server = createFarmServer(':memory:')
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  t.after(() => server.close())
-  const a = browser({ mass: 4.56, server })
+integration('only shared farms appear on scorecards and accepted friend lists', async t => {
+  const api = await start(t)
+  const a = await device(api, await register(), { mass: 4.56 })
   const owner = a.players
-  const friend = browser({ mass: 3, server }).players
+  const friend = (await device(api, await register(), { mass: 3 })).players
   assert.equal(owner.sharing(), false)
   const noVisit = owner.card()
   assert.ok(!friend.decode(noVisit).visit)
@@ -152,18 +166,67 @@ test('only shared farms appear on scorecards and accepted friend lists', async (
   const raw = JSON.parse(Buffer.from(card.slice(4), 'base64url').toString())
   raw[7][1][0][0] = 144
   assert.throws(() => friend.decode('WF1.' + Buffer.from(JSON.stringify(raw)).toString('base64url')), /card/)
-  await owner.request('join')
-  await friend.request('join')
-  assert.ok(!JSON.stringify(a.requests).includes('12345678'))
+  await owner.request('read')
+  await friend.request('read')
+  assert.ok(!JSON.stringify(friend.online).includes('12345678'))
   assert.ok(!JSON.stringify(friend.online).includes('visit'))
   await friend.request('request', owner.me().id)
   assert.ok(!friend.online.outgoing[0].visit)
   await owner.request('accept', friend.me().id)
-  await friend.request('refresh')
+  await friend.request('read')
   assert.equal(friend.friends()[0].visit[1][0][1], 456)
   owner.setVisits(false, [49])
-  await owner.request('sync')
-  await friend.request('refresh')
+  await owner.request('read')
+  await friend.request('read')
   assert.ok(!friend.friends()[0].visit)
   assert.ok(!friend.decode(owner.card()).visit)
+})
+
+integration('a lost acknowledgement followed by another action recovers only on the correct account', async t => {
+  const api = await start(t)
+  const user = await register()
+  const storage = new Map()
+  let loseResponse = false
+  const client = await device(api, user, {
+    storage,
+    async send(url, args) {
+      const response = await fetch(url, args)
+      if (loseResponse) {
+        client.farm.cash = 407
+        client.cloud.stage(client.farm, client.players.sharedProfile())
+        throw Error('connection dropped')
+      }
+      return response
+    },
+  })
+  loseResponse = true
+  client.farm.cash = 310
+  await assert.rejects(client.save(), /connection dropped/)
+  client.cloud.close()
+  const other = await device(api, await register(), { storage })
+  assert.equal(other.farm.cash, 12345678)
+  const recovered = await device(api, user, { storage })
+  assert.equal(recovered.farm.cash, 407)
+  const fresh = await device(api, user)
+  assert.equal(fresh.farm.cash, 407)
+})
+
+integration('offline changes survive a restart for export without replacing another device’s progress', async t => {
+  const api = await start(t)
+  const user = await register()
+  const storage = new Map()
+  const first = await device(api, user, { storage })
+  first.farm.cash = 752
+  first.cloud.stage(first.farm, first.players.sharedProfile())
+  first.cloud.close()
+
+  const second = await device(api, user)
+  second.farm.cash = 358
+  await second.save()
+
+  const reopened = await device(api, user, { storage })
+  assert.equal(reopened.farm.cash, 752)
+  await assert.rejects(reopened.cloud.flush(), /changed/)
+  const latest = await api.request(user.idToken, { action: 'load' })
+  assert.equal(latest.progress.cash, 358)
 })

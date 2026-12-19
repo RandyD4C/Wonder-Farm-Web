@@ -157,7 +157,9 @@ const journey = (() => {
   <div class="startPad">
   <button id="enterFarm" data-nav="play"><i></i>${j.started ? tr('继续游戏', 'Continue') : tr('开始游戏', 'Start game')}</button>
   <div class="titlePair">${quick()}</div><div id="entryInfo"></div></div></div></div>
-  <div class="entrySettings"><div class="entryLanguage" role="group" aria-label="语言 / Language"><button data-nav="zh" aria-pressed="${!lang}">中文</button><button data-nav="en" aria-pressed="${lang}">EN</button></div>
+  <div class="entrySettings">
+   ${cloudFarm ? '<button id="entryAccount" data-nav="account">' + tr('账号', 'Account') + '</button>' : ''}
+   <div class="entryLanguage" role="group" aria-label="语言 / Language"><button data-nav="zh" aria-pressed="${!lang}">中文</button><button data-nav="en" aria-pressed="${lang}">EN</button></div>
    <button id="entrySound" data-nav="sound"></button></div>`
     welcome.setAttribute('aria-labelledby', 'entryName')
     paintTiles(welcome)
@@ -179,7 +181,7 @@ const journey = (() => {
     }
     x.innerHTML = j.started
       ? `<span>${tr('上次', 'Last')} · ${zoneName(j.scene)}</span><em></em>${tile('spade')}${s.land}/64<em></em>${tile('coin')}${num(s.cash)}`
-      : `<svg width="15" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3H14L17 6V17H3Z M7 3V8H13V3 M7 17V11H13V17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>${tr('进度自动保存在本机', 'Saved on this device')}`
+      : cloudFarm ? tr('进度自动同步到账号', 'Progress syncs to your account') : tr('进度自动保存在本机', 'Saved on this device')
     paintTiles(x)
   }
   function syncLang() {
@@ -421,6 +423,7 @@ const journey = (() => {
     let b = event.target.closest('[data-nav]')
     if (!b) return
     const mode = b.dataset.nav
+    if (mode === 'account') return $('save').click()
     if (mode === 'sound') {
       Promise.resolve($('audio').onclick()).then(sound)
       return

@@ -7,7 +7,7 @@ Wonder Farm is a pixel-art farming game set on four floating islands. Grow crops
 - Tend up to 16 plots per island. Crops keep growing while you're away and stay fresh once ripe.
 - Combine pollen from two different crops to breed a hybrid. Special weather can give crops valuable traits.
 - Sell your harvest or store it for recipes and orders. Spend stamps on decorations and permanent upgrades.
-- Save progress automatically in your browser. Use **Manage save** to export an HTML copy with your progress included.
+- Sign in with email and password or Google. Your farm, profile, and progress follow your account between desktop and mobile.
 - Compare the weight of your biggest harvest and your album progress with friends. Choose a nickname and an animal portrait in **Ranks** or **Pals**.
 - Defend Cloud Town in turn-based UFO battles. A win earns 450 coins.
 
@@ -52,14 +52,14 @@ Eight designs are free. Unlock the cherry tree, windmill, gazebo and lucky cat w
 
 ## Player market
 
-Open **Market** on the farm, use **Warehouse → Player market**, or visit `#bazaar`. Guests and offline copies start in a practice market with sample goods, a separate balance and a test buyer. Practice resets on reload. Select **Go online** to review the leaderboard profile and join the same server as other players.
+Open **Market** on the farm, use **Warehouse → Player market**, or visit `#bazaar`. The live market connects players in the same Firebase project. **Practice** uses sample goods, a separate balance and a test buyer. Practice resets on reload and is the only market in offline copies.
 
 - Browse the 200 most recent active offers. Filter by product or sort by asking price. Each offer is one warehouse item. Purchased goods go directly to the warehouse and do not unlock album entries.
 - Store a harvest, animal product, workshop jar or town product and open **Sell**. Set an integer price from 1 to 99,999,999 farm coins. Listing removes the item from storage. Each player may have ten active offers.
-- **My stall** lets you withdraw an unsold item or collect the full price of a sale. The farm's market badge counts pending payouts. Withdraw listings and collect proceeds before deleting your server profile.
-- A transaction interrupted by a network error can be resumed by opening the market again with the same browser profile. The offline export excludes the online identity and pending requests. Resolve any pending trades before taking a portable copy.
+- **My stall** lets you withdraw an unsold item or collect the full price of a sale. The farm's market badge counts pending payouts.
+- A transaction interrupted by a network error can be resumed by opening the market again with the same account on either device. The offline export excludes the online identity and pending requests. Resolve any pending trades before taking a portable copy.
 
-The SQLite service owns listing state and stores a receipt per request for safe retries. Wallets and inventories still come from local saves. This version is for friendly play. A competitive economy would require authoritative balances, inventory and item provenance on the server.
+The game saves a reservation to Firestore before sending a trade. The server updates the listing and records the receipt in one transaction. If a response is lost, retrying the same request returns its original result. The browser still simulates farming and reports the wallet, inventory, and scores. This economy is intended for friendly play.
 
 ## Shop and Harvest Pass
 
@@ -152,39 +152,63 @@ Outside practice, missing the UFO, retreating, or losing destroys one or two eli
 
 ## Run locally
 
-For live rankings and friend requests, run the bundled server with Node.js 24 or later. No build step or package installation is required.
+Use Node.js 24.12 or newer and Java 25 or newer, or configure project-specific runtimes below. Run these commands from the project root. The first command installs the server, Firebase CLI and browser SDK from their lockfiles.
 
 ```sh
-node server.cjs
+npm ci
+npm run dev
 ```
 
-For a static site with manual scorecards, you can also run Python 3 from the repository root.
+For later sessions, just run `npm run dev`. Stop the game before reinstalling dependencies with `npm ci` or running `npm test`. A clean install replaces `node_modules` and can interrupt a running emulator's save export.
 
-```sh
-python -m http.server 8000 --bind 127.0.0.1
+<details>
+<summary>Use separate Node and Java installations for Wonder Farm</summary>
+
+If your terminal uses Node 24.11.1 or later, you can keep its defaults. Put the absolute path to a Node 24.12+ executable and a Java 25+ installation in the ignored file `.env.runtime` at the project root. For example, on Windows use paths like these.
+
+```dotenv
+WONDER_FARM_NODE=C:/tools/node/node.exe
+WONDER_FARM_JAVA_HOME=C:/tools/jdk-25
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Choose **EN** or **中文** on the title screen, then select **Start game**.
+The root install uses the terminal's npm. It runs the browser SDK install in `client/` with the selected Node. Both `npm run dev` and `npm test` use the selected runtimes. You can omit either setting if that runtime is already on your PATH.
+
+</details>
+
+Open [Wonder Farm](http://127.0.0.1:8000). **Create account** registers a test email and password. **Continue with Google** opens the Firebase emulator's mock account picker. Use test credentials only. Reset links appear in the emulator terminal.
+
+- The game uses the local `demo-wonder-farm` project. The server, Auth and Firestore listen on loopback ports 8000, 9099 and 8080. Keep the emulators private.
+- Press Enter in the terminal and wait for **Export complete** before closing it. The next `npm run dev` imports accounts and progress from the ignored `.emulator-data/` directory. A forced shutdown can lose changes since the last export.
+- Use separate browser profiles to test two players or sign into the same account to switch devices. A connected Android device can use `adb reverse tcp:8000 tcp:8000` and `adb reverse tcp:9099 tcp:9099`, then open the same loopback URL.
+- `npm test` builds the sign-in bundle and runs the gameplay and API tests in a separate, disposable `demo-wonder-farm-test` project.
+
+## Connect a live Firebase project
+
+1. Register a Firebase Web app, enable **Email/Password** and **Google** in [Firebase Authentication](https://firebase.google.com/docs/auth/web/start), and add the game's hostname to Authorized domains. Create the default Cloud Firestore database in Native mode.
+2. In a dedicated game project, run `npx firebase deploy --only firestore:rules,firestore:indexes --project YOUR_PROJECT_ID` with an authorized CLI account. These rules deny all direct client access. Review existing rules before deploying to a shared project.
+3. Provide the Node service with [Application Default Credentials](https://firebase.google.com/docs/admin/setup) and permission to access Firestore. Prefer an attached service account. Keep credentials outside the checkout and web root. Unset both emulator host variables.
+4. Set `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, and `FIREBASE_APP_ID` on the server from the Web app's `projectId`, `apiKey`, `authDomain`, and `appId`. These public web settings are the only Firebase configuration returned to the browser.
+5. Run `npm ci`, `npm run build`, then `npm start`. Serve the Node application over HTTPS on a single origin, preserving the original Host header. `HOST` and `PORT` default to `127.0.0.1` and `8000`. For a production-only install, build first and include `dist/account.js` with the server, game scripts, styles, and assets.
+
+The server verifies Firebase ID tokens and derives the owner from the verified UID. A private, versioned `farms` document stores the compressed game save. A separate `players` document keyed by friend code holds the validated ranking profile and contacts. `lots` and the player's `receipts` subcollection hold the market. Only the server can read these documents. Each Firebase project has independent accounts, saves, and rankings.
 
 ## Rankings and friends
 
 - **Ranks → Heaviest** uses each player's heaviest individual crop in kilograms. Selling and storing both count. **My top 10** keeps your previous harvest records.
 - **Album** counts unique fruit and quality combinations on the four islands, up to 144. Zero scores stay off the board. Ties share the same place. The server shows the first 50 players and your own place even outside that list.
 - **Bakery** and **Ranch** rank the highest level cleared in each heist. A rematch or failed attempt leaves the record intact. Players appear on a job's board after their first win.
-- **Pals → Share scorecard** copies a snapshot of your name, portrait, card ID, timestamp and scores. Each friend can paste it into **Add friend**. Import a newer card to refresh a snapshot. Cards work offline and on static hosts.
-- **Ranks → Server → Agree and join** enables automatic score updates. Both friends must join the same server. Copy the eight-character code in **Pals**, send a request and accept it in the other browser. Live scores take precedence over a matching card. Test both players locally with separate browser profiles.
-- Enrolled players share their nickname, portrait, frame, code, heaviest crop, per-island counts and highest cleared heist levels with other participants. Only accepted contacts receive a matching card ID. Browser storage holds the private credential separately from game exports. Clearing site data loses access. **Edit profile → Leave server** removes the server profile and friendships while retaining the farm.
+- **Pals → Share scorecard** copies a snapshot of your name, portrait, card ID, timestamp and scores. Each friend can paste it into **Add friend**. Import a newer card to refresh a snapshot. Cards work offline.
+- **Ranks → Global** opens the shared leaderboard automatically. Select a player to send a request or use **Pals → Add friend** to search by exact nickname (case-insensitive) or eight-character friend code. Confirm the code if several players share a nickname. Accept or decline requests in **Pals**. Live scores take precedence over a matching card.
+- Signed-in players can see nicknames, portraits, frames, codes, best crops, per-island counts and heist records. The game keeps account emails, Firebase UIDs, wallets and inventories private. Only accepted contacts receive a matching card ID.
 - **Pals → My farm & trophy case** lets you display up to three prize crops. Older saves start with their top ten records. Visits are private by default. Enable visits to share a read-only snapshot of plots, crops, event companion, theme and trophies with accepted friends and anyone receiving your scorecard. Turning visits off takes effect on the server after syncing. Cards already shared keep their snapshots.
-
-The server listens on `127.0.0.1:8000` by default. Configure `HOST`, `PORT` and `FARM_DB` as needed. The default SQLite file is in a sibling directory named after the checkout, e.g. `../.Wonder-Farm-Web-data/farm.sqlite`. Keep this data outside the web root. For shared play run the Node service behind HTTPS on a common origin with a persistent database and preserve the original Host header. Static hosting alone supports scorecards. Scores are reported by the game client and are intended for friendly play.
-
-Run the test suite with `node --test`.
 
 ## Saves
 
-Autosaves use `localStorage`. Return with the same browser profile, protocol, hostname, and port to continue an existing game. Progress from a directly opened file stays separate from the local server.
+Every new Firebase account starts with a fresh farm. The game leaves the previous SQLite database and legacy browser saves untouched. Map zoom and position remain specific to each device.
 
-Keep the server running while exporting through **Manage save**. The game bundles its scripts, styles, battle illustrations, and current progress into one HTML file. You can open that copy offline and export it again.
+- **Account** on the title screen or **Manage save** on the farm shows sync status, **Sync now**, **Download offline copy**, and **Sign out**. Wait for **Cloud saved** before moving to another device.
+- The browser keeps unsent progress locally under the account's own key and retries when connectivity returns. Sign-out waits for synchronization. On a conflict, the game offers the latest cloud farm and an offline copy of unsynced progress. Play on one device at a time.
+- Keep the game server running during export. The HTML file includes the farm, scripts, styles, and battle illustrations. It runs offline with a separate browser save and excludes account details, cards, and pending market requests. Changes to an offline copy stay in that copy.
 
 ## Project layout
 
@@ -194,7 +218,8 @@ Keep the server running while exporting through **Manage save**. The game bundle
 - [src/market/](src/market/) handles cosmetics, simulated purchases, member tools and season rewards.
 - [src/core/](src/core/) handles shared state, saves, exports, audio, motion settings, and common UI controls.
 - [src/art/](src/art/) draws the pixel artwork. [src/render/](src/render/) combines scenes and creates postcards.
-- [src/social/](src/social/) handles profiles, scorecards, rankings and contacts. [server.cjs](server.cjs) serves the game and its optional same-origin API.
+- [client/](client/) signs players in and loads their farm before starting the game. [src/social/](src/social/) handles profiles, scorecards, rankings and contacts.
+- [server.cjs](server.cjs) serves the game and its authenticated API. [server/](server/) manages Firebase and Firestore operations. [bazaar.cjs](bazaar.cjs) handles market transactions.
 - [src/](src/) groups gameplay by feature in `farm/`, `islands/`, `ranch/`, `port/`, `town/`, and `market/`. The title screen and rewards live in `welcome/`, and English translations live in `i18n/`.
 
 The game uses deferred classic scripts that share state and functions with the HTML event handlers. When adding a script or stylesheet, link it from `index.html` under `src/` or `styles/` so [the exporter](src/core/export.js) includes it automatically. Load startup code last.

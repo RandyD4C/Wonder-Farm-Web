@@ -1,0 +1,30 @@
+{
+  "name": "wonder-farm",
+  "private": true,
+  "engines": {
+    "node": ">=24.11.1"
+  },
+  "scripts": {
+    "postinstall": "node scripts/firebase.cjs install",
+    "build": "esbuild client/account.js --bundle --minify --loader:.png=dataurl --outfile=dist/account.js",
+    "start": "node server.cjs",
+    "dev": "npm run build && node scripts/firebase.cjs emulators:exec --only auth,firestore --project demo-wonder-farm --import=.emulator-data --export-on-exit=.emulator-data \"node server.cjs --dev\"",
+    "test": "npm run build && node scripts/firebase.cjs emulators:exec --only auth,firestore --project demo-wonder-farm-test \"node --test --test-concurrency=1 tests/*.test.cjs\""
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase-tools": "^16.0.1"
+  },
+  "overrides": {
+    "firebase-admin": {
+      "@firebase/database-compat": "2.1.7",
+      "@firebase/database-types": "1.0.22"
+    },
+    "firebase-tools": {
+      "glob@10": "^14.0.9"
+    }
+  }
+}

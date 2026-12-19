@@ -1,0 +1,217 @@
+const { randomBytes } = require('node:crypto')
+const { promisify } = require('node:util')
+const { gzip, gunzip } = require('node:zlib')
+const { ApiError, cleanProfile } = require('./profile.cjs')
+const { openBazaar, fingerprint } = require('../bazaar.cjs')
+
+const compress = promisify(gzip)
+const decompress = promisify(gunzip)
+const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const boards = ['weight', 'album', 'bakery', 'ranch']
+
+function publicPlayer(doc) {
+  const { cardId, visit, ...profile } = JSON.parse(doc.get('profile'))
+  return { id: doc.id, ...profile }
+}
+
+function scoreFields(profile) {
+  return {
+    profile: JSON.stringify(profile),
+    nickname: profile.name.toLowerCase(),
+    weight: Math.round((profile.best?.w || 0) * 100),
+    album: profile.album.reduce((sum, n) => sum + n, 0),
+    bakery: profile.heist?.bakery || 0,
+    ranch: profile.heist?.ranch || 0,
+  }
+}
+
+function openStore(db) {
+  const farms = db.collection('farms')
+  const players = db.collection('players')
+  const bazaar = openBazaar(db, ApiError)
+
+  async function load(farm) {
+    const doc = await farm.get()
+    if (!doc.exists) return { version: 0, progress: null }
+
+    const { id, version, writeId, progress } = doc.data()
+    return { id, version, writeId, progress: JSON.parse(await decompress(progress)) }
+  }
+
+  async function save(farm, { version, writeId, progress, profile }) {
+    if (!Number.isSafeInteger(version) || version < 0 ||
+        typeof writeId !== 'string' || !/^[a-f0-9]{32}$/.test(writeId) ||
+        !Number.isSafeInteger(progress?.cash) || progress.cash < 0 ||
+        !Array.isArray(progress.plots) || !Array.isArray(progress.records) ||
+        !Number.isSafeInteger(progress.journal?.revision)) {
+      throw new ApiError()
+    }
+
+    // Farm grids and visit snapshots contain nested arrays, which Firestore
+    // cannot store directly. Only the separate leaderboard fields are indexed.
+    const data = await compress(JSON.stringify(progress))
+    if (data.length > 1000000) throw new ApiError('limit', 413)
+
+    return db.runTransaction(async tx => {
+      const current = (await tx.get(farm)).data()
+      if (current?.writeId === writeId) return { id: current.id, version: current.version }
+      if (version !== (current?.version || 0)) throw new ApiError('conflict', 409)
+
+      let id = current?.id
+      if (!id) {
+        do {
+          id = Array.from(randomBytes(8), byte => alphabet[byte % alphabet.length]).join('')
+        } while ((await tx.get(players.doc(id))).exists)
+      }
+
+      const player = players.doc(id)
+      const previous = current && (await tx.get(player)).data()
+      const clean = cleanProfile(profile, previous && JSON.parse(previous.profile).heist)
+      const fields = scoreFields(clean)
+
+      // A market reservation must survive a device switch until the server
+      // has recorded the result of this exact request.
+      const hold = progress.pendingTrade
+      let pending = null
+      if (hold) {
+        if (hold.me !== id || typeof hold.target?.rid !== 'string' || !/^[a-f0-9]{32}$/.test(hold.target.rid)) {
+          throw new ApiError()
+        }
+        pending = { rid: hold.target.rid, intent: fingerprint(hold.target) }
+      }
+
+      if (current?.pending && current.pending.intent !== pending?.intent) {
+        const receipt = await tx.get(player.collection('receipts').doc(current.pending.rid))
+        if (receipt.get('intent') !== current.pending.intent) throw new ApiError('exchange_open', 409)
+      }
+
+      if (!previous) {
+        tx.create(player, { ...fields, contacts: {}, open: 0, sold: 0 })
+      } else if (fields.profile !== previous.profile) {
+        tx.update(player, fields)
+      }
+
+      tx.set(farm, { id, version: version + 1, writeId, progress: data, pending })
+      return { id, version: version + 1 }
+    })
+  }
+
+  async function changeLink(action, id, target) {
+    if (typeof target !== 'string' || !/^[A-HJ-NP-Z2-9]{8}$/.test(target)) throw new ApiError()
+    if (target === id) throw new ApiError('self')
+
+    const me = players.doc(id)
+    const other = players.doc(target)
+    await db.runTransaction(async tx => {
+      const [mine, theirs] = await tx.getAll(me, other)
+      if (!theirs.exists) throw new ApiError('not_found', 404)
+
+      const a = mine.get('contacts')
+      const b = theirs.get('contacts')
+      if (action === 'request') {
+        if (a[target]) throw new ApiError('exists', 409)
+        if (Object.keys(a).length >= 100 || Object.keys(b).length >= 100) throw new ApiError('limit', 409)
+        a[target] = 'outgoing'
+        b[id] = 'incoming'
+      } else if (action === 'accept') {
+        if (a[target] !== 'incoming') throw new ApiError('not_found', 404)
+        a[target] = 'friends'
+        b[id] = 'friends'
+      } else if (action === 'remove') {
+        if (!a[target]) throw new ApiError('not_found', 404)
+        delete a[target]
+        delete b[id]
+      } else {
+        throw new ApiError()
+      }
+
+      tx.update(me, { contacts: a })
+      tx.update(other, { contacts: b })
+    })
+  }
+
+  async function search(name) {
+    if (typeof name !== 'string') throw new ApiError()
+    const nickname = name.trim().normalize('NFC').toLowerCase()
+    if (!nickname || [...nickname].length > 24) throw new ApiError()
+
+    const found = await players.where('nickname', '==', nickname).select('profile').limit(25).get()
+    const matches = found.docs.map(publicPlayer)
+    const code = nickname.replace(/\s/g, '').toUpperCase()
+    if (/^[A-HJ-NP-Z2-9]{8}$/.test(code) && !matches.some(player => player.id === code)) {
+      const player = await players.doc(code).get()
+      if (player.exists) matches.unshift(publicPlayer(player))
+    }
+
+    return { matches }
+  }
+
+  async function leaderboard(me, field) {
+    const score = me.get(field)
+    const top = await players.where(field, '>', 0)
+      .orderBy(field, 'desc')
+      .select('profile', field)
+      .limit(50)
+      .get()
+
+    let rank = null
+    if (score) {
+      const place = top.docs.findIndex(doc => doc.get(field) <= score)
+      if (place !== -1) {
+        rank = place + 1
+      } else {
+        const higher = await players.where(field, '>', score).count().get()
+        rank = higher.data().count + 1
+      }
+    }
+
+    return { [field]: top.docs.map(publicPlayer), [field + 'Rank']: rank }
+  }
+
+  async function snapshot(me) {
+    const result = {
+      me: publicPlayer(me), friends: [], incoming: [], outgoing: [], marketDue: me.get('sold'),
+    }
+    const contacts = me.get('contacts')
+    const refs = Object.keys(contacts).map(id => players.doc(id))
+    if (refs.length) {
+      const others = await db.getAll(...refs)
+      for (const doc of others) {
+        const group = contacts[doc.id]
+        // Recheck the other side before sharing a private visit or card ID.
+        if (group === 'friends' && doc.get('contacts')[me.id] !== 'friends') continue
+        result[group].push(group === 'friends'
+          ? { id: doc.id, ...JSON.parse(doc.get('profile')) }
+          : publicPlayer(doc))
+      }
+    }
+
+    const rankings = await Promise.all(boards.map(field => leaderboard(me, field)))
+    return Object.assign(result, ...rankings)
+  }
+
+  async function execute(uid, command) {
+    const farm = farms.doc(uid)
+    const { action, target } = command
+    if (action === 'load') return load(farm)
+    if (action === 'save') return save(farm, command)
+
+    const [owner] = await db.getAll(farm, { fieldMask: ['id', 'version'] })
+    if (!owner.exists) throw new ApiError('unknown_player', 404)
+    const { id, version } = owner.data()
+    if (action === 'search') return search(target)
+    if (action === 'exchange') return bazaar.execute(farm, id, target)
+
+    if (action !== 'read' && action !== 'status') await changeLink(action, id, target)
+    const me = await players.doc(id).get()
+    if (action === 'status') {
+      const incoming = Object.values(me.get('contacts')).filter(group => group === 'incoming').length
+      return { version, incoming, marketDue: me.get('sold') }
+    }
+    return snapshot(me)
+  }
+
+  return { execute }
+}
+
+module.exports = { openStore }

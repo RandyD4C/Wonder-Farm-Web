@@ -1,9 +1,12 @@
+if (cloudFarm) cloudFarm.onStatus = showCloudStatus
 setInterval(tTick, 300)
 soundUI()
 ranchSwitch(grazing, false, inTown, location.hash === '#ocean')
 wake()
 farmClub.tick()
 journey.init()
+if (cloudFarm?.state === 'conflict') showCloudStatus('conflict')
+else if (cloudFarm) farmPlayers.request('status').catch(() => {})
 farmAssistant.tick()
 queueMicrotask(market.landing)
 queueMicrotask(clubPanel.landing)
@@ -37,11 +40,21 @@ setInterval(() => {
   clubPanel.tick()
   farmAssistant.tick()
 }, 450)
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save()
-  else wake()
+function saveBeforeLeaving() {
+  if (staleBook) return
+  // Game actions already stage their changes. Closing a clean tab must not
+  // create a new version or conflict with a device that has moved on.
+  if (cloudFarm) cloudFarm.flush().catch(() => {})
+  else save()
+}
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) return saveBeforeLeaving()
+  if (cloudFarm) await farmPlayers.request('status').catch(() => {})
+  if (!staleBook) wake()
 })
-window.addEventListener('pagehide', save)
+window.addEventListener('pagehide', () => {
+  if (!document.hidden) saveBeforeLeaving()
+})
 let last = -1000
 let liveHandle = 0
 function frame(ms) {

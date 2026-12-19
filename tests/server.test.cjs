@@ -1,46 +1,35 @@
-const test = require('node:test')
 const assert = require('node:assert/strict')
-const { once } = require('node:events')
-const { randomBytes } = require('node:crypto')
-const { mkdtempSync, rmSync } = require('node:fs')
-const { tmpdir } = require('node:os')
-const { join } = require('node:path')
-const { createFarmServer } = require('../server.cjs')
+const { randomUUID } = require('node:crypto')
+const {
+  integration: test, start: startApi, register, token, saveCommand, project, firestoreHost,
+} = require('./firebase.cjs')
 
-const token = () => randomBytes(32).toString('hex')
 const profile = (name, weight = 0, album = [0, 0, 0, 0]) => ({
   name, avatar: 2, album, best: weight ? { w: weight, n: 1, r: 3, k: 1 } : null,
 })
 
-async function start(t, file = ':memory:') {
-  const server = createFarmServer(file)
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  async function close() {
-    if (!server.listening) return
-    server.close()
-    await once(server, 'close')
-  }
-  t.after(close)
-  const base = 'http://127.0.0.1:' + server.address().port
-  const post = (key, body, headers = {}) => fetch(base + '/api/farm', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', ...headers },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  })
+async function start(t) {
+  const api = await startApi(t)
+  const versions = new Map()
   async function command(key, action, data, error) {
-    const result = await post(key, action === 'sync' ? { action, profile: data } : { action, target: data })
-    const body = await result.json()
+    const body = action === 'sync'
+      ? saveCommand(data, versions.get(key))
+      : { action, target: data }
+    const response = await api.post(key, body)
+    const result = await response.json()
     if (error) {
-      assert.ok(!result.ok)
-      assert.deepEqual(body, { error })
-    } else {
-      assert.equal(result.status, 200, JSON.stringify(body))
-      assert.ok(!JSON.stringify(body).includes(key))
+      assert.ok(!response.ok)
+      assert.deepEqual(result, { error })
+      return
     }
-    return body
+
+    assert.equal(response.status, 200, JSON.stringify(result))
+    if (action !== 'sync') return result
+    versions.set(key, result.version)
+    return api.request(key, { action: 'read' })
   }
-  return { base, post, command, close }
+
+  return { ...api, command }
 }
 
 test('only serves the game and accepts bounded, same-origin JSON requests', async (t) => {
@@ -53,9 +42,11 @@ test('only serves the game and accepts bounded, same-origin JSON requests', asyn
   for (const route of ['/server.cjs', '/.git/config', '/tests/server.test.cjs', '/src/%2e%2e%2fserver.cjs', '/src/farm.sqlite']) {
     assert.equal((await fetch(base + route)).status, 404)
   }
-  assert.deepEqual(await (await fetch(base + '/api/farm')).json(), { version: 1 })
-  const key = token()
-  const valid = { action: 'sync', profile: profile('🎃') }
+  assert.equal((await (await fetch(base + '/api/config')).json()).projectId, project)
+  assert.equal((await fetch(base + '/api/farm')).status, 405)
+  const key = await token()
+  const valid = saveCommand(profile('🎃'))
+  assert.equal((await post('0'.repeat(64), valid)).status, 401)
   assert.equal((await post('', valid)).status, 401)
   assert.equal((await post(key, valid, { Origin: 'https://other.example' })).status, 403)
   assert.equal((await post(key, valid, { 'Content-Type': 'text/plain' })).status, 400)
@@ -84,7 +75,7 @@ test('only serves the game and accepts bounded, same-origin JSON requests', asyn
 
 test('heist boards preserve personal bests independently across stale or older clients', async (t) => {
   const { command } = await start(t)
-  const a = token(), b = token(), c = token()
+  const a = await token(), b = await token(), c = await token()
   const player = (name, bakery, ranch) => ({ ...profile(name), heist: { bakery, ranch } })
   const first = await command(a, 'sync', player('Poppy', 48, 2))
   assert.equal(first.bakeryRank, 1)
@@ -104,8 +95,8 @@ test('heist boards preserve personal bests independently across stale or older c
 })
 
 test('ties share a rank, player scores update and ranks extend beyond the first 50', async (t) => {
-  const { command } = await start(t)
-  const a = token(), b = token(), c = token()
+  const { command, request } = await start(t)
+  const a = await token(), b = await token(), c = await token()
   const one = await command(a, 'sync', profile('小小', 6.2, [36, 20, 8, 1]))
   await command(b, 'sync', profile('二号', 6.2, [36, 36, 36, 36]))
   const three = await command(c, 'sync', profile('三号', 1.01, [36, 20, 8, 1]))
@@ -116,28 +107,20 @@ test('ties share a rank, player scores update and ranks extend beyond the first 
   assert.equal(changed.weightRank, 1)
   assert.equal(changed.albumRank, 2)
   assert.equal(changed.me.id, one.me.id)
-  assert.equal(changed.total, 3)
   for (let i = 0; i < 50; i++) {
-    await command(token(), 'sync', profile('Farm ' + i, 3.2, [36, 36, 0, 0]))
+    await request(await token(), saveCommand(profile('Farm ' + i, 3.2, [36, 36, 0, 0])))
   }
   const result = await command(c, 'read')
   assert.equal(result.weight.length, 50)
   assert.equal(result.album.length, 50)
   assert.equal(result.weightRank, 53)
   assert.equal(result.albumRank, 52)
-  assert.equal(result.total, 53)
+  assert.equal(result.weight[0].best.w, 6.2)
 })
 
-test('only recipients can accept, and contacts survive restart, removal and account deletion', async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'wonder-farm-'))
-  const file = join(dir, 'farm.sqlite')
-  const initial = await start(t, file)
-  let restarted
-  t.after(async () => {
-    await restarted?.close()
-    rmSync(dir, { recursive: true, force: true })
-  })
-  const a = token(), b = token(), c = token()
+test('only recipients can accept, and mutual contacts survive server restarts', async t => {
+  const initial = await start(t)
+  const a = await token(), b = await token(), c = await token()
   const first = (await initial.command(a, 'sync', profile('一', 2))).me
   const second = (await initial.command(b, 'sync', profile('二', 3))).me
   await initial.command(c, 'sync', profile('三', 4))
@@ -151,7 +134,7 @@ test('only recipients can accept, and contacts survive restart, removal and acco
   assert.deepEqual((await initial.command(b, 'accept', first.id)).friends, [first])
   await initial.close()
 
-  restarted = await start(t, file)
+  const restarted = await start(t)
   const { command } = restarted
   assert.deepEqual((await command(a, 'read')).friends, [second])
   assert.deepEqual((await command(a, 'remove', second.id)).friends, [])
@@ -164,12 +147,67 @@ test('only recipients can accept, and contacts survive restart, removal and acco
   await command(a, 'request', second.id)
   await command(b, 'accept', first.id)
   await command(c, 'request', second.id)
-  assert.equal((await command(b, 'leave')).me, null)
-  await command(b, 'read', null, 'unknown_player')
-  await command(a, 'request', second.id, 'not_found')
-  const after = await command(a, 'read')
-  assert.deepEqual(after.friends, [])
-  assert.deepEqual((await command(c, 'read')).outgoing, [])
-  assert.equal(after.total, 2)
-  assert.equal(after.weightRank, 2)
+  assert.deepEqual((await command(b, 'read')).friends, [first])
+  assert.deepEqual((await command(c, 'read')).outgoing, [second])
+  await command(b, 'remove', first.id)
+  assert.deepEqual((await command(a, 'read')).friends, [])
+})
+
+test('a second sign-in restores the private farm and keeps a stale device from replacing it', async t => {
+  const { request } = await start(t)
+  const email = randomUUID() + '@example.com'
+  const owner = await register(email)
+  const other = await register()
+  const a = owner.idToken
+  const b = other.idToken
+  const privateFarm = {
+    cash: 39823, plots: [{ n: 1, mods: [2, 3] }], heistStars: { bakery: { 1: 3 } },
+    town: { grid: [[1, 2], [3, 4]] }, port: { store: [{ id: 1, n: 14 }] },
+    farmer: { cards: [{ name: 'Private card' }] },
+  }
+  const create = saveCommand(profile('Orchid', 2.9), 0, privateFarm)
+  const first = await request(a, create)
+  assert.deepEqual(await request(a, create), first)
+  const second = (await register(email, true)).idToken
+  const loaded = await request(second, { action: 'load' })
+  assert.deepEqual(loaded.progress, create.progress)
+  assert.equal(loaded.id, first.id)
+  assert.deepEqual(await request(b, { action: 'load', uid: owner.localId }), { version: 0, progress: null })
+
+  const next = saveCommand(profile('Orchid', 4.1), loaded.version, { ...privateFarm, cash: 112 })
+  await request(second, next)
+  const stale = saveCommand(profile('Old name'), first.version)
+  assert.deepEqual(await request(a, stale, 409), { error: 'conflict' })
+  assert.deepEqual((await request(a, { action: 'load' })).progress, next.progress)
+
+  await request(b, saveCommand(profile('Guest')))
+  const board = await request(b, { action: 'read' })
+  assert.deepEqual(board.weight, [{ id: first.id, ...next.profile }])
+  for (const text of [owner.localId, email, 'Private card', 'heistStars', 'cash']) {
+    assert.ok(!JSON.stringify(board).includes(text))
+  }
+
+  const doc = 'http://' + firestoreHost + '/v1/projects/' + project + '/databases/(default)/documents/farms/' + owner.localId
+  for (const method of ['GET', 'PATCH']) {
+    const result = await fetch(doc, {
+      method, headers: { Authorization: 'Bearer ' + b, 'Content-Type': 'application/json' },
+      body: method === 'PATCH' ? JSON.stringify({ fields: { version: { integerValue: '23' } } }) : undefined,
+    })
+    assert.equal(result.status, 403)
+  }
+})
+
+test('nickname matches retain distinct codes and never disclose visits to searchers', async t => {
+  const { request } = await start(t)
+  const a = await token(), b = await token()
+  const publicInfo = profile('Apple Pie')
+  const secret = { cardId: 'c123456abcdef', visit: ['_'.repeat(64), [], 'bunny', 'moon'] }
+  const one = await request(a, saveCommand({ ...publicInfo, ...secret }))
+  const two = await request(b, saveCommand(publicInfo))
+  const { matches } = await request(b, { action: 'search', target: 'apple pie' })
+  assert.deepEqual(matches.map(p => p.id).sort(), [one.id, two.id].sort())
+  const byCode = await request(b, { action: 'search', target: one.id.toLowerCase() })
+  assert.deepEqual(byCode.matches, [{ id: one.id, ...publicInfo }])
+  assert.ok(!JSON.stringify(matches).includes('visit'))
+  assert.ok(!JSON.stringify(matches).includes('cardId'))
 })

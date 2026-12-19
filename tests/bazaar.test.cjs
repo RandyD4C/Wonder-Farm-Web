@@ -1,13 +1,7 @@
-const test = require('node:test')
 const assert = require('node:assert/strict')
-const { once } = require('node:events')
 const { randomBytes } = require('node:crypto')
-const { mkdtempSync, rmSync } = require('node:fs')
-const { tmpdir } = require('node:os')
-const { join } = require('node:path')
-const { createFarmServer } = require('../server.cjs')
+const { integration: test, start: startApi, saveCommand, token } = require('./firebase.cjs')
 
-const token = () => randomBytes(32).toString('hex')
 const order = (op, args = {}) => ({ op, rid: randomBytes(16).toString('hex'), ...args })
 const crop = { n: 0, k: 1, region: 0, mass: 3.28, v: 984 }
 const listing = (good = crop, price = 123) => order('post', { good, price })
@@ -16,33 +10,33 @@ const profile = name => ({
   visit: ['_'.repeat(64), [], 'bunny', 'moon'],
 })
 
-async function start(t, file = ':memory:') {
-  const server = createFarmServer(file)
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  async function close() {
-    if (server.listening) await new Promise(resolve => server.close(resolve))
+async function start(t) {
+  const { request, close } = await startApi(t)
+
+  async function joinFarm(key, name) {
+    const info = profile(name)
+    await request(key, saveCommand(info, 0, { info }))
+    return request(key, { action: 'read' })
   }
-  t.after(close)
-  const url = 'http://127.0.0.1:' + server.address().port + '/api/farm'
-  async function request(key, command, status = 200) {
-    const response = await fetch(url, {
-      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify(command),
-    })
-    const body = await response.json()
-    assert.equal(response.status, status, JSON.stringify(body))
-    return body
+
+  async function trade(key, target = { op: 'browse' }, status = 200) {
+    if (typeof target?.rid === 'string' && /^[a-f0-9]{32}$/.test(target.rid)) {
+      const { id, version, progress } = await request(key, { action: 'load' })
+      if (progress.pendingTrade?.target.rid !== target.rid) {
+        progress.pendingTrade = { me: id, target }
+        await request(key, saveCommand(progress.info, version, progress))
+      }
+    }
+
+    return request(key, { action: 'exchange', target }, status)
   }
-  const joinFarm = (key, name) => request(key, { action: 'sync', profile: profile(name) })
-  const leave = (key, status) => request(key, { action: 'leave' }, status)
-  const trade = (key, target = { op: 'browse' }, status) => request(key, { action: 'exchange', target }, status)
-  return { close, joinFarm, leave, trade, read: key => request(key, { action:'read' }) }
+
+  return { close, joinFarm, trade, read: key => request(key, { action: 'read' }) }
 }
 
 test('the exchange uses existing accounts, reveals only public seller details and checks permissions', async t => {
-  const { trade, joinFarm, leave } = await start(t)
-  const a = token(), b = token()
+  const { trade, joinFarm } = await start(t)
+  const a = await token(), b = await token()
   assert.deepEqual(await trade(a, undefined, 404), { error: 'unknown_player' })
   const seller = (await joinFarm(a, '栗子')).me.id
   const viewer = (await joinFarm(b, '桃子')).me.id
@@ -57,7 +51,6 @@ test('the exchange uses existing accounts, reveals only public seller details an
   assert.deepEqual(browse.offers, [{ id, seller, name: '栗子', avatar: 3, price: 123, good: crop,
     created: result.offers[0].created }])
   assert.ok(Number.isSafeInteger(browse.offers[0].created))
-  assert.deepEqual(await leave(a, 409), { error: 'exchange_open' })
   for (const [who, op, args, error] of [
     [b, 'claim', { id }, 'forbidden'], [b, 'cancel', { id }, 'forbidden'],
     [a, 'claim', { id }, 'gone'], [a, 'buy', { id, price: 123 }, 'self'],
@@ -76,20 +69,12 @@ test('the exchange uses existing accounts, reveals only public seller details an
   assert.equal((await trade(a, order('cancel', { id }))).receipt.error, 'gone')
   assert.equal((await trade(b, order('buy', { id, price: 123 }))).receipt.error, 'gone')
   assert.equal((await trade(b)).offers.length, 0)
-  assert.equal((await leave(a)).me, null)
 })
 
 test('two connections can only sell a lot once and retries survive restarting both servers', async t => {
-  const dir = mkdtempSync(join(tmpdir(), 'wonder-bazaar-'))
-  const file = join(dir, 'farm.sqlite')
-  const first = await start(t, file)
-  const second = await start(t, file)
-  let restarted
-  t.after(async () => {
-    await restarted?.close()
-    rmSync(dir, { recursive: true, force: true })
-  })
-  const a = token(), b = token(), c = token()
+  const first = await start(t)
+  const second = await start(t)
+  const a = await token(), b = await token(), c = await token()
   await first.joinFarm(a, '卖家')
   await first.joinFarm(b, '买家1')
   await second.joinFarm(c, '买家2')
@@ -110,11 +95,10 @@ test('two connections can only sell a lot once and retries survive restarting bo
   assert.deepEqual(responses[winner].receipt, { rid: actions[winner].rid, ok: true, id, good: crop })
   assert.equal(responses[loser].receipt.error, 'gone')
   assert.deepEqual(responses[loser].purchases, [])
-  assert.deepEqual(await first.leave(a, 409), { error: 'exchange_open' })
   await first.close()
   await second.close()
-  restarted = await start(t, file)
-  const { trade, leave } = restarted
+  const restarted = await start(t)
+  const { trade } = restarted
   assert.equal((await trade(a)).mine[0].status, 'sold')
   assert.equal((await restarted.read(a)).marketDue, 1)
   assert.equal((await restarted.read(buyers[winner])).marketDue, 0)
@@ -132,18 +116,16 @@ test('two connections can only sell a lot once and retries survive restarting bo
   assert.equal((await restarted.read(a)).marketDue, 0)
   assert.deepEqual((await trade(a, collect)).receipt, result.receipt)
   assert.equal((await trade(a, order('claim', { id }))).receipt.error, 'gone')
-  assert.equal((await leave(a)).me, null)
   const history = (await trade(buyers[winner])).purchases
   assert.equal(history.length, 1)
-  assert.equal(history[0].seller, null)
-  assert.equal(history[0].name, '')
+  assert.equal(history[0].seller, posted.me)
+  assert.equal(history[0].name, '卖家')
   assert.deepEqual(history[0].good, crop)
-  assert.equal((await leave(buyers[winner])).me, null)
 })
 
 test('a full stall refuses new listings, with that refusal retained after a slot opens', async t => {
   const { joinFarm, trade } = await start(t)
-  const player = token()
+  const player = await token()
   await joinFarm(player, '卖家')
   const egg = { n: 10, v: 65 }
   for (let i = 0; i < 10; i++) {
@@ -160,8 +142,8 @@ test('a full stall refuses new listings, with that refusal retained after a slot
 })
 
 test('all farm, workshop, ranch and town goods can round trip, including weather and special jars', async t => {
-  const { joinFarm, trade, leave } = await start(t)
-  const a = token(), b = token()
+  const { joinFarm, trade } = await start(t)
+  const a = await token(), b = await token()
   await joinFarm(a, 'A')
   await joinFarm(b, 'B')
   for (const good of [
@@ -181,18 +163,16 @@ test('all farm, workshop, ranch and town goods can round trip, including weather
     const bought = await trade(b, order('buy', { id, price: 123 }))
     assert.deepEqual(bought.receipt.good, good)
   }
-  assert.equal((await leave(b)).me, null)
   const rows = (await trade(a)).mine
   assert.equal(rows.length, 16)
   for (const row of rows) {
     assert.equal((await trade(a, order('claim', { id: row.id }))).receipt.coins, 123)
   }
-  assert.equal((await leave(a)).me, null)
 })
 
 test('mutated crops keep their value and effects through sale, withdrawal and jam making', async t => {
   const { joinFarm, trade } = await start(t)
-  const a = token(), b = token()
+  const a = await token(), b = await token()
   await joinFarm(a, 'A')
   await joinFarm(b, 'B')
   const fruit = { n: 0, region: 0, k: 0, mass: 1, mods: [] }
@@ -230,7 +210,7 @@ test('mutated crops keep their value and effects through sale, withdrawal and ja
 
 test('untrusted metadata, impossible values, bogus prices and malformed requests are rejected', async t => {
   const { joinFarm, trade } = await start(t)
-  const key = token()
+  const key = await token()
   await joinFarm(key, 'A')
   for (const good of [
     null, {}, [], { ...crop, name: '<svg>' }, { ...crop, id: 4 }, { ...crop, region: 4 },
@@ -255,4 +235,27 @@ test('untrusted metadata, impossible values, bogus prices and malformed requests
     order('buy', { id: 1, price: 4, buyer: 'fake' }), order('drop'),
   ]) assert.equal((await trade(key, target)).receipt.error, 'invalid')
   assert.deepEqual((await trade(key)).offers, [])
+})
+
+test('a new device can only finish a trade against its account’s saved reservation', async t => {
+  const { request } = await startApi(t)
+  const key = await token()
+  const info = profile('Berry')
+  const first = await request(key, saveCommand(info))
+  const target = listing()
+  const command = { action: 'exchange', target }
+  assert.deepEqual(await request(key, command, 409), { error: 'changed' })
+
+  const pendingTrade = { me: first.id, target }
+  const hold = await request(key, saveCommand(info, first.version, { pendingTrade }))
+  assert.deepEqual(await request(key, saveCommand(info, hold.version), 409), { error: 'exchange_open' })
+  const { receipt } = await request(key, command)
+  const device = await startApi(t)
+  const current = await device.request(key, { action: 'load' })
+  assert.deepEqual(current.progress.pendingTrade, pendingTrade)
+  const retry = await device.request(key, command)
+  assert.deepEqual(retry.receipt, receipt)
+  assert.equal(retry.mine.length, 1)
+  await device.request(key, saveCommand(info, hold.version))
+  assert.ok(!(await request(key, { action: 'load' })).progress.pendingTrade)
 })
