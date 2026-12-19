@@ -11,6 +11,26 @@ const heistGrid = (() => {
     if (map.gate && x === 7) return open && y === map.gate
     return !map.blocks.some(c => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h)
   }
+
+  // Check the chicken's feet, leaving room to steer through a one-tile opening.
+  function fits(map, x, y, open) {
+    const left = Math.round(x - .25), right = Math.round(x + .25)
+    const top = Math.round(y - .25), bottom = Math.round(y + .25)
+    return floor(map, left, top, open) && floor(map, right, top, open) &&
+      floor(map, left, bottom, open) && floor(map, right, bottom, open)
+  }
+
+  function steer(map, p, direction, open, speed) {
+    const { x, y } = p
+    const stride = direction.x && direction.y ? speed * Math.SQRT1_2 : speed
+    const nextX = x + direction.x * stride, nextY = y + direction.y * stride
+    // Resolve each axis independently so a blocked diagonal slides along the wall.
+    if (direction.x && fits(map, nextX, y, open)) p.x = nextX
+    if (direction.y && fits(map, p.x, nextY, open)) p.y = nextY
+    p.dir = Math.sign(p.x - x) || p.dir
+    return p.x !== x || p.y !== y
+  }
+
   function path(map, from, to, open, directions = moves) {
     const queue = [at(from.tx, from.ty)]
     const seen = new Set([from.tx + from.ty * 15])
@@ -76,5 +96,5 @@ const heistGrid = (() => {
     guard.until = 0
     return false
   }
-  return { hz, at, distance, verticalFirst, floor, path, actor, walk, move, visible, pursue, capture }
+  return { hz, at, distance, verticalFirst, floor, fits, steer, path, actor, walk, move, visible, pursue, capture }
 })()

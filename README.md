@@ -86,7 +86,7 @@ Before clearing Level 1 of each job, choose **Start** on the instructions screen
 
 The speaker beside the level name controls the game's music and sound effects. Bakery pairs plucked strings with piano. Ranch uses banjo and galloping hoofbeats. Both scores pick up in the last 10 seconds of each turn and pause when you open Help.
 
-Tap to walk and interact, drag the circle pad or move with WASD or the arrow keys. Press **Space** to interact with a nearby object or **Stay** on a gold switch. Tap a haystack to hide and move to come out.
+Tap to walk and interact. For eight-direction movement, drag the circle pad or use WASD or the arrow keys. Hold two keys together to move diagonally. Release to stop immediately, even between tiles. Press **Space** to interact with a nearby object or **Stay** on a gold switch. Tap a haystack to hide and move to come out.
 
 Each chicken repeats its route and actions on later attempts. **Rewind** (R) ends a turn early and leaves that chicken in place. Captured chickens replay up to the moment they were caught. **Undo** removes the most recent recording, even after the fifth attempt.
 

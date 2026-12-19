@@ -16,11 +16,11 @@ const heistUI = (() => {
   const title = place => place === 'ranch' ? t('牧场', 'Ranch') : t('面包房', 'Bakery')
   const levelName = level => t('第 ' + level + ' 关', 'Lv. ' + level)
   const { places, best, latest, canPlay } = heistProgress
-  let h, field, ctx, stick, paused, replay, last, elapsed, direction, queued, tap
+  let h, field, ctx, stick, paused, replay, last, elapsed, direction, pointer, tap
   let notice = '', until = 0
 
   function clearInput() {
-    direction = queued = null
+    direction = pointer = null
     heldKeys.length = 0
     box.querySelectorAll('.pressed').forEach(button => button.classList.remove('pressed'))
     if (stick) stick.firstElementChild.style.translate = ''
@@ -202,11 +202,18 @@ const heistUI = (() => {
     show()
   }
 
+  function takeControl() {
+    if (!tap) return
+    game.cancelWalk(h)
+    tap = null
+  }
   function steerKeys() {
-    const move = keys[heldKeys.at(-1)]
-    direction = move ? { x: move[0], y: move[1] } : null
-    if (direction) queued = direction
-    stick.firstElementChild.style.translate = move ? move[0] * 32 + '% ' + move[1] * 32 + '%' : ''
+    if (pointer != null) return
+    const down = (axis, sign) => heldKeys.some(code => keys[code][axis] === sign)
+    const x = down(0, 1) - down(0, -1), y = down(1, 1) - down(1, -1)
+    direction = x || y ? { x, y } : null
+    const offset = x && y ? 32 * Math.SQRT1_2 : 32
+    stick.firstElementChild.style.translate = direction ? x * offset + '% ' + y * offset + '%' : ''
   }
   function steer(e) {
     const rect = stick.getBoundingClientRect()
@@ -214,21 +221,25 @@ const heistUI = (() => {
     const length = Math.hypot(x, y)
     const scale = Math.min(1, rect.width * .26 / length)
     stick.firstElementChild.style.translate = x * scale + 'px ' + y * scale + 'px'
-    direction = length < 6 ? null : Math.abs(x) > Math.abs(y) ? { x: Math.sign(x), y: 0 } : { x: 0, y: Math.sign(y) }
-    if (direction) queued = direction
+    // The cap follows the thumb freely. Split the circle into eight equal sectors.
+    const threshold = length * Math.sin(Math.PI / 8)
+    direction = length < 6 ? null : {
+      x: Math.abs(x) < threshold ? 0 : Math.sign(x),
+      y: Math.abs(y) < threshold ? 0 : Math.sign(y),
+    }
   }
   function controls() {
-    let pointer
     stick.onpointerdown = e => {
       if (e.button || pointer != null) return
       e.preventDefault()
       field.focus({ preventScroll: true })
       pointer = e.pointerId
       stick.setPointerCapture(e.pointerId)
+      takeControl()
       steer(e)
     }
-    stick.onpointermove = e => { if (stick.hasPointerCapture(e.pointerId)) steer(e) }
-    stick.onlostpointercapture = e => {
+    stick.onpointermove = e => { if (pointer === e.pointerId) steer(e) }
+    stick.onpointerup = stick.onpointercancel = stick.onlostpointercapture = e => {
       if (pointer !== e.pointerId) return
       pointer = null
       steerKeys()
@@ -270,6 +281,7 @@ const heistUI = (() => {
         }
       }
       else {
+        takeControl()
         heldKeys.push(e.code)
         steerKeys()
       }
@@ -379,10 +391,8 @@ const heistUI = (() => {
   }
   function tick() {
     const wasOpen = h.open, slipping = h.baker?.slipped, phase = h.phase, rescued = h.rescued
-    const move = direction || queued
-    if (move) tap = null
-    if (!h.player.left) queued = null
-    game.step(h, move)
+    if (direction) tap = null
+    game.step(h, direction)
     if (tap && !h.player.left && !h.path.length && tap.x === h.player.x && tap.y === h.player.y) {
       if (['grab', 'spill', 'hide', 'release'].includes(game.action(h))) game.use(h)
       tap = null

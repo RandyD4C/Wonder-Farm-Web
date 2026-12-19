@@ -133,7 +133,7 @@ const heistView = (() => {
       ball(x, y + 10, 13, 4, '#27173770')
     }
     function pose(a) {
-      return a.left && !reduce && !a.stun ? 1 + (Math.floor(tick / 4) % 2) : 0
+      return (a.left || a.moving) && !reduce && !a.stun ? 1 + (Math.floor(tick / 4) % 2) : 0
     }
     function guard(a, name) {
       const [x, y] = spot(a)

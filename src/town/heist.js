@@ -1,7 +1,8 @@
 // One simulation tick is one frame of a chicken's recording.
 const heistGame = (() => {
-  const { hz, at, distance, actor, floor, path, walk, move, visible, pursue, capture, verticalFirst } = heistGrid
+  const { hz, at, distance, actor, floor, fits, steer, path, walk, move, visible, pursue, capture, verticalFirst } = heistGrid
   const limit = 30 * hz
+  const ticksPerTile = 6
 
   function reset(h) {
     const m = h.map
@@ -41,12 +42,31 @@ const heistGame = (() => {
     if (h.release >= 0 || h.spill || h.noise === hz) step(h)
     if (h.phase === 'play' && h.frames.length) finish(h, 'stay')
   }
+  function cancelWalk(h) {
+    const p = h.player
+    h.path.length = 0
+    p.left = 0
+    // Tap routes and following cows need a grid cell even between tile centres.
+    p.tx = Math.round(p.x)
+    p.ty = Math.round(p.y)
+  }
   function go(h, tile) {
     if (!['ready', 'play'].includes(h.phase)) return false
     const helper = h.map.plate && h.records.some(rec => rec.stay && distance(rec.frames.at(-1).player, h.map.plate) < .5)
     // Take the entrance aisle on the way to the switch, away from the gate dog.
     const toSwitch = h.map.plate && distance(h.map.plate, tile) === 0
-    const route = path(h.map, h.player, tile, h.open || helper, toSwitch ? verticalFirst : undefined)
+    const p = h.player, open = h.open || helper
+    const route = path(h.map, p, tile, open, toSwitch ? verticalFirst : undefined)
+    if (!p.left && (p.x !== p.tx || p.y !== p.ty)) {
+      const first = route[0]
+      if (first) {
+        // Rejoin the lane at its centre only if the direct approach clips a corner.
+        const clear = first.x === p.tx ? fits(h.map, p.x, first.y, open) : fits(h.map, first.x, p.y, open)
+        if (!clear) route.unshift(at(p.tx, p.ty))
+      } else if (tile.x === p.tx && tile.y === p.ty && !action(h)) {
+        route.push(tile)
+      }
+    }
     if (!route.length) return false
     h.path = route
     h.phase = 'play'
@@ -90,7 +110,7 @@ const heistGame = (() => {
     for (const rec of h.records) {
       const frame = rec.frames[tick]
       if (frame) birds.push(frame.player)
-      else if (rec.stay) birds.push({ ...rec.frames.at(-1).player, left: 0, shout: false, spill: false, release: -1 })
+      else if (rec.stay) birds.push({ ...rec.frames.at(-1).player, left: 0, moving: false, shout: false, spill: false, release: -1 })
     }
     return birds
   }
@@ -120,7 +140,8 @@ const heistGame = (() => {
     const p = h.player, m = h.map
     p.spill = h.spill
     h.spill = false
-    h.open = birds.some(b => distance(b, m.plate) < .5) || Math.abs(p.x - 7) < .9
+    const crossing = h.open && Math.abs(p.x - 7) < .9 && Math.abs(p.y - m.gate) < .5
+    h.open = crossing || birds.some(b => distance(b, m.plate) < .5)
     if (birds.some(b => b.spill)) h.spilled = true
     const caught = patrol(h, 'dog', birds) || patrol(h, 'baker', birds)
     h.frames.push({ player: { ...p }, dog: { ...h.dog }, baker: { ...h.baker }, open: h.open, spilled: h.spilled })
@@ -131,16 +152,20 @@ const heistGame = (() => {
     if (h.phase === 'ready' && direction) h.phase = 'play'
     if (h.phase !== 'play') return
     const p = h.player, m = h.map, past = echoes(h, h.tick)
-    if (direction) h.path = []
-    if (!p.left) {
-      const dest = direction ? at(p.x + direction.x, p.y + direction.y) : h.path[0]
-      if (dest && floor(m, dest.x, dest.y, h.open)) {
+    p.moving = false
+    if (direction) {
+      p.moving = steer(m, p, direction, h.open, 1 / ticksPerTile)
+      if (p.moving) p.hidden = false
+      cancelWalk(h)
+    } else {
+      const dest = h.path[0]
+      if (!p.left && dest && floor(m, dest.x, dest.y, h.open)) {
         h.path.shift()
         p.hidden = false
-        walk(p, dest, 6)
+        walk(p, dest, Math.max(1, Math.round(distance(p, dest) * ticksPerTile)))
       }
+      move(p)
     }
-    move(p)
     p.id = h.records.length + 1
     p.shout = h.noise === hz
     if (p.shout) {
@@ -156,5 +181,5 @@ const heistGame = (() => {
     else if (h.tick === limit) finish(h, 'timeout')
   }
 
-  return { hz, limit, start, next, undo, go, action, use, cluck, park, step, echoes }
+  return { hz, limit, start, next, undo, go, cancelWalk, action, use, cluck, park, step, echoes }
 })()

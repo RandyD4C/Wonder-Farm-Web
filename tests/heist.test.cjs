@@ -38,6 +38,64 @@ function wait(h, seconds) {
   for (let i = 0; i < seconds * game.hz; i++) game.step(h)
 }
 
+test('releasing a direction stops between tiles, including in a helper recording', () => {
+  for (const place of ['bakery', 'ranch']) {
+    const h = game.start(1, place)
+    const start = h.player.x
+    game.step(h, { x: 1, y: 0 })
+    const stop = h.player.x
+    assert.ok(stop > start && stop < start + 1)
+    wait(h, .5)
+    assert.equal(h.player.x, stop)
+    game.park(h)
+    game.next(h)
+    assert.equal(game.echoes(h, game.hz)[0].x, stop)
+  }
+})
+
+test('all eight directions cover the same distance in open space', () => {
+  for (const x of [-1, 0, 1]) {
+    for (const y of [-1, 0, 1]) {
+      if (!x && !y) continue
+      const h = game.start(1, 'ranch')
+      for (let i = 0; i < 6; i++) game.step(h, { x, y })
+      const dx = h.player.x - h.map.spawn.x, dy = h.player.y - h.map.spawn.y
+      assert.equal(Math.sign(dx), x)
+      assert.equal(Math.sign(dy), y)
+      assert.ok(Math.abs(Math.hypot(dx, dy) - 1) < 1e-8)
+    }
+  }
+})
+
+test('steering interrupts a tap mid-step and a new tap can walk from the exact stop', () => {
+  const h = game.start()
+  game.go(h, h.map.plate)
+  game.step(h)
+  const { x, y } = h.player
+  game.step(h, { x: -1, y: 0 })
+  assert.ok(h.player.x < x)
+  assert.equal(h.player.y, y)
+  const stop = h.player.x
+  wait(h, .5)
+  assert.equal(h.player.x, stop)
+  assert.equal(h.player.y, y)
+  walk(h, h.map.plate)
+  assert.equal(game.action(h), 'stay')
+})
+
+test('pushing diagonally against the locked kitchen slides along it without opening it', () => {
+  const h = game.start()
+  h.dog.stun = 3 * game.hz
+  for (let i = 0; i < 30; i++) game.step(h, { x: 1, y: 0 })
+  const edge = h.player.x
+  assert.ok(edge >= 6 && edge < 6.5)
+  assert.ok(!h.open)
+  for (let i = 0; i < 10; i++) game.step(h, { x: 1, y: -1 })
+  assert.equal(h.player.x, edge)
+  assert.ok(h.player.y < h.map.gate - 1)
+  assert.ok(!h.open)
+})
+
 test('a level is reproducible across runs and still playable far beyond the original maps', () => {
   for (const place of ['bakery', 'ranch']) {
     for (const level of [1, 2, 8, 27, 101, 1001, 9000007]) {
