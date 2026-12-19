@@ -1,0 +1,17 @@
+{
+  "hosting": {
+    "site": "wonder-farm",
+    "headers": [
+      {
+        "regex": "^/(index\\.html|src/.*|styles/.*|dist/.*)?$",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": { "serviceId": "wonder-farm-api", "region": "asia-southeast1" }
+      }
+    ]
+  }
+}

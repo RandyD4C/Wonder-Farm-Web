@@ -52,6 +52,7 @@ async function serveGame(req, res, route) {
 
 function createFarmServer() {
   const { auth, db, config } = firebase()
+  const gameOrigin = process.env.GAME_ORIGIN
   const store = openStore(db)
   const requests = new Map()
   let reset = Date.now() + 60000
@@ -65,9 +66,12 @@ function createFarmServer() {
       if (route !== '/api/farm' && route !== '/api/save') return await serveGame(req, res, route)
 
       const { origin, host, authorization } = req.headers
-      if (origin && origin !== 'http://' + host && origin !== 'https://' + host) {
-        throw new ApiError('invalid', 403)
-      }
+      // Firebase Hosting can forward the request with Cloud Run's internal Host.
+      const wrongOrigin = gameOrigin
+        ? origin !== gameOrigin
+        : origin !== 'http://' + host && origin !== 'https://' + host
+      if (origin && wrongOrigin) throw new ApiError('invalid', 403)
+
       if (['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) throw new ApiError('invalid', 403)
       if (req.method !== 'POST') throw new ApiError('invalid', 405)
       const token = /^Bearer (\S+)$/.exec(authorization || '')

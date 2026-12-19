@@ -192,6 +192,22 @@ Open [Wonder Farm](http://127.0.0.1:8000). **Create account** registers a test e
 
 The server verifies Firebase ID tokens and derives the owner from the verified UID. A private, versioned `farms` document stores the compressed game save. A separate `players` document keyed by friend code holds the validated ranking profile and contacts. `lots` and the player's `receipts` subcollection hold the market. Only the server can read these documents. Each Firebase project has independent accounts, saves, and rankings.
 
+## Publish updates to Wonder Farm
+
+Run one command from the project root in PowerShell. It publishes immediately after the checks pass.
+
+| Command | What it updates |
+| --- | --- |
+| `npm.cmd run deploy` | Cloud Run first, then Firebase Hosting. Use this for changes to both, including shared code such as `src/social/visit.js`. |
+| `npm.cmd run deploy:web` | The browser game at [wonder-farm.web.app](https://wonder-farm.web.app), including the rebuilt sign-in bundle, HTML, styles, game scripts and battle art. |
+| `npm.cmd run deploy:server` | The existing `wonder-farm-api` service in `asia-southeast1`, including `server.cjs`, `server/`, `bazaar.cjs` and server dependencies. |
+
+Append `-- --dry-run` to any command to build and check the local package without contacting Google Cloud or Firebase. For example, run `npm.cmd run deploy -- --dry-run`. Run `npm.cmd test` separately for the full emulator suite.
+
+Use the Firebase CLI account with Hosting access for website updates and the Google Cloud CLI account with deployment access for server updates. On Windows the scripts also look for the Google Cloud SDK in its default per-user installation folder. The hosting guide's one-time setup stays separate. Server updates require Cloud Run, Cloud Build, Artifact Registry and IAM, the `wonder-farm-build` and `wonder-farm-api` service accounts from Step 3, and the configured service from Step 4.
+
+The commands leave Firestore rules, indexes and player data alone. Cloud Run keeps its existing Firebase settings and gets `GAME_ORIGIN=https://wonder-farm.web.app` for requests forwarded by Hosting. A full release stops before the website upload if the API check fails. Each upload goes live independently, so a later failure does not undo an earlier upload. After a successful update, wait for **Cloud saved** before refreshing an open game.
+
 ## Rankings and friends
 
 - **Ranks → Heaviest** uses each player's heaviest individual crop in kilograms. Selling and storing both count. **My top 10** keeps your previous harvest records.
