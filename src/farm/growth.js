@@ -7,7 +7,7 @@ function plant(n) {
   return { n, region: s.isle, g: 0, wet: s.pet, kind: -1, mods: [], w: 1 }
 }
 function sale(p) {
-  return Math.round(crops[p.n][3] * mult[p.kind] * p.w * (1 + p.mods.length * 0.5))
+  return Math.round(crops[p.n][3] * mult[p.kind] * p.w * (1 + p.mods.length * 0.5) * plantMutations.factor(p.mutation))
 }
 function ripe(p, w, k) {
   let r = Math.random()
@@ -15,6 +15,7 @@ function ripe(p, w, k) {
   if (w === 5 && Math.random() < 0.06) p.kind = 5
   p.kind = qualityWhenRipe(p, k ?? p.kind)
   p.w = +((0.65 + Math.random() * 0.9) * (p.kind === 1 ? 4 : 1)).toFixed(2)
+  plantMutations.ripen(p, w)
   p.value = sale(p)
   p.g = 1
 }

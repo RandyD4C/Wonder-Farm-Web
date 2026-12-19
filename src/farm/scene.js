@@ -165,9 +165,10 @@ function effects(ms) {
         ms / 1000,
         1.18 - 0.6 * dst,
         p.region,
+        p.mutation,
       )
     } else if (type === 'gold') {
-      gfIcon(c, x, y - 24 - sin(u * PI) * 38, p.n, p.kind, ms / 1e3, 1.2 * (1 - u), p.region)
+      gfIcon(c, x, y - 24 - sin(u * PI) * 38, p.n, p.kind, ms / 1e3, 1.2 * (1 - u), p.region, p.mutation)
       for (let j = 0; j < 9; j++) {
         let q = u * 1.5 - j * 0.06
         if (q > 0 && q < 1) {

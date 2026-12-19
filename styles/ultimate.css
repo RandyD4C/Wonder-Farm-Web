@@ -1,0 +1,251 @@
+/* Follow the same album navigation from quality, mutation and combination pages. */
+.mtTabs button[data-a^="ultimate"] {
+  color: #663378;
+  font-weight: 900;
+}
+.mtTabs button[data-a^="ultimate"][aria-pressed="true"] {
+  color: #ffeba2;
+  background: linear-gradient(#604083,#38265f);
+  box-shadow: inset 0 1px #ce91ed, inset 0 -3px #29194e, 0 2px #996334;
+}
+#isleSheet:has(#uaAlbum, #uaDetail) {
+  background: linear-gradient(#fff3d1, #ffe8b5);
+}
+#uaAlbum .mtTabs { margin-bottom: 9px }
+#uaAlbum .iskTabs button { padding: 4px 1px 6px; line-height: 1.2 }
+.uaFruit {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 5px;
+  margin: 11px 0;
+}
+.uaFruit button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  padding: 4px 1px 6px;
+  font-size: 13px;
+  border: 2px solid #d2a264;
+  border-radius: 10px;
+  background: #fff8db;
+  box-shadow: 0 2px #bb8043;
+  line-height: 1.15;
+}
+.uaFruit canvas { grid-row: span 2; width: 36px }
+.uaFruit small { font: 800 12px/1.2 Consolas, monospace; color: #76543a }
+.uaFruit button[aria-pressed=true] {
+  background: #ffcf67;
+  box-shadow: inset 0 -3px #e29039, inset 0 2px #fff6ab, 0 2px #87432e;
+  border-color: #8d4d33;
+}
+.uaFruit span { overflow-wrap: anywhere }
+.uaShow {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 48%;
+  width: 100%;
+  align-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 24% 130%, #75468b 0%, #39275e 45%, #171238 86%);
+  border-radius: 12px;
+  border: 2px solid #45254e;
+  box-shadow: 0 3px #c48148;
+  color: #fffbe5;
+  text-align: left;
+  line-height: 1.25;
+}
+.uaShow.owned { border-color: #cc8435 }
+.uaShow span {
+  padding: 8px 0 10px clamp(10px,3vw,20px);
+  grid-area: 1 / 1;
+  text-shadow: 0 2px #201539;
+}
+.uaShow strong {
+  display: block;
+  font-size: clamp(18px,3.5vw,24px);
+  font-weight: 900;
+  margin: 3px 0 6px;
+  overflow-wrap: anywhere;
+}
+.uaShow small {
+  color: #ffdf89;
+  font-size: 13px;
+  font-weight: 800;
+}
+.uaShow b {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: #ffe18a;
+  color: #553050;
+  text-shadow: none;
+}
+#ultimateArt {
+  grid-area: 1 / 2;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: clamp(90px,14dvh,142px);
+  object-fit: contain;
+  object-position: right;
+  mask-image: linear-gradient(to right,transparent,#000 14%);
+}
+.uaGrid {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(6,minmax(0,1fr));
+  gap: 5px;
+  align-items: center;
+  text-align: center;
+  margin: 13px 0 9px;
+  font-size: 13px;
+}
+.uaGrid b { font-size: 13px; font-weight: 800 }
+.uaGrid b canvas { margin: 0 auto; width: 24px }
+.uaQ {
+  line-height: 1.1;
+  padding: 6px 1px;
+  border-radius: 8px;
+  box-shadow: inset 0 -2px #59342628;
+  font-weight: 900;
+}
+.uaQ0 { background: #e2edb5; color: #375632 }
+.uaQ1 { background: #ffd79f; color: #844123 }
+.uaQ2 { background: #c5f5ff; color: #235564 }
+.uaQ3 { background: linear-gradient(105deg,#ffbaba,#ffeabc,#befff2,#dcc2ff); color: #61345d }
+.uaQ4 { background: #ffd140; color: #753b19 }
+.uaQ5 { background: #4a3667; color: #ffe799 }
+.uaCell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(36px,5.45dvh,57px);
+  background: var(--tint);
+  border: 2px solid var(--accent);
+  box-shadow: inset 0 2px #fff7, 0 2px #64382140;
+}
+.uaCell.unknown {
+  border-color: #dbb37a;
+  background: #f2d6a3;
+  color: #a87845;
+  font: bold 18px/1 Consolas,monospace;
+  box-shadow: inset 0 3px #d0a46b52, 0 1px #fffbeb;
+}
+.uaCell.waiting { border-color: #c07c2e; background: #fff6c0 }
+.uaCell i {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  line-height: 16px;
+  min-width: 16px;
+  background: #7e4b31;
+  color: #fff7ca;
+  border-radius: 10px;
+  font-style: normal;
+}
+.uaCell canvas { width: min(100%,clamp(32px,4.95dvh,53px)); max-height: 100% }
+.uaHelp {
+  text-align: center;
+  color: #71422f;
+  font-size: 13px;
+  font-weight: 650;
+  padding-top: 2px;
+}
+#uaDetail .uaShow { grid-template-columns: minmax(0,1fr) 52% }
+#uaDetail #ultimateArt { max-height: 175px }
+.uaFlip, .uaStats { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 13px 0 9px }
+.uaFlip button {
+  background: #ffcf72;
+  font: bold 25px/1 Arial, sans-serif;
+  border: 2px solid #805030;
+  box-shadow: inset 0 -3px #e59643, 0 2px #8d4930;
+  min-width: 44px;
+  min-height: 36px;
+}
+.uaStats div {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #805635;
+  padding: 9px 2px;
+  background: #fff8d9;
+  border: 2px solid #e0b775;
+  border-radius: 10px;
+}
+.uaStats b { display: block; font-size: 17px; color: #1b6354 }
+.uaHow { font-size: 14px; color: #643d35; line-height: 1.55 }
+.uaHow b { color: #6d3680 }
+.uaHow p { margin-top: 5px }
+#uaDetail .iskFoot { justify-content: flex-end; margin-bottom: 3px }
+.enFarm .uaGrid b { font-size: 11px }
+.enFarm .uaShow strong { font-size: clamp(16px, 3.7vw, 22px) }
+@media (max-width: 600px) {
+  .uaFruit { gap: 3px }
+  .uaFruit button {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    font-size: 12px;
+    padding: 1px 0 4px;
+    border-width: 1px;
+    border-radius: 7px;
+  }
+  .uaFruit canvas { width: 30px; grid-row: auto }
+  .uaFruit small { font-size: 10px }
+  .uaShow strong { font-size: 17px }
+  .uaShow b, .uaShow small { font-size: 11px }
+  .uaShow b { padding-inline: 6px }
+  .uaGrid { gap: 4px 3px; font-size: 12px; grid-template-columns: 1.35fr repeat(6,minmax(0,1fr)) }
+  .uaGrid b { font-size: 12px }
+  .uaGrid b canvas { width: 22px }
+  .uaHelp { font-size: 12px }
+  .uaCell { border-radius: 6px; height: clamp(37px,10.8vw,52px); border-width: 1px }
+  .uaCell canvas { width: min(100%,10.2vw) }
+  .uaHow { font-size: 13px }
+  .enFarm .uaGrid b { font-size: 0 }
+  .enFarm .uaFruit span { font-size: 10px }
+  .enFarm .uaQ { font-size: 10px }
+  .uaStats b { font-size: 15px }
+  #ultimateArt { object-fit: contain }
+}
+@media (min-width: 601px) {
+  #uaAlbum #ultimateArt { width: auto; height: clamp(90px,14dvh,142px); justify-self: end }
+  #uaAlbum .uaGrid { margin-block: 9px 6px; row-gap: 4px }
+  .enFarm .uaFruit button { font-size: 11px }
+  .enFarm .uaFruit canvas { width: 28px }
+}
+@media (max-width: 470px) {
+  .enFarm .uaFruit span { display: none }
+  .enFarm .uaFruit button { grid-template-rows: auto auto }
+}
+@media (max-width: 370px) {
+  .uaFruit button, .uaGrid b { font-size: 11px }
+  .uaShow strong { font-size: 15px }
+  .uaShow small { font-size: 10px }
+  .uaShow b { font-size: 10px }
+  .uaCell i { font-size: 10px; line-height: 13px; min-width: 13px }
+}
+@media (max-height: 680px) {
+  #uaAlbum .mtTabs { margin-bottom: 6px }
+  #uaAlbum .iskTabs button { font-size: 12px; min-height: 33px; padding-block: 2px 4px }
+  #uaAlbum .iskTabs small { font-size: 11px }
+  .uaFruit { margin: 7px 0 }
+  .uaGrid { margin-block: 9px 5px }
+  .uaCell { height: 35px }
+  .uaCell canvas { width: min(100%,33px) }
+  .uaShow span { padding-block: 4px 6px }
+  .uaShow strong { font-size: 16px; margin-block: 1px 3px }
+  #uaAlbum #ultimateArt { max-height: 78px }
+  .uaFruit canvas { width: 24px }
+  .uaHelp { font-size: 11px }
+}
+@media (max-height: 610px) {
+  .uaFruit span { display: none }
+  .uaFruit button { grid-template-rows: auto auto }
+  .uaGrid { row-gap: 3px; margin-block: 7px 3px }
+  .uaGrid b canvas { width: 16px }
+  .uaCell { height: 32px }
+  .uaCell canvas { width: min(100%,30px) }
+  #uaAlbum #ultimateArt { max-height: 70px }
+}

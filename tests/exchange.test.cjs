@@ -4,7 +4,8 @@ const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const vm = require('node:vm')
 
-const source = readFileSync(join(__dirname, '../src/social/exchange.js'), 'utf8')
+const source = ['farm/mutations.js', 'social/exchange.js']
+  .map(file => readFileSync(join(__dirname, '../src', file), 'utf8')).join('\n')
 const script = new vm.Script(source + '\n;({createExchange, createPracticeMarket, exchangeGood, exchangeName})')
 const me = 'ABCDEFGH'
 const egg = { n: 10, v: 65 }
@@ -13,6 +14,7 @@ const stored = { ...egg, name: '鸡蛋', id: 6 }
 const initial = () => ({
   cash: 160, journal: { revision: 9 }, port: { store: [{ ...stored }], serial: 7, harvests: 1 },
   book: { '0-0': 1 }, records: [{ w: 3.28 }], trophies: {},
+  mutations: { entries: {}, trialUsed: false },
 })
 const copy = x => JSON.parse(JSON.stringify(x))
 const lost = new Error('lost response')
@@ -24,6 +26,7 @@ function browser(farm = initial(), responses = [], failWrite = 0) {
   const api = script.runInNewContext({
     mods: ['', '', '雷电', '冰晶', '月光', '星尘'], kinds: ['普通', '巨型'],
     fruitRows: [['西瓜'], [], [], ['星纹瓜', '月光莓']], recipes: [['日落蜜酱']],
+    fruitEN: [['Melon']], qualityEN: ['Normal', 'Giant'],
     tName: n => ['鸡蛋', '牛奶'][n - 10], s: farm, P: farm.port,
   })
   const requests = [], writes = []
@@ -156,6 +159,30 @@ test('withdrawal and claim retries credit the warehouse or wallet only once', as
   }
 })
 
+test('mutation zero survives harvest, listing, buyer storage and resale without granting discoveries', async () => {
+  const good = { n: 0, k: 1, region: 0, mass: 3.28, mods: [2], mutation: 0, v: 1845 }
+  const name = '日焰雷电巨型西瓜'
+  const seller = browser(initial(), [{ ok: true, id: 12 }])
+  const orders = readFileSync(join(__dirname, '../src/port/orders.js'), 'utf8')
+  const { stash, goodPic } = vm.runInNewContext(orders + '\n;({stash,goodPic})', {
+    s: seller.farm, nameOf: () => name, plotIcon: (...args) => args,
+  })
+  stash({ n: 0, kind: 1, region: 0, w: 3.28, mods: [2], mutation: 0, value: 1845 })
+  assert.deepEqual(goodPic(seller.farm.port.store.at(-1)), [0, 1, 0, 0])
+  await seller.exchange.trade(me, 'post', { id: 7, price: 100 })
+  assert.deepEqual(seller.requests[0].good, good)
+  const buyer = browser(initial(), [{ ok: true, good }, { ok: true, id: 13 }])
+  await buyer.exchange.trade(me, 'buy', { id: 12, price: 100 })
+  const received = buyer.farm.port.store.at(-1)
+  assert.deepEqual(copy(received), { ...good, id: 7, name })
+  assert.equal(buyer.api.exchangeName(received, true), 'Sunflare Storm Giant Melon')
+  assert.equal(buyer.farm.port.harvests, 1)
+  assert.deepEqual(buyer.farm.book, initial().book)
+  assert.deepEqual(buyer.farm.mutations, initial().mutations)
+  await buyer.exchange.trade(me, 'post', { id: 7, price: 150 })
+  assert.deepEqual(buyer.requests[1].good, good)
+})
+
 test('legacy moon berries keep their fruit name separate from weather prefixes', () => {
   const { api } = browser()
   const ordinary = api.exchangeGood({ ...berry, name: '月光莓', id: 20 })
@@ -180,6 +207,7 @@ test('practice buying, reselling, simulating a sale and collecting stay in a sep
   practice.trade('buy', { id: offer.id })
   assert.equal(practice.wallet.cash, original.cash - offer.price)
   const posted = practice.trade('post', { id: practice.wallet.store.at(-1).id, price: 500 })
+  assert.equal(posted.mine[0].good.mutation, 0)
   const id = posted.mine[0].id
   practice.trade('simulate', { id })
   practice.trade('claim', { id })

@@ -38,9 +38,13 @@ function islandSky(r, night) {
   bg.restore()
 }
 function paintIsles(ms) {
-  if (!islandSheet.open || ms - lastIsleFrame < 170) return
+  if (!islandSheet.open) return
+  const hasPreview = $('mutationLab') || $('ultimateArt')
+  if (ms - lastIsleFrame < (hasPreview && !reduce ? 80 : 170)) return
   lastIsleFrame = ms
   const t = sceneClock(ms)
+  if ($('mutationLab')) return greenhouse.paint(t)
+  if ($('ultimateArt')) return ultimateAlbum.paint(t)
   for (const canvas of islandSheet.querySelectorAll('[data-island]')) {
     const r = +canvas.dataset.island,
       g = canvas.getContext('2d')
@@ -147,13 +151,27 @@ function gate(r) {
     'map',
   )
 }
-function openAtlas(r) {
-  const tabs = islandNames
+function islandTabs(r, action = 'atlas', count = regionCount, capacity = 36) {
+  return islandNames
     .map(
       (_, i) =>
-        `<button data-a="atlas ${i}" aria-pressed="${r === i}">${isleName(i)}<small>${regionCount(i)}/36</small></button>`,
+        `<button data-a="${action} ${i}" aria-pressed="${r === i}">${isleName(i)}<small>${count(i)}/${capacity}</small></button>`,
     )
     .join('')
+}
+function albumTabs(r, active) {
+  const tabs = [
+    ['atlas', L('作物品质', 'Quality')],
+    ['mutations', L('变异图鉴', 'Mutations')],
+    ['ultimate', L('终极图鉴', 'Ultimate')],
+  ]
+  if (active === 'lab') tabs[0] = ['lab', L('定向变异', 'Cultivate')]
+  return '<div class="mtTabs">' + tabs.map(([key, text]) =>
+    `<button aria-pressed="${key === active}" data-a="${key} ${r}">${text}</button>`,
+  ).join('') + '</div>'
+}
+function openAtlas(r) {
+  const tabs = islandTabs(r)
   const rows = fruitRows[r]
     .map(
       (_, n) =>
@@ -183,8 +201,9 @@ function openAtlas(r) {
       ? L('★ 本岛图鉴已集齐，已升起锦鲤旗！', '★ Complete! Your koi flag is flying.')
       : L('点暗格看配方，集齐本岛 36 格升起锦鲤旗。', 'Tap for recipes. Collect all 36 to fly a koi flag.')
   sheet(
-    L('变异图鉴', 'Crop album'),
-    `<div class="iskTabs">${tabs}</div>
+    L('品质图鉴', 'Crop album'),
+    `${albumTabs(r, 'atlas')}
+    <div class="iskTabs">${tabs}</div>
  <div class="iskGrid"><strong>${L('作物', 'Fruit')}</strong>${kinds.map((name, k) => '<b>' + L(name, ['Base', 'Giant', 'Ice', 'Prism', 'Gold', 'Star'][k]) + '</b>').join('')}${rows}</div>
  <div class="iskLegend"><span><i>?</i> ${L('未收集', 'Missing')}</span><span><i>+</i> ${L('可培育', 'Ready')}</span><span><i>◷</i> ${L('田里已有', 'In field')}</span></div>
  <div class="iskFoot"><span>${tip}</span><button data-a="${s.zones[r] ? 'map' : 'gate ' + r}">${s.zones[r] ? L('群岛', 'Islands') : L('开岛条件', 'Goals')} ›</button></div>`,
@@ -192,12 +211,14 @@ function openAtlas(r) {
     totalCount() + '/144',
   )
 }
-function recipe(r, n, k, changed = false) {
+function recipe(r, n, k, changed = false, mutation) {
   const x = recipeFor(r, n, k),
     found = visits(r, n, k),
     pending = x.pending != null,
     locked = !s.zones[r]
   const title = L(kinds[k], qualityEN[k]) + ' ' + fruitLabel(r, n)
+  const combo = plantMutations.valid(mutation)
+  const back = combo ? `specimen ${r} ${n} ${k} ${mutation}` : 'atlas ' + r
   let hint = '',
     act = '',
     body = ''
@@ -238,30 +259,39 @@ function recipe(r, n, k, changed = false) {
                 '播种消耗所列材料和一粒种子，收获时点亮。',
                 'Uses the materials and one seed. Harvest to collect.',
               )
-    body += '<div class="iskInfo">' + explain + '</div>'
+    const follow = combo ? L(
+      ' 播种后会打开温室，再单独确认' + plantMutations.name(mutation) + '变异和花粉用量。',
+      ' After planting, review the ' + plantMutations.name(mutation) + ' pollen cost in the Lab and confirm separately.',
+    ) : ''
+    body += '<div class="iskInfo">' + explain + follow + '</div>'
     const left =
       x.land == null
         ? ['visit ' + r, L('去田里', 'Fields')]
         : lack
           ? ['mix ' + r, L('去杂交', 'Breed')]
-          : ['atlas ' + r, L('回到图鉴', 'Album')]
-    act = `<button data-a="${left[0]}">${left[1]}</button><button class="iskGo" data-a="sow ${r} ${n} ${k} ${x.need}" ${x.ok ? '' : 'disabled'}>${L('定向播种', 'Grow') + (x.need ? ' · ' + x.need + L(' 金币', ' coins') : '')}</button>`
+          : [back, L('回到图鉴', 'Album')]
+    act = `<button data-a="${left[0]}">${left[1]}</button><button class="iskGo" data-a="sow ${r} ${n} ${k} ${x.need}${combo ? ' ' + mutation : ''}" ${x.ok ? '' : 'disabled'}>${L('定向播种', 'Grow') + (x.need ? ' · ' + x.need + L(' 金币', ' coins') : '')}</button>`
   }
   sheet(
     isleName(r) + ' · ' + (found ? L('收集记录', 'Collection') : L('培育配方', 'Recipe')),
     `<div class="iskHero">${plotIcon(n, k, r)}<div><strong>${title}</strong><div>${hint}</div></div></div>${body}<div class="iskFoot">${act}</div>`,
-    'atlas ' + r,
+    back,
   )
 }
-function sowRecipe(r, n, k, shown) {
+function sowRecipe(r, n, k, shown, mutation) {
   advance(Date.now())
   const x = recipeFor(r, n, k)
-  if (!x.ok || x.need !== shown) return recipe(r, n, k, x.need !== shown)
+  if (!x.ok || x.need !== shown) return recipe(r, n, k, x.need !== shown, mutation)
+  if (staleBook || olderJournal()) {
+    islandSheet.close()
+    return note(L('其他页面已更新存档，请刷新。', 'Another tab saved progress. Refresh first.'))
+  }
   enterFields(r, x.land)
   seed = n
   ui()
   action(false, k, x)
-  if (s.plots[x.land]?.aim !== k) return recipe(r, n, k, true)
+  if (s.plots[x.land]?.aim !== k) return recipe(r, n, k, true, mutation)
+  if (plantMutations.valid(mutation)) return greenhouse.open(x.land, mutation, n)
   islandSheet.close()
 }
 islandSheet.onclick = (e) => {
@@ -273,19 +303,23 @@ islandSheet.onclick = (e) => {
   const target = e.target.closest('button[data-a]')
   if (!target || target.disabled) return
   const [a, ...params] = target.dataset.a.split(' '),
-    [r, n, k, fee] = params.map(Number)
+    [r, n, k, value, mutation] = params.map(Number)
   if (a === 'close') islandSheet.close()
   if (a === 'map') islandMap()
   if (a === 'gate') gate(r)
   if (a === 'open' && discover(r)) islandSheet.close()
   if (a === 'atlas') openAtlas(r)
-  if (a === 'recipe') recipe(r, n, k)
-  if (a === 'sow') sowRecipe(r, n, k, fee)
+  if (a === 'mutations') greenhouse.album(r)
+  if (a === 'ultimate') ultimateAlbum.open(r, n)
+  if (a === 'specimen') ultimateAlbum.detail(r, n, k, value)
+  if (a === 'recipe') recipe(r, n, k, false, value)
+  if (a === 'sow') sowRecipe(r, n, k, value, mutation)
   if (a === 'visit' || a === 'mix') {
     islandSheet.close()
     enterFields(r, n)
     refresh()
     if (a === 'mix') mix()
+    else if (n != null) sceneDetails.select()
   }
 }
 $('isleGo').onclick = islandMap

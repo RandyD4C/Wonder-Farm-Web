@@ -4,6 +4,7 @@ function exchangeGood(q) {
   const good = { n:q.n, v:q.v }
   if (q.n<6) {
     Object.assign(good,{ k:q.k, mass:q.mass, region:q.region ?? 0 })
+    if (q.mutation!=null) good.mutation=q.mutation
     if (Array.isArray(q.mods)) good.mods = q.mods.slice()
     else {
       // Older warehouses only recorded the weather effects in the crop's name.
@@ -26,7 +27,8 @@ function exchangeGood(q) {
 function exchangeName(q, english=false) {
   if (q.n<6) {
     const effects = english ? ['', '', 'Storm ', 'Frost ', 'Moon ', 'Star '] : mods
-    return (q.mods||[]).map(i=>effects[i]).join('') +
+    const mutation = q.mutation==null ? '' : plantMutations.name(q.mutation,english)+(english?' ':'')
+    return mutation + (q.mods||[]).map(i=>effects[i]).join('') +
       (q.k ? (english ? qualityEN[q.k]+' ' : kinds[q.k]) : '') +
       (english ? fruitEN : fruitRows)[q.region ?? 0][q.n]
   }
@@ -120,12 +122,12 @@ function createExchange(farm,{ persist, request, freshId, describe=exchangeName 
 // warehouse or online identity, even on a server-enabled page.
 function createPracticeMarket() {
   const goods=[
-    {n:1,k:3,region:0,mass:1.2,v:9000},
+    {n:1,k:3,region:0,mass:0.96,mods:[],mutation:0,v:9000},
     {n:11,v:150}, {n:6,v:540}, {n:14,v:172},
     {n:0,k:1,region:0,mass:3.28,v:984}, {n:10,v:65},
     {n:4,k:0,region:1,mass:1.12,v:694}, {n:15,v:295},
   ]
-  const wallet={ cash:12000, store:[{id:1,n:2,k:0,region:0,mass:1.2,v:312},{id:2,n:10,v:65},{id:3,n:7,v:890}] }
+  const wallet={ cash:12000, store:[{id:1,n:2,k:0,region:0,mass:1.2,mods:[],mutation:5,v:780},{id:2,n:10,v:65},{id:3,n:7,v:890}] }
   const rows=goods.map((good,i)=>({
     good, id:i+1, seller:'demo'+i, name:['星月果园','奶糖牧场','云朵工坊','灯塔小镇'][i%4],
     avatar:[2,1,0,4][i%4], price:[8500,138,495,160,918,60,650,270][i], status:'open',

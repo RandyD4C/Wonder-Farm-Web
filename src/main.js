@@ -10,6 +10,8 @@ queueMicrotask(clubPanel.landing)
 queueMicrotask(oceanGame.landAtHub)
 queueMicrotask(gardenStudio.land)
 queueMicrotask(playerBazaar.land)
+queueMicrotask(greenhouse.land)
+queueMicrotask(ultimateAlbum.land)
 if (transferred) note('庄园已接回，点击「小镇」开启第一趟运输。', 3700)
 setInterval(() => {
   let ready = s.plots.map((p) => p?.g === 1),
@@ -20,11 +22,18 @@ setInterval(() => {
   let newly = ix.filter((i) => !ready[i] && s.plots[i]?.g === 1)
   if (!newly.length && s.plots.some((p, i) => !ready[i] && p?.g === 1)) save()
   if (newly.length) {
-    ding(784)
+    const changed = newly.filter(i => plantMutations.valid(s.plots[i].mutation))
+    if (changed.length) {
+      chime([659, 988, 1319])
+      const p = s.plots[changed[0]]
+      if (!inTown && !grazing && !sailing && !journey.home() && !document.querySelector('dialog[open]'))
+        note(labelOf('变异成功 · ', 'Mutated · ') + nameOf(p) + ' ×' + plantMutations.factor(p.mutation))
+    } else ding(784)
     for (let i of newly) burst(i, 'bloom')
     save()
   }
   ui()
+  greenhouse.tick()
   clubPanel.tick()
   farmAssistant.tick()
 }, 450)

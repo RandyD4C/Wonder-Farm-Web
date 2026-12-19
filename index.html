@@ -128,6 +128,8 @@
     <link rel="stylesheet" href="styles/heist.css" />
     <link rel="stylesheet" href="styles/garden.css" />
     <link rel="stylesheet" href="styles/bazaar.css" />
+    <link rel="stylesheet" href="styles/mutations.css" />
+    <link rel="stylesheet" href="styles/ultimate.css" />
     <canvas id="world"></canvas>
     <div class="wrap">
       <header class="hud">
@@ -191,6 +193,7 @@
               <button id="expand"><canvas data-icon="spade"></canvas>开垦</button>
               <button id="pet"><canvas data-icon="cat"></canvas>橘猫</button>
               <button id="mix"><canvas data-icon="pollen"></canvas>育种</button>
+              <button id="mutationDoor" aria-haspopup="dialog" title="变异温室"><canvas width="36" height="36" aria-hidden="true"></canvas>变异</button>
               <button id="book"><canvas data-icon="book"></canvas>图鉴<small id="atlasNo" data-intl-ignore></small></button>
               <button id="rank" aria-haspopup="dialog"><canvas width="64" height="64" data-badge="cup"></canvas>排行</button>
               <button id="friends" aria-haspopup="dialog"><canvas width="64" height="64" data-badge="pals"></canvas>好友<small id="friendAlert" hidden></small></button>
@@ -238,7 +241,7 @@
           <section class="panel selection">
             <div id="focus"><canvas width="54" height="54" id="preview"></canvas>
               <div><div class="row"><h2 id="plotName"></h2><button id="fields" class="muted"></button></div><div id="detail"></div><div id="progress" class="bar"><span></span></div></div></div>
-            <div id="take"><button class="mainbtn" id="action"></button><button id="keep" class="secondary" hidden>收进仓库</button></div>
+            <div id="take"><button class="mainbtn" id="action"></button><button id="mutate" class="secondary" aria-haspopup="dialog" hidden>定向变异</button><button id="keep" class="secondary" hidden>收进仓库</button></div>
           </section>
           <section class="panel">
             <div class="row rackHead"><div class="flex"><canvas data-icon="chest"></canvas><h2>种子袋</h2></div><small id="restock"></small></div>
@@ -285,6 +288,9 @@
     <script defer src="src/art/icons.js"></script>
     <script defer src="src/art/landscape.js"></script>
     <script defer src="src/art/crops.js"></script>
+    <script defer src="src/art/mutations.js"></script>
+    <script defer src="src/art/greenhouse.js"></script>
+    <script defer src="src/art/ultimate.js"></script>
     <script defer src="src/art/regions.js"></script>
     <script defer src="src/art/koi.js"></script>
     <script defer src="src/art/port.js"></script>
@@ -330,14 +336,17 @@
     <script defer src="src/art/club.js"></script>
 
     <script defer src="src/islands/progression.js"></script>
+    <script defer src="src/farm/mutations.js"></script>
     <script defer src="src/core/details.js?v=map-2"></script>
     <script defer src="src/farm/growth.js"></script>
-    <script defer src="src/farm/controls.js?v=map-3"></script>
+    <script defer src="src/farm/controls.js?v=mutations-1"></script>
     <script defer src="src/farm/actions.js"></script>
     <script defer src="src/farm/dialogs.js"></script>
     <script defer src="src/farm/scene.js"></script>
     <script defer src="src/farm/input.js?v=map-2"></script>
     <script defer src="src/islands/map.js"></script>
+    <script defer src="src/farm/greenhouse.js"></script>
+    <script defer src="src/farm/ultimate.js"></script>
 
     <script defer src="src/port/orders.js"></script>
     <script defer src="src/port/workshop.js"></script>

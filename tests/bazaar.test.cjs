@@ -190,6 +190,44 @@ test('all farm, workshop, ranch and town goods can round trip, including weather
   assert.equal((await leave(a)).me, null)
 })
 
+test('mutated crops keep their value and effects through sale, withdrawal and jam making', async t => {
+  const { joinFarm, trade } = await start(t)
+  const a = token(), b = token()
+  await joinFarm(a, 'A')
+  await joinFarm(b, 'B')
+  const fruit = { n: 0, region: 0, k: 0, mass: 1, mods: [] }
+  for (const good of [
+    ...[125, 140, 160, 180, 200, 250].map((v, mutation) => ({ ...fruit, mutation, v })),
+    { ...crop, mods: [2], mutation: 0, v: 1845 },
+    // Round only the final product, after both weather and mutation.
+    { ...fruit, n: 1, mass: 1.03, mods: [3], mutation: 1, v: 324 },
+    { n: 5, k: 5, region: 3, mass: 1.55, mods: [2, 3, 4, 5], mutation: 5, v: 10230000 },
+    // Cosmic grapes and starfruit at max mass, four effects and Starfall, then perfect heat.
+    { n: 8, special: true, v: 27830250 },
+  ]) {
+    const result = await trade(a, listing(good))
+    assert.equal(result.receipt.ok, true, JSON.stringify(good))
+    assert.deepEqual(result.offers[0].good, good)
+    const bought = await trade(b, order('buy', { id: result.receipt.id, price: 123 }))
+    assert.deepEqual(bought.receipt.good, good)
+    const relisted = await trade(b, listing(bought.receipt.good))
+    const withdrawn = await trade(b, order('cancel', { id: relisted.receipt.id }))
+    assert.deepEqual(withdrawn.receipt.good, good)
+  }
+  for (const good of [
+    ...[null, false, -1, 0.5, 6, '0'].map(mutation => ({ ...fruit, mutation, v: 125 })),
+    { ...fruit, mutation: 0, v: 100 }, { ...fruit, mutation: 0, v: 250 },
+    { ...fruit, mutation: 0, mods: undefined, v: 125 },
+    { ...fruit, mutation: 0, mods: [3], v: 125 },
+    { ...fruit, mutation: 0, mass: 4, v: 500 },
+    { ...fruit, mutation: 0, k: 1, v: 375 },
+    { n: 10, v: 65, mutation: 0 }, { n: 6, v: 540, mutation: 5 },
+  ]) {
+    assert.equal((await trade(a, listing(good))).receipt.error, 'invalid', JSON.stringify(good))
+  }
+  assert.deepEqual((await trade(a)).offers, [])
+})
+
 test('untrusted metadata, impossible values, bogus prices and malformed requests are rejected', async t => {
   const { joinFarm, trade } = await start(t)
   const key = token()

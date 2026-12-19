@@ -17,6 +17,31 @@ Drag to pan in Farm, Ranch, or Town. Pinch, scroll the mouse wheel, or use **+**
 
 On mobile, tap a plot, animal, or building to see its actions. Swipe up on the card or tap the handle for all panels. Swipe down or tap empty space to close them. Tap the coin counter to see your exact balance.
 
+## Plant mutations
+
+Open **Lab** in Farm or go to `#mutations`. Choose a growing crop or plant one seed from your bag in an empty plot. Preview all six mutations, then confirm to guarantee one when your crop ripens. Your first treatment costs no pollen. Later treatments use pollen from the same crop slot. Matching the current weather saves one pollen. A treatment cannot be changed once applied.
+
+Untreated crops have an 8% chance of mutating at ripening, increasing to 16% after watering. The weather at that moment determines the mutation, including while away. A wish ripens a crop immediately and respects both its quality recipe and its chosen mutation.
+
+| Weather | Mutation | Sale value | Pollen cost before discount |
+| --- | --- | --- | --- |
+| Sunny | Sunflare | ×1.25 | 2 |
+| Rain | Dewdrop | ×1.4 | 2 |
+| Storm | Stormwing | ×1.6 | 3 |
+| Snow | Frostbloom | ×1.8 | 3 |
+| Full moon | Moonwing | ×2 | 4 |
+| Meteors | Starfall | ×2.5 | 5 |
+
+The multiplier stacks with crop quality, weight and weather traits. Stored and traded fruit keeps its mutation. Selling or storing your own harvest fills the separate **Album → Mutations** collection, with 36 entries per island and 144 in total. Collect all six mutations of one fruit on an island to earn a hybrid seed once. Buying a crop does not earn an entry. The original quality leaderboard is unchanged.
+
+### Ultimate album
+
+Choose **Album → Ultimate**, use the **Ultimate** tab in the Lab, or open `#ultimate`. Pick an island and a fruit. Each row shows one quality and each column shows one mutation. There are 36 combinations per fruit, 216 per island and 864 across all four islands.
+
+Tap a cell to preview the combination and see how to grow it. A clock marks a matching crop in your fields. Both traits must be on the same crop when you sell or store your harvest. Buying fruit does not count. Each entry keeps your highest weight and highest harvest value separately. Neither duplicates nor the Ultimate album change the quality leaderboard or the existing hybrid seed rewards.
+
+Where a first-time quality recipe is available, you can start it from the detail view, then confirm the mutation separately in the Lab before the crop ripens. A mutation by itself does not guarantee a quality. Old saves recover combinations explicitly recorded in the player's heaviest harvests or trophy cabinet. Separate quality and mutation counts cannot establish a pairing.
+
 ## Garden studio
 
 Tap **Decor** in Farm or open `#garden`. Preview either free layout and choose **Apply layout**, or select a piece and tap the grass. Use **Trail** to draw paths, fences and hedges with one swipe. Tap a preview tile to remove it from the trail. Confirm with **Place**.

@@ -11,6 +11,7 @@ if (!s.initialized) {
     let p = (s.plots[i] = plant(n))
     p.g = g
     if (g === 1) {
+      if (i === 5) p.infusion = 0
       ripe(p, 0, i === 5 ? 1 : 0)
       p.w = i === 5 ? 3.28 : 1
       p.value = sale(p)

@@ -922,7 +922,12 @@ function localFruit(ctx, x, y, n, k, region, t = 0, scale = 1) {
   ctx.restore()
 }
 
-function gfIcon(ctx, x, y, n, k = 0, t = 0, scale = 1, region = 0) {
+function gfIcon(ctx, x, y, n, k = 0, t = 0, scale = 1, region = 0, mutation) {
+  if (mutation != null) cropMutationArt.layer(ctx, x, y, t, scale, mutation, false)
+  gfFruit(ctx, x, y, n, k, t, scale, region)
+  if (mutation != null) cropMutationArt.layer(ctx, x, y, t, scale, mutation, true)
+}
+function gfFruit(ctx, x, y, n, k, t, scale, region) {
   if (region) return localFruit(ctx, x, y, n, k, region, t, scale)
   let key = n * 10 + Math.max(0, k)
   if (!gfSprites.has(key)) gfSprites.set(key, gfBuild(n, k))
@@ -1044,7 +1049,7 @@ function gfCrop(ctx, x, y, p, t = 0, selected = false) {
         halo.addColorStop(1, '#fffbc300')
         px(cx - 28, cy - 28, 56, 56, halo)
       }
-      gfIcon(ctx, cx, cy, n, k, t, scale, p.region)
+      gfIcon(ctx, cx, cy, n, k, t, scale, p.region, p.mutation)
       if (ripe) {
         let color = ['#fff3ae', '#fff5b8', '#9ff8ff', '#ffdbed', '#fff694', '#a4e9ff'][k]
         let count = k === 0 ? 2 : k === 1 ? 3 : 5
@@ -1068,6 +1073,9 @@ function gfCrop(ctx, x, y, p, t = 0, selected = false) {
         px(dx, dy, 1, 1, '#c0ffff')
       }
     }
+  }
+  if (!ripe && p.infusion != null) {
+    cropMutationArt.bud(ctx, 11 + round(g * 5), -10 - round(g * 10), t, p.infusion)
   }
   if (mods.length) {
     mods.forEach((m, i) => {

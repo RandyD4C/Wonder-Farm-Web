@@ -5,14 +5,16 @@ const { createHash } = require('node:crypto')
 const bases = [100, 150, 260, 450, 620, 880]
 const quality = [1, 3, 10, 50, 200, 1000]
 const weatherCounts = [0, 1, 2, 3, 4]
+const mutations = [1.25, 1.4, 1.6, 1.8, 2, 2.5]
 const recipe = [[0, 2], [1, 4], [3, 5], [10, 11]]
 const integer = (v, min, max) => Number.isSafeInteger(v) && v >= min && v <= max
 const priceOK = v => integer(v, 1, 99999999)
 const only = (obj, keys) => Object.keys(obj).every(key => keys.includes(key))
-const cropValue = (n, k, mass, count) => Math.round(bases[n] * quality[k] * mass * (1 + count * 0.5))
+const cropValue = (n, k, mass, count, factor = 1) =>
+  Math.round(bases[n] * quality[k] * mass * (1 + count * 0.5) * factor)
 
 // Use the same rounding steps as growth, ranch yields and the workshop. Old
-// jars lack ingredient metadata, so check for a possible pair of ingredients.
+// and new jars lack ingredient metadata, so allow both ordinary and mutated fruit.
 const values = new Map([
   [10, new Set()], [11, new Set()], [12, new Set([42])],
   [13, new Set([80])], [14, new Set([172])], [15, new Set()],
@@ -29,7 +31,10 @@ function ingredientValues(n) {
     for (let k = 0; k < quality.length; k++) {
       const size = k === 1 ? 4 : 1
       for (let w = 65 * size; w <= 155 * size; w++) {
-        for (const count of weatherCounts) costs.add(cropValue(n, k, w / 100, count))
+        for (const count of weatherCounts) {
+          costs.add(cropValue(n, k, w / 100, count))
+          for (const factor of mutations) costs.add(cropValue(n, k, w / 100, count, factor))
+        }
       }
     }
     values.set(n, costs)
@@ -49,7 +54,7 @@ function possibleJar(n, v, special) {
 
 function cleanGood(good) {
   if (!good || typeof good !== 'object' || Array.isArray(good)) return null
-  const { n, v, k, region, mass, mods, special } = good
+  const { n, v, k, region, mass, mods, mutation, special } = good
   if (!integer(n, 0, 15) || !priceOK(v)) return null
   if (n >= 10) {
     if (!only(good, ['n', 'v']) || !values.get(n).has(v)) return null
@@ -60,16 +65,23 @@ function cleanGood(good) {
         !possibleJar(n, v, special)) return null
     return special === undefined ? { n, v } : { n, v, special }
   }
-  if (!only(good, ['n', 'v', 'region', 'mass', 'k', 'mods']) || !integer(k, 0, 5) ||
+  if (!only(good, ['n', 'v', 'region', 'mass', 'k', 'mods', 'mutation']) || !integer(k, 0, 5) ||
       !integer(region, 0, 3) || !Number.isFinite(mass) || mass < 0.01 || mass > 6.2 ||
       Math.round(mass * 100) / 100 !== mass) return null
   const crop = { n, v, k, region, mass }
+  if (mutation !== undefined) {
+    // Mutations postdate legacy saves. New listings always include explicit weather effects.
+    const size = k === 1 ? 4 : 1
+    if (!integer(mutation, 0, mutations.length - 1) || mods === undefined ||
+        mass < 0.65 * size || mass > 1.55 * size) return null
+    crop.mutation = mutation
+  }
   if (mods === undefined) {
     // Legacy warehouse saves only kept weather prefixes in a display name.
     return weatherCounts.some(count => v === cropValue(n, k, mass, count)) ? crop : null
   }
   if (!Array.isArray(mods) || mods.length > 4 || !mods.every(m => integer(m, 2, 5)) ||
-      new Set(mods).size !== mods.length || v !== cropValue(n, k, mass, mods.length)) return null
+      new Set(mods).size !== mods.length || v !== cropValue(n, k, mass, mods.length, mutations[mutation])) return null
   return { ...crop, mods }
 }
 

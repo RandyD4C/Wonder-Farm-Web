@@ -19,8 +19,8 @@ $('expand').onclick = () => {
   note('选中想开的草地，确认后花费 ' + price() + ' 金币。')
 }
 // Shared single-plot operations. The caller handles inventory, feedback and saving once per batch.
-function sowField(i, aim = null) {
-  s.plots[i] = plant(seed)
+function sowField(i, aim = null, crop = plant(seed)) {
+  s.plots[i] = crop
   if (aim != null) s.plots[i].aim = aim
   if (s.newField === i) s.newField = null
   bookState.planted++
@@ -36,6 +36,8 @@ function harvestField(i, store) {
   const fresh = !s.book[tag]
   s.book[tag] = (s.book[tag] || 0) + 1
   const record = { name: nameOf(p), w: p.w, v: p.value, n: p.n, k: p.kind, region: p.region }
+  const mutation = plantMutations.record(p)
+  if (mutation) record.mutation = p.mutation
   s.records.push(record)
   farmClub.harvest(record, i)
   s.records.sort((a, b) => b.w - a.w || b.v - a.v)
@@ -49,7 +51,7 @@ function harvestField(i, store) {
   if (complete) flashStart = performance.now()
   burst(i, store ? 'stock' : 'gold', p)
   s.plots[i] = null
-  return { fresh, charging, complete }
+  return { fresh, charging, complete, mutation }
 }
 function action(store = false, aim = null, materials = null) {
   let p = s.plots[selected],
@@ -84,25 +86,28 @@ function action(store = false, aim = null, materials = null) {
       chime([523, 659])
     }
   } else if (was) {
-    const { fresh, charging, complete } = harvestField(selected, store)
+    const { fresh, charging, complete, mutation } = harvestField(selected, store)
     farmPlayers.harvested()
-    note(
-      store
-        ? '已入库 · ' + nameOf(p) + '，点击热气球查看订单。'
-        : charging
-          ? '风铃充满了！选一株正在生长的作物许愿。'
-          : (fresh ? '图鉴新发现 · ' : '收获 ') + nameOf(p) + '　花粉 +1 · 饲料 +1',
-    )
+    let message = store
+      ? '已入库 · ' + nameOf(p) + '，点击热气球查看订单。'
+      : charging
+        ? '风铃充满了！选一株正在生长的作物许愿。'
+        : (fresh ? '图鉴新发现 · ' : '收获 ') + nameOf(p) + '　花粉 +1 · 饲料 +1'
+    if (mutation?.comboFresh) {
+      const reward = mutation.complete ? labelOf(' · 集齐六种，杂交种子 +1', ' · All six! Hybrid seed +1') : ''
+      const prefix = mutation.fresh ? labelOf('新变异与新组合 · ', 'New mutation & combo · ') :
+        labelOf('终极图鉴新组合 · ', 'New combo · ')
+      message = prefix + nameOf(p) +
+        (store ? labelOf(' 已入库', ' stored') : ' +' + num(p.value)) + reward
+    }
     if (complete) {
-      note(
-        labelOf(
-          isleName(s.isle) + '图鉴集齐，锦鲤旗升起来了！',
-          isleName(s.isle) + ' complete! Your koi flag is flying.',
-        ),
-        4300,
+      message = (mutation?.comboFresh ? message + ' · ' : '') + labelOf(
+        isleName(s.isle) + '图鉴集齐，锦鲤旗升起来了！',
+        isleName(s.isle) + ' complete! Your koi flag is flying.',
       )
     }
-    chime(p.kind > 1 ? [523, 659, 784, 988, 1046] : [523, 659, 784])
+    note(message, complete ? 4300 : mutation?.comboFresh ? 3900 : 2550)
+    chime(p.kind > 1 || mutation?.comboFresh ? [523, 659, 784, 988, 1046] : [523, 659, 784])
   }
   refresh()
 }

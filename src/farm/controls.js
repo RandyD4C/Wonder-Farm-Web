@@ -11,8 +11,9 @@ function pic(n, k = 0, lock = false) {
 }
 function icons(parent) {
   parent.querySelectorAll('canvas[data-n]').forEach((el) => {
-    let k = +el.dataset.k
-    gfIcon(el.getContext('2d'), 23, 23, +el.dataset.n, k, 0, k === 1 ? 1.27 : 1, +el.dataset.region || 0)
+    const k = +el.dataset.k
+    const mutation = el.hasAttribute('data-mutation') ? Number(el.dataset.mutation) : undefined
+    gfIcon(el.getContext('2d'), 23, 23, +el.dataset.n, k, 0, k === 1 && mutation == null ? 1.27 : 1, +el.dataset.region || 0, mutation)
   })
 }
 function drawIcon(el, id) {
@@ -49,7 +50,8 @@ $('buySeed').onclick = () => {
 }
 function nameOf(p) {
   return (
-    p.mods.map((i) => mods[i]).join('') + (p.kind > 0 ? kinds[p.kind] : '') + speciesName(p.n, p.region || 0)
+    plantMutations.name(p.mutation, false) + p.mods.map((i) => mods[i]).join('') +
+    (p.kind > 0 ? kinds[p.kind] : '') + speciesName(p.n, p.region || 0)
   )
 }
 function buttons() {
@@ -91,7 +93,7 @@ function buttons() {
     .map((i) => '<i class="' + (s.charge >= i ? 'lit' : '') + '"></i>')
     .join('')
   $('magic').className = s.charge === 5 ? 'active' : ''
-  $('charge').textContent = s.charge === 5 ? '选一株催熟变异' : '再收获 ' + (5 - s.charge) + ' 株即可许愿'
+  $('charge').textContent = s.charge === 5 ? '选一株催熟提质' : '再收获 ' + (5 - s.charge) + ' 株即可许愿'
   $('wish').disabled = s.charge < 5
 }
 function pickSeed(i) {
@@ -153,7 +155,7 @@ function ui() {
   $('weather').innerHTML =
     climate +
     '<small>' +
-    ['自然生长', '生长翻倍', '雷电变异', '冰晶变异', '月光变异', '星空机会'][w] +
+    ['自然生长', '生长翻倍', '雷电属性', '冰晶属性', '月光属性', '星空机会'][w] +
     '　' +
     (45 - (Math.floor((t - s.start) / 1000) % 45)) +
     's</small>'
@@ -178,10 +180,11 @@ function ui() {
   refreshIsland()
   portBadge()
   $('keep').hidden = !ready
+  $('mutate').hidden = !plantMutations.eligible(p)
   a.disabled = false
   a.className = 'mainbtn' + (ready ? ' ripe' : '')
   if (s.charge === 5)
-    $('charge').textContent = p?.aim != null && p.g < 1 ? '定向培育中，许愿只催熟' : '选一株催熟变异'
+    $('charge').textContent = p?.aim != null && p.g < 1 ? '定向培育中，许愿只催熟' : '选一株催熟提质'
   let title, desc
   if (!open) {
     title = '草甸 · 待开垦'
@@ -213,16 +216,18 @@ function ui() {
     }
   } else if (ready) {
     title = nameOf(p)
-    desc = kinds[p.kind] + ' · ' + p.w + ' kg · 已成熟'
+    const bonus = plantMutations.valid(p.mutation) ? ' · 变异 ×' + plantMutations.factor(p.mutation) : ''
+    desc = kinds[p.kind] + ' · ' + p.w + ' kg · 已成熟' + bonus
     a.textContent = '收获出售　+' + num(p.value) + ' 金币'
   } else {
     title =
-      (p.aim != null ? kinds[p.aim] : '') + speciesName(n, p.region) + ' · ' + Math.floor(p.g * 100) + '%'
+      plantMutations.name(p.infusion, false) + (p.aim != null ? kinds[p.aim] : '') +
+      speciesName(n, p.region) + ' · ' + Math.floor(p.g * 100) + '%'
     desc =
       (p.wet ? '已浇水' : '生长中') +
       ' · 约 ' +
       Math.ceil(((1 - p.g) * crops[n][2]) / travel() / (p.wet ? 1.65 : 1) / (w === 1 ? 2 : 1)) +
-      ' 秒成熟'
+      ' 秒成熟 · ' + (plantMutations.valid(p.infusion) ? '变异已锁定' : '自然变异 ' + plantMutations.chance(p) + '%')
     a.textContent = p.wet ? '等待成熟' : '浇水加速'
     a.disabled = p.wet
   }
@@ -231,14 +236,15 @@ function ui() {
   $('detail').classList.toggle('short', desc.includes('还差'))
   $('progress').style.display = p && !ready ? 'flex' : 'none'
   $('progress').firstElementChild.style.width = (p ? p.g * 100 : 0) + '%'
-  let id = [s.isle, open, n, p?.kind, p?.aim].join('|')
+  const mutation = p?.mutation ?? p?.infusion
+  let id = [s.isle, open, n, p?.kind, p?.aim, mutation].join('|')
   if (id !== lastImg) {
     lastImg = id
     let cv = $('preview'),
       d = cv.getContext('2d')
     cv.width = cv.height = 54
     d.imageSmoothingEnabled = false
-    if (open) gfIcon(d, 27, 27, n, Math.max(0, p?.aim ?? p?.kind ?? 0), 0, 1.38, s.isle)
+    if (open) gfIcon(d, 27, 27, n, Math.max(0, p?.aim ?? p?.kind ?? 0), 0, mutation == null ? 1.38 : 1.18, s.isle, mutation)
     else {
       d.scale(1.65, 1.65)
       ghIcon(d, 'spade')

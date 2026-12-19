@@ -118,10 +118,9 @@ function discover(r) {
   )
   return true
 }
-function plotIcon(n, k = 0, r = s.isle) {
-  return (
-    '<canvas width="46" height="46" data-n="' + n + '" data-k="' + k + '" data-region="' + r + '"></canvas>'
-  )
+function plotIcon(n, k = 0, r = s.isle, mutation) {
+  const trait = Number.isInteger(mutation) ? ' data-mutation="' + mutation + '"' : ''
+  return `<canvas width="46" height="46" data-n="${n}" data-k="${k}" data-region="${r}"${trait}></canvas>`
 }
 function recipeFor(r, n, k) {
   const own = Array.from({ length: 6 }, (_, q) => visits(r, n, q) > 0)

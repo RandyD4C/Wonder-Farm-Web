@@ -79,6 +79,7 @@ const playerBazaar = (() => {
     return `<div class="bzFocus">
       <h3>${selling?t('设置售价','Set your price'):t('确认购买','Review purchase')}</h3>
       ${pic(q)}<strong>${htmlName(q)}</strong><small>${subtitle(q)}</small>
+      ${q.mutation==null?'':`<small>${t('货值已含变异加成','Sale value includes mutation bonus')} ×${plantMutations.factor(q.mutation)}</small>`}
       ${selling?'':seller(row)}
       <div class="bzQuote">${t('仓库出售参考价','Warehouse sale value')} ${money(q.v)}</div>
       ${selling?`<label class="bzPrice">${t('售价','Price')}<input id="bzPrice" type="text" inputmode="numeric" maxlength="8" autocomplete="off" value="${Math.min(99999999,Math.max(1,q.v))}">${t('金币','coins')}</label>

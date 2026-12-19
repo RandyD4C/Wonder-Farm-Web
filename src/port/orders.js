@@ -44,6 +44,7 @@ function stash(p) {
     name: nameOf(p),
     mass: p.w,
     mods: p.mods.slice(),
+    ...(p.mutation != null ? { mutation: p.mutation } : {}),
   })
 }
 function goodPic(q) {
@@ -51,7 +52,7 @@ function goodPic(q) {
   if (q.n >= 9) return barnPic(productId(q.n))
   return q.n >= 6
     ? '<canvas width="40" height="40" data-jar="' + (q.n - 6) + '"></canvas>'
-    : plotIcon(q.n, q.k, q.region || 0)
+    : plotIcon(q.n, q.k, q.region || 0, q.mutation)
 }
 function jarPic(canvas) {
   let g = canvas.getContext('2d'),

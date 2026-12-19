@@ -1,0 +1,251 @@
+#take #mutate[hidden] { display: none }
+#take #mutate {
+  flex: 0 0 34%;
+  background: linear-gradient(#ac64d2, #7342a2);
+  color: #fff9d6;
+  border-color: #4a2f56;
+  text-shadow: 0 2px #663583;
+  box-shadow: inset 0 2px #ffc7ff, inset 0 -3px #633492, 0 2px #492a54;
+}
+#farmTray #mutationDoor {
+  background: linear-gradient(#fff5fc, #e6c0ff);
+  box-shadow: inset 0 2px #fff, inset 0 -3px #b57bd5, 0 1px #773d2b;
+  color: #542757;
+}
+#plotName { overflow-wrap: anywhere; min-width: 0 }
+#fields { flex-shrink: 0 }
+.mtTabs, .mtCards, .mtPick, .mtCost, .mtWeather, .mtType {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mtTabs {
+  border-radius: 11px;
+  background: #eac58c;
+  padding: 4px;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.mtTabs button {
+  flex: 1;
+  font-size: 14px;
+  min-height: 35px;
+  padding: 4px;
+  color: #684338;
+}
+.mtTabs [aria-pressed=true] {
+  background: #fff9da;
+  color: #136c5c;
+  box-shadow: 0 2px #b47843, inset 0 -2px #ffe196;
+  border-radius: 8px;
+}
+.mt0 { --tint: #ffe0b3; --accent: #b64921; --light: #ffcd78 }
+.mt1 { --tint: #bdf6e6; --accent: #096c67; --light: #7bffe8 }
+.mt2 { --tint: #fff0a4; --accent: #905409; --light: #fff784 }
+.mt3 { --tint: #cdecff; --accent: #265ca0; --light: #86eaff }
+.mt4 { --tint: #e6d4ff; --accent: #723e95; --light: #edb6ff }
+.mt5 { --tint: #ffd5e8; --accent: #ab3064; --light: #ffb9d5 }
+.mtScene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 2px solid #422740;
+  border-radius: 14px;
+  background: radial-gradient(circle at 32% 90%, #513270, #211842 68%);
+  color: #fffad5;
+  display: flex;
+  align-items: center;
+  min-height: clamp(123px, 20dvh, 166px);
+  padding: 10px 4%;
+  box-shadow: 0 3px #d9944d;
+}
+.mtScene canvas {
+  height: 100%;
+  width: 59%;
+  object-fit: cover;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: -2;
+}
+.mtScene::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 29%, #2b1e4e 41%, transparent 56%);
+}
+.mtScene div {
+  width: 52%;
+  text-shadow: 0 2px #24173f;
+  font-weight: 800;
+}
+.mtScene small { color: #ffdf9b; font-size: 13px }
+.mtScene strong {
+  display: block;
+  color: #fff7e1;
+  font-weight: 950;
+  line-height: 1.1;
+  font-size: clamp(20px, 5vw, 29px);
+  margin: 5px 0 10px;
+  overflow-wrap: anywhere;
+}
+.mtScene b {
+  padding: 3px 10px;
+  background: var(--light);
+  color: #432545;
+  text-shadow: none;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.mtPick { margin: 15px 0 11px; font-size: 14px; font-weight: bold }
+.mtPick label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.mtPick select {
+  padding: 7px 4px;
+  background: #fff9e3;
+  border: 2px solid #b77e45;
+  color: #553337;
+  font: inherit;
+  border-radius: 8px;
+  flex: 1;
+  min-width: 0;
+}
+#mtGrowth, .mtWeather b { color: #10655e }
+.mtWeather, .mtTip { font-size: 13px; font-weight: 650; color: #805335 }
+.mtWeather { justify-content: space-between; margin-bottom: 7px }
+.mtCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.mtType {
+  position: relative;
+  min-height: 78px;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.3;
+  padding: 9px 3px;
+  background: linear-gradient(115deg, var(--tint), #fff9df 75%);
+  border: 2px solid #c89863;
+  box-shadow: inset 0 -3px #9953301c, 0 2px #ab7447;
+}
+.mtType[aria-pressed=true] {
+  border-color: var(--accent);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 2px #fffcde, 0 3px var(--accent);
+}
+.mtType[aria-pressed=true]::after {
+  content: '✓';
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 4px;
+  border-radius: 8px 0;
+  font: bold 12px/1 system-ui;
+}
+.mtType canvas { width: min(39%, 56px) }
+.mtType b { font-size: 17px; color: var(--accent) }
+.mtType small { display: block; color: #674636; font-weight: 700 }
+.mtType i {
+  color: white;
+  background: #12736a;
+  font: 750 11px/1.2 system-ui;
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  padding: 2px 6px;
+  border-radius: 6px 4px;
+}
+.mtCost {
+  margin: 14px 0 10px;
+  padding: 11px 12px 13px;
+  background: #fffbdd;
+  border: 2px solid #ddaa63;
+  border-radius: 12px;
+  justify-content: space-between;
+}
+.mtCost b { color: #11695a; font-size: 16px }
+.mtCost p { font-size: 13px; font-weight: 600; color: #79513b }
+.mtCost button { flex: none; min-width: 32% }
+.mtTip { text-align: center; font-size: 12px }
+.mtGrid b canvas { width: 25px; margin: 0 auto 2px }
+.mtGrid button.found, .iskHero[class*="mt"] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.enFarm .mtType b { font-size: 14px }
+.enFarm .mtType small { font-size: 11px }
+.enFarm .mtGrid b { font-size: 11px; overflow-wrap: anywhere }
+@media (max-width: 560px) {
+  .mtTabs { margin-bottom: 9px }
+  .mtTabs button { font-size: 13px }
+  .mtScene { min-height: 124px }
+  .mtScene small, .mtWeather, .mtCost p { font-size: 12px }
+  .mtPick { margin: 11px 0 8px; font-size: 13px }
+  .mtPick label { flex-direction: column; align-items: start; gap: 2px }
+  .mtPick select { width: 100%; min-height: 36px }
+  .mtWeather { flex-wrap: wrap; gap: 3px }
+  .mtType { flex-direction: column; gap: 0; line-height: 1.2; padding: 5px 0 8px }
+  .mtType b { font-size: 15px }
+  .mtType small { font-size: 11px }
+  .mtType canvas { width: clamp(41px, 12vw, 54px) }
+  .mtCards { gap: 7px }
+  .mtCost { padding: 8px; margin: 10px 0 6px }
+  .mtCost b { font-size: 14px }
+  .mtCost button { padding: 5px; font-size: 14px; max-width: 44% }
+  .enFarm .mtGrid b { color: transparent; font-size: 0 }
+  .enFarm .mtType b { font-size: 13px }
+  .mtType[aria-pressed=true]::after { padding: 2px; font-size: 10px }
+  .enFarm .mtScene strong { font-size: 18px }
+}
+@media (max-width: 380px) {
+  .mtTabs button, .mtType small, .mtWeather, .mtScene small { font-size: 11px }
+  .mtPick select { font-size: 12px }
+  .mtCost button { font-size: 13px }
+  #farmTray { gap: 2px }
+  #farmTray button canvas { max-width: 28px }
+  .enFarm #farmTray button { font-size: 9px }
+}
+@media (max-height: 720px) {
+  .mtScene { min-height: 100px; padding-block: 6px }
+  .mtScene canvas { object-fit: contain; object-position: right }
+  .mtScene strong { margin: 3px 0 6px; font-size: 19px }
+  .mtPick { margin: 7px 0 4px }
+  .mtPick label { gap: 1px }
+  .mtTabs { margin-bottom: 7px }
+  .mtWeather { margin-bottom: 4px }
+  .mtCost { padding: 6px }
+  .mtType { min-height: 68px; padding-block: 3px 5px }
+  .mtType canvas { width: 38px }
+  .mtTip { font-size: 11px }
+}
+@media (max-height: 720px) and (min-width: 480px) {
+  .mtScene canvas {
+    width: auto;
+    right: 10%;
+    mask-image: linear-gradient(90deg, transparent, black 16%, black 84%, transparent);
+  }
+}
+@media (max-height: 650px) and (max-width: 560px) {
+  #isleSheet { max-height: 97dvh }
+  .mtTabs { padding: 3px; margin-bottom: 5px }
+  .mtTabs button { min-height: 29px; padding: 3px }
+  .mtScene { min-height: 82px; padding: 4px 8px }
+  .mtScene canvas { width: 55%; object-fit: contain; object-position: center }
+  .mtScene strong, .enFarm .mtScene strong { font-size: 16px }
+  .mtScene b { font-size: 12px; padding: 2px 8px }
+  .mtPick label { font-size: 0 }
+  .mtPick select { font-size: 12px; padding-block: 5px; min-height: 33px }
+  .mtType canvas { width: 31px }
+  .mtCost { margin-top: 7px }
+  .mtCost p { font-size: 11px }
+  .mtCost b { font-size: 13px }
+}

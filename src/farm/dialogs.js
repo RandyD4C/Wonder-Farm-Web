@@ -7,13 +7,13 @@ function fields() {
           let p = s.plots[i]
           return (
             '<article class="row"><div class="flex">' +
-            (p ? plotIcon(p.n, Math.max(0, p.kind), p.region) : '<canvas data-icon="spade"></canvas>') +
+            (p ? plotIcon(p.n, Math.max(0, p.kind), p.region, p.mutation ?? p.infusion) : '<canvas data-icon="spade"></canvas>') +
             (j + 1) +
             '　' +
             (p
               ? p.g === 1
                 ? nameOf(p)
-                : speciesName(p.n, p.region) + ' ' + Math.floor(p.g * 100) + '%'
+                : plantMutations.name(p.infusion, false) + speciesName(p.n, p.region) + ' ' + Math.floor(p.g * 100) + '%'
               : '空地') +
             '</div><button class="secondary" onclick="locate(' +
             i +
@@ -83,7 +83,8 @@ $('climate').onclick = () =>
           '<b>' +
           sky[w] +
           '</b><span>' +
-          ['自然生长', '生长翻倍', '雷电变异', '冰晶变异', '月光变异', '星空机会'][w] +
+          ['自然生长', '生长翻倍', '雷电属性', '冰晶属性', '月光属性', '星空机会'][w] +
+          ' · ' + plantMutations.name(w, false) +
           '</span></article>'
         )
       }).join(''),
@@ -91,7 +92,17 @@ $('climate').onclick = () =>
 $('help').onclick = () =>
   modal(
     '风铃岛手册',
-    '<article><b>云海群岛</b><br>点击岛名查看四座岛的开岛条件。每岛 16 块田，各岛同时生长，浇水与许愿只作用于当前岛。各岛同一格的种子和花粉通用，果实可代替原岛同类原料。点图鉴格子查看定向培育配方。</article><article><b>经营你的岛</b><br>开垦后会自动选中新田。选好种子，点「播种」优先使用库存。没有库存时，点「买种并播种」只买一粒并立即种下。想先囤种，点种子袋下方的「买入 1 粒」。两种买法共用半价次数。</article><article><b>照顾田地</b><br>选中田块可浇水或收获。成熟后不会枯萎。点击「田块」可以选中被挡住的作物。</article><article><b>云港商行</b><br>选择成熟作物，点击「收进仓库」保留货物，仍能获得花粉、图鉴与风铃能量。点击白兔热气球打开商行。交付或加工会优先消耗同类中价值最低的货物。用邮票解锁装饰和永久加成。熬酱时可挑战精准关火，离线也能自然出锅。</article><article><b>天气与变异</b><br>每 45 秒换天气，每 90 秒切换昼夜与商店特价。以下概率适用于风铃岛自然生长。新岛的黄金和星空要在图鉴中首次培育，解锁前随机到该品质会转为彩虹。定向培育时许愿只催熟，不改品质。特殊天气中每株生长中的作物每阶段有 32% 机会附加属性，每种加价 50%。流星雨中成熟还会额外判定 6% 星空变异。</article><article>售价由基础售价、重量、品质和天气属性决定。巨型的重量是普通的 4 倍。<br>' +
+    '<article><b>' + labelOf('终极变异图鉴', 'Ultimate album') + '</b><br>' +
+      labelOf(
+        '点「图鉴」里的「终极图鉴」，选岛屿和作物，就能查看品质与变异的 36 种组合。收获时出售或入库都能点亮格子，买来的果实不计入。每格分别记录最重和最高价值。',
+        'In Album → Ultimate, choose an island and fruit to see its 36 quality and mutation combinations. Selling or storing a harvest counts. Purchases do not. Each entry keeps your best weight and value separately.',
+      ) + '</article>' +
+    '<article><b>变异温室</b><br>' +
+      labelOf(
+        '成熟时有 8% 概率变异，浇水后为 16%。变异种类取决于成熟时的天气。点「变异」可用同类花粉锁定一种变异，首次免花粉。变异与品质、天气属性可以叠加。收获同种作物的六种变异，获得一粒杂交种子。',
+        'Crops have an 8% chance to mutate when ripe, or 16% if watered. The weather at ripening sets the type. In the Lab, use matching pollen to guarantee a mutation. The first treatment is free. Mutations stack with quality and weather traits. Collect all six on one fruit for a hybrid seed.',
+      ) + '</article>' +
+    '<article><b>云海群岛</b><br>点击岛名查看四座岛的开岛条件。每岛 16 块田，各岛同时生长，浇水与许愿只作用于当前岛。各岛同一格的种子和花粉通用，果实可代替原岛同类原料。点图鉴格子查看定向培育配方。</article><article><b>经营你的岛</b><br>开垦后会自动选中新田。选好种子，点「播种」优先使用库存。没有库存时，点「买种并播种」只买一粒并立即种下。想先囤种，点种子袋下方的「买入 1 粒」。两种买法共用半价次数。</article><article><b>照顾田地</b><br>选中田块可浇水或收获。成熟后不会枯萎。点击「田块」可以选中被挡住的作物。</article><article><b>云港商行</b><br>选择成熟作物，点击「收进仓库」保留货物，仍能获得花粉、图鉴与风铃能量。点击白兔热气球打开商行。交付或加工会优先消耗同类中价值最低的货物。用邮票解锁装饰和永久加成。熬酱时可挑战精准关火，离线也能自然出锅。</article><article><b>天气与品质</b><br>每 45 秒换天气，每 90 秒切换昼夜与商店特价。以下概率适用于风铃岛自然生长。新岛的黄金和星空要在图鉴中首次培育，解锁前随机到该品质会转为彩虹。定向培育时许愿只催熟，不改品质。特殊天气中每株生长中的作物每阶段有 32% 机会附加属性，每种加价 50%。流星雨中成熟还会额外判定 6% 星空品质。</article><article>售价由基础售价、重量、品质、天气属性和变异决定。巨型的重量是普通的 4 倍。<br>' +
       kinds.map((k, i) => k + '　' + [65, 20, 10, 4, 0.9, 0.1][i] + '%　售价 ×' + mult[i]).join('<br>') +
       '</article><article><b>风铃许愿</b><br>每次收获获得 1 份牧场饲料，风铃充能一格，最多五格。许愿能让选中的幼苗立刻成熟，获得水晶 43%、彩虹 42%、黄金 12% 或星空 3% 品质。</article><article>离开后仍按实际时间生长。点击存档管理可导出副本。</article><button class="secondary" onclick="rescue()">领取救济种子</button>',
   )

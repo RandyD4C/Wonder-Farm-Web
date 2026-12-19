@@ -83,10 +83,13 @@ const farmAssistant = (() => {
     const ready = localReady(s.isle)
     if (!ready.length) return
     const before = s.cash
-    let complete = false
+    let complete = false, mutations = 0, combos = 0, rewards = 0
     for (const i of ready) {
       const result = harvestField(i, store)
       if (result.complete) complete = true
+      if (result.mutation?.fresh) mutations++
+      if (result.mutation?.comboFresh) combos++
+      if (result.mutation?.complete) rewards++
     }
     farmPlayers.harvested()
     selected = ready.includes(selected) ? selected : ready[0]
@@ -95,7 +98,10 @@ const farmAssistant = (() => {
     const n = ready.length, coins = num(s.cash - before)
     const message = store ? t(`${n} 株已入库`, `Stored ${n} crops`) :
       t(`已出售 ${n} 株 · 金币 +${coins}`, `Sold ${n} crops · +${coins} coins`)
-    note(message + (complete ? t(' · 本岛图鉴集齐！', ' · Island album complete!') : ''))
+    note(message + (mutations ? t(' · 新变异 ', ' · New mutations ') + mutations : '') +
+      (combos ? t(' · 新组合 ', ' · New combos ') + combos : '') +
+      (rewards ? t(' · 杂交种子 +', ' · Hybrid seeds +') + rewards : '') +
+      (complete ? t(' · 本岛图鉴集齐！', ' · Island album complete!') : ''))
   }
 
   $('clubSell').onclick = () => harvest(false)

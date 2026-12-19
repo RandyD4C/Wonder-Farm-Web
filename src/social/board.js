@@ -83,9 +83,10 @@
     return hint(t('我收获过的 10 株最重作物', 'My ten heaviest harvests')) +
       (s.records.map((p, i) => {
         const name = p.n != null && bookState.language === 'en'
-          ? cropName({ best: { n: p.n, k: p.k, r: p.region || 0 } }) : p.name
+          ? (p.mutation != null ? plantMutations.name(p.mutation) + ' ' : '') +
+            cropName({ best: { n: p.n, k: p.k, r: p.region || 0 } }) : p.name
         return `<div class="sfRow">
-          <span class="sfPlace">${rankIcon(i+1)}</span>${p.n != null ? plotIcon(p.n, p.k, p.region || 0) : ''}
+          <span class="sfPlace">${rankIcon(i+1)}</span>${p.n != null ? plotIcon(p.n, p.k, p.region || 0, p.mutation) : ''}
           <span class="sfText"><b>${safe(name)}</b><small>${isleName(p.region || 0)} · ${num(p.v)} ${t('金币', 'coins')}</small></span>
           <b class="sfAmount">${p.w.toFixed(2)} kg</b></div>`
       }).join('') || blank())
