@@ -74,6 +74,7 @@ function baseRender(ms) {
     islandSky(s.isle, night)
     farmRegion(c, t, night, w, s.isle)
   } else giLandscape(c, t, night, w, 0.5)
+  if (manor.level() === 100 && manor.state.aurora) auroraBloom(t)
   portDeco(c, t, night, P.show)
   drawPort(t, night)
   if (regionCount(s.isle) === 36) koiFlag(c, t, s.isle)

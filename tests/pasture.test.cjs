@@ -154,3 +154,49 @@ test('a treat and a pet are exclusive, and only the treated cycle produces two d
   assert.equal(products, 3)
   assert.equal(barn.counts[0], 3)
 })
+
+test('ranch skill carries separate egg, milk and feed credits across reloads, treats and respecs', () => {
+  const source = ['pens','care'].map(name => readFileSync(join(__dirname, '../src/ranch', name+'.js'),'utf8')).join('\n')
+  let rank = 20
+  const P = { jobs:[], serial:1, store:[] }
+  function load(s) {
+    return vm.runInNewContext(source + '\n;({ barnFeed, barnTake, barnYield })', {
+      s, P, location:{ hash:'' }, performance, gameTime: Date.now, farmClub:{ produced() {} },
+      manor:{ rank(id) { assert.equal(id,'ranch'); return rank } },
+    })
+  }
+  const s = {cash:0}, first = load(s)
+  for (let i=0; i<3; i++) {
+    assert.equal(first.barnFeed(0),true)
+    assert.equal(first.barnFeed(0),false)
+    s.barn.pens[0].end = 1
+    assert.equal(first.barnTake(0).count,1)
+  }
+  assert.equal(s.barn.feed,5)
+  const save = JSON.parse(JSON.stringify(s)), next = load(save), { barn } = save
+  assert.equal(barn.feedCredit,60)
+  assert.deepEqual(barn.yieldCredit,[60,0])
+  barn.feed = 1
+  assert.equal(next.barnFeed(3),false)
+  assert.equal(barn.feedCredit,60)
+  barn.feed = 2
+  assert.equal(next.barnFeed(3),true)
+  assert.equal(barn.feed,1)
+  assert.equal(barn.feedCredit,0)
+  barn.pens[3].end = 1
+  assert.equal(next.barnTake(3,true).count,1)
+  assert.equal(save.cash,150)
+  assert.deepEqual(barn.yieldCredit,[60,20])
+  next.barnFeed(0)
+  barn.pens[0].treat = true
+  barn.pens[0].end = 1
+  rank = 0
+  assert.equal(next.barnYield(0).count,2)
+  rank = 20
+  assert.equal(next.barnYield(0).count,3)
+  assert.equal(next.barnTake(0).bonus,1)
+  assert.equal(next.barnTake(0),undefined)
+  assert.deepEqual(barn.counts,[6,1])
+  assert.deepEqual(barn.yieldCredit,[0,20])
+  assert.deepEqual(P.store.map(item=>item.id),[1,2,3,4,5,6])
+})

@@ -7,7 +7,7 @@ function tRequest(i) {
   let [name, q, pay] = neighbors[i],
     n = q[T.jobs[i] % q.length],
     item = findGoods([n])[0]
-  let bonus = Math.round(pay * (1 + tBoost() / 100))
+  let bonus = manor.bonus(pay * (1 + tBoost() / 100))
   return { name, n, item, bonus }
 }
 function tShowOrders(msg = '') {
@@ -18,7 +18,8 @@ function tShowOrders(msg = '') {
       tPopulation() +
       ' 人　·　奖励加成 ' +
       tBoost() +
-      '%<br><small>交付一件指定货物，获得货值、奖金和 2 点经验。优先使用低价货品。</small></div>' +
+      '%' + (manor.rank('trade') ? labelOf(' · 商业 +', ' · Trade +') + 4 * manor.rank('trade') + '%' : '') +
+      '<br><small>交付一件指定货物，获得货值、奖金和 2 点经验。优先使用低价货品。</small></div>' +
       neighbors
         .map((_, i) => {
           let { name, n, item, bonus } = tRequest(i)
@@ -92,7 +93,10 @@ function tRail(msg = '') {
   tDialog(
     '风铃火车站',
     (msg ? '<p id="mtNote">' + msg + '</p>' : '') +
-      '<div class="topCard">装运 1～3 件货品 · 往返 25 秒<br><small>每件换回 2 份木材、1 块砖和货值加 65 金币。空闲时经过的观光列车不消耗货物。</small></div>' +
+      '<div class="topCard">装运 1～3 件货品 · 往返 25 秒<br><small>' +
+      labelOf('每件换回 2 份木材、1 块砖和货值加 ' + manor.freight() + ' 金币。空闲时经过的观光列车不消耗货物。',
+        'Each item brings back 2 wood, 1 brick and its value plus ' + manor.freight() + ' coins. Sightseeing trains take no goods.') +
+      '</small></div>' +
       (n
         ? '<div id="cargoList">' +
           tTrainList
@@ -123,7 +127,7 @@ function tManifest() {
     .querySelectorAll('input')
     .forEach((el) => (el.disabled = n >= 3 && !el.checked))
   $('depart').disabled = !n || n > 3
-  let cash = items.reduce((v, q) => v + q.v + 65, 0)
+  let cash = items.reduce((v, q) => v + q.v + manor.freight(), 0)
   $('freight').textContent = '木材 ×' + n * 2 + '　砖块 ×' + n + '　金币 +' + num(cash)
   return { items, cash, n }
 }

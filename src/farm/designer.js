@@ -71,7 +71,7 @@ const gardenStudio = (() => {
   }
   function controls() {
     const {draft,from,plan,chain}=state, moving=from!==null
-    const group=[tr('花木小径','Garden'),tr('庭院水景','Patio'),tr('特色建筑','Special')]
+    const group=[tr('花木小径','Garden'),tr('庭院水景','Patio'),tr('特色建筑','Special'),tr('等级典藏','Rewards')]
     $('gardenCount').textContent = isleName(s.isle)+' · '+tr('已摆 ','Placed ')+layout().length
     $('gardenBalance').innerHTML = walletBalance('cash')
     $('gardenUndo').disabled = !model.canUndo()
@@ -82,9 +82,11 @@ const gardenStudio = (() => {
     $('gardenTabs').innerHTML = group.map((text,i)=>button('tab '+i,text,page===i?'active':'')).join('')
     $('gardenItems').innerHTML = (wide.matches ? items : items.slice(4*page,4*page+4)).map(item=>{
       const count = layout().filter(p=>p.id===item.id).length
-      const caption = unlocked(item.id) ? (count?tr('已摆 ','Placed ')+count:tr('可摆放','Available')) : '<i class="gdCoin"></i>'+num(item.cost)
+      const ready = unlocked(item.id)
+      const caption = ready ? (count?tr('已摆 ','Placed ')+count:tr('可摆放','Available')) :
+        item.level ? tr('庄园 Lv.'+item.level+' 解锁','Lv.'+item.level+' required') : '<i class="gdCoin"></i>'+num(item.cost)
       return button('pick '+item.id,icon(item.id)+'<b>'+label(item)+'</b><small>'+caption+'</small>',
-        (draft?.id===item.id?'active ':'')+(unlocked(item.id)?'':'locked'))
+        (draft?.id===item.id?'active ':'')+(item.level?'award ':'')+(ready?'':'locked'))
     }).join('')
     let title, help, actions
     const cancel=button('cancel',tr('取消','Cancel'))
@@ -100,8 +102,9 @@ const gardenStudio = (() => {
     } else if (draft) {
       const item=info(draft.id), locked=!unlocked(item.id)
       title=label(item)+(moving?tr(' · 移动中',' · Move'):tr(' · 预览',' · Preview'))
-      const lack = locked && item.cost>s.cash
-      help=lack ? tr('还差 '+num(item.cost-s.cash)+' 金币。','Need '+num(item.cost-s.cash)+' more coins.') :
+      const gated = locked && item.level, lack = locked && item.cost>s.cash
+      help=gated ? tr('庄园升到 '+item.level+' 级后，所有岛屿都可免费摆放。','Reach manor level '+item.level+' to place free copies on all islands.') :
+        lack ? tr('还差 '+num(item.cost-s.cash)+' 金币。','Need '+num(item.cost-s.cash)+' more coins.') :
         locked ? tr('一次解锁，所有岛不限次摆放。','Unlock once for unlimited use on every island.') :
         tr('点空地或拖动换位置，点旋转调整方向。','Tap grass or drag to move. Rotate to turn.')
       if (chain) {
@@ -111,9 +114,10 @@ const gardenStudio = (() => {
       const canChain = ['path','fence','hedge'].includes(item.id)
       const extra = moving ? button('remove',tr('收回','Store'),'danger') :
         canChain ? button('chain',chain?tr('单放','Single'):tr('连铺','Trail'),chain?'active':'') : ''
-      const action=locked?tr('解锁并摆放 ','Unlock & place ')+num(item.cost):moving?tr('确定','Set'):tr('摆放','Place')
+      const action=gated?tr('Lv.'+item.level+' 解锁','Lv.'+item.level+' required'):
+        locked?tr('解锁并摆放 ','Unlock & place ')+num(item.cost):moving?tr('确定','Set'):tr('摆放','Place')
       actions=cancel+button('rotate','↻ '+tr('旋转','Turn'))+extra+
-        button('apply',action,'go',lack || unchanged() || (chain ? !chain.size : draft.tile===null))
+        button('apply',action,'go',gated || lack || unchanged() || (chain ? !chain.size : draft.tile===null))
     } else {
       title=tr('自由布置','Free placement')
       help=tr('挑选装饰，或点岛上的装饰移动、旋转和收回。','Pick a design or tap a placed piece to move, turn or store it.')

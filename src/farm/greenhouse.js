@@ -76,15 +76,16 @@ const greenhouse = (() => {
           ${p ? '<span id="mtGrowth"></span>' : `<label>${t('种子', 'Seed')}<select id="mtSeed">${chooseSeed}</select></label>`}
         </div>
         <div class="mtWeather"><b>${climateName(w)} · <span id="mtClock"></span></b>
-          <span>${t('当前天气对应变异少用 1 份花粉', 'Matching weather saves 1 pollen')}</span></div>
+          <span>${t('天气匹配减 1 花粉', 'Weather match −1 pollen')}${manor.pollen() ?
+            t(' · 研究减 ' + manor.pollen() + '，最低 1', ' · Research −' + manor.pollen() + ', min 1') : ''}</span></div>
         <div class="mtCards">${cards}</div>
         <div class="mtCost"><div>
           ${go ? '' : '<b>' + materials + '</b>'}
           <p role="status">${warning || hint}</p></div>
           <button class="mainbtn" data-mt="${go ? 'view' : 'apply ' + price}" ${!go && s.mat[n] < price ? 'disabled' : ''}>${action}</button>
         </div>
-        <p class="mtTip">${t('自然变异看成熟时的天气，概率为 8%，浇水后为 16%。可与品质和天气属性叠加。',
-          'At ripening, crops have an 8% chance of the weather’s mutation, or 16% if watered. Stacks with quality and weather traits.')}</p>
+        <p class="mtTip">${t(`自然变异看成熟时的天气，概率为 ${m.chance({})}%，浇水后为 ${m.chance({wet:true})}%。可与品质和天气属性叠加。`,
+          `Weather mutation at ripening · ${m.chance({})}% dry, ${m.chance({wet:true})}% watered. Stacks with quality and weather traits.`)}</p>
       </div>`, '', isleName(r))
     room.querySelector('.iskBody').scrollTop = top
     tick()

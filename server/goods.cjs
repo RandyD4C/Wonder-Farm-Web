@@ -102,7 +102,7 @@ function goods(state, rules, time) {
       const items = P.store.filter(q => ids.includes(q.id))
       const n = items.length
       check(n === ids.length && new Set(ids).size === n)
-      const cash = items.reduce((sum, q) => sum + q.v + 65, 0)
+      const cash = items.reduce((sum, q) => sum + q.v + rules.manor.freight(), 0)
       useGoods(items)
       time.begin('train')
       T.train = { start: state.last, end: state.last + 25000, cash, wood: n * 2, brick: n, count: n }

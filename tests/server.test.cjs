@@ -111,8 +111,8 @@ test('a rejected write leaves both the wallet and all four boards intact, includ
 
   const best = { w: 3.28, n: 0, k: 1, r: 0 }
   const harvest = saveCommand({ ...info, best, album: [1, 0, 0, 0] }, 0, {
-    cash: 1390, book: { '0-1': 1 },
-    records: [{ w: 3.28, n: 0, k: 1, region: 0, name: '日焰巨型西瓜', v: 1230, mutation: 0 }],
+    cash: 980, book: { '0-1': 1 },
+    records: [{ w: 3.28, n: 0, k: 1, region: 0, name: '日焰巨型西瓜', v: 820, mutation: 0 }],
   })
   harvest.actions = [[loaded.clock, 'harvest', 5, false]]
   const result = await api.request(key, harvest)
@@ -136,7 +136,7 @@ test('a rejected write leaves both the wallet and all four boards intact, includ
   }
 
   const after = await request(key, { action: 'load' })
-  assert.deepEqual(after.wallet, { cash: 1390, gems: 0 })
+  assert.deepEqual(after.wallet, { cash: 980, gems: 0 })
   assert.equal(after.version, 1)
   const boards = await request(key, { action: 'read' })
   assert.deepEqual(boards.weight[0].best, best)

@@ -1,5 +1,5 @@
 // Weight ranges are stored in hundredths of a kg. Sprite IDs also identify album entries.
-function createFishery(save, random = Math.random, cloud) {
+function createFishery(save, random = Math.random, cloud, castBoost) {
   const species = [
     ['银鳀鱼','Anchovy',0,0,6,38,28],
     ['小丑鱼','Clownfish',0,0,10,45,35],
@@ -32,9 +32,11 @@ function createFishery(save, random = Math.random, cloud) {
   const zone = () => Math.min(2,Math.floor(data.x/160))
   const found = () => data.records.filter(q=>q.count).length
   const bag = () => data.records.reduce((b,q)=>({count:b.count+q.kept, value:b.value+q.value}), {count:0,value:0})
+  const rareBoost = () => castBoost ?? (typeof manor === 'undefined' ? 0 : manor.rank('explore') * 3)
   function pick(spot) {
     const pool = pools[zone()]
-    const weights = pool.map(f=>[36,21,10,4,1.5][f.tier] * (spot ? 1+f.tier*.45 : 1))
+    const rare = 1 + rareBoost()/100
+    const weights = pool.map(f=>[36,21,10,4,1.5][f.tier] * (spot ? 1+f.tier*.45 : 1) * (f.tier>=2 ? rare : 1))
     let draw = random()*weights.reduce((a,b)=>a+b)
     return pool.find((f,i)=>(draw-=weights[i])<0) || pool[0]
   }
@@ -127,7 +129,7 @@ function createFishery(save, random = Math.random, cloud) {
     save.cash += coins
     return coins
   }
-  return { data, species, pools, line, found, zone, bag, cast, hook, tick, sell, reset:()=>stage('idle') }
+  return { data, species, pools, line, found, zone, bag, rareBoost, cast, hook, tick, sell, reset:()=>stage('idle') }
 }
 
 // All movement, hit testing, and the waterline use the original 480 × 380 scene coordinates.

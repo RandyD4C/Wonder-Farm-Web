@@ -1,19 +1,18 @@
+const adoptionFee = 3500
 function initializePlots() {
   if (s.initialized) return
   s.initialized = true
   for (let [i, n, g] of [
     [5, 0, 1],
     [6, 1, 0.84],
-    [4, 2, 1],
     [9, 3, 0.55],
-    [1, 4, 0.28],
   ]) {
     let p = (s.plots[i] = plant(n))
     p.g = g
     if (g === 1) {
-      if (i === 5) p.infusion = 0
-      ripe(p, 0, i === 5 ? 1 : 0)
-      p.w = i === 5 ? 3.28 : 1
+      p.infusion = 0
+      ripe(p, 0, 1)
+      p.w = 3.28
       p.value = sale(p)
     }
   }
@@ -33,6 +32,8 @@ function collectCrop(i, store) {
   const p = s.plots[i]
   if (store) stash(p)
   else s.cash += p.value
+  const extra = manor.extraFruit()
+  if (extra) stash({ n: p.n, region: p.region, kind: 0, mods: [], w: 1, value: crops[p.n][3] })
   s.mat[p.n]++
   const tag = bookKey(p.region || 0, p.n, p.kind)
   const fresh = !s.book[tag]
@@ -51,5 +52,5 @@ function collectCrop(i, store) {
   const charging = prevCharge < 5 && s.charge === 5
   const complete = fresh && regionCount(s.isle) === 36
   s.plots[i] = null
-  return { fresh, charging, complete, mutation }
+  return { fresh, charging, complete, mutation, extra }
 }

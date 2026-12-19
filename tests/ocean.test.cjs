@@ -69,6 +69,31 @@ test('boat boundaries select the correct pool and a fishing spot improves the sa
   assert.equal(game.data.catches, 0)
 })
 
+test('exploration boosts the rare pool on top of shoals and takes effect at the next cast', () => {
+  let rank = 0, roll = .83
+  const create = script.runInNewContext({ manor:{rank(id) {
+    assert.equal(id,'explore')
+    return rank
+  }} })
+  const game = create({cash:0},()=>roll)
+  assert.equal(game.rareBoost(),0)
+  bite(game)
+  rank = 20
+  assert.equal(game.rareBoost(),60)
+  assert.equal(game.line.fish.tier,1)
+  game.reset()
+  bite(game)
+  assert.equal(game.line.fish.tier,2)
+  game.reset()
+  roll = .76
+  bite(game,true)
+  assert.equal(game.line.fish.tier,2)
+  game.reset()
+  rank = 0
+  bite(game,true)
+  assert.equal(game.line.fish.tier,1)
+})
+
 test('all twenty species can be hooked and landed in their home waters', () => {
   let roll = 0
   const game = fishery({ cash: 0 }, () => roll)

@@ -407,6 +407,107 @@ const drawGardenItem = (() => {
         }
         break
       }
+      case 'castle': {
+        const plum = '#402650', slate = '#8272ac', stone = '#c3b6da'
+        const tile = '#5541b0', iris = '#826afa', jade = '#50d6f7'
+        const glass = night ? gold : lake
+        const pane = (x, y) => {
+          box(x - 2, y - 2, 5, 6, plum)
+          box(x - 1, y - 3, 3, 6, plum)
+          box(x - 1, y - 1, 3, 4, glass)
+          box(x, y - 2, 1, 4, night ? cream : jade)
+          box(x - 2, y + 4, 5, 1, gold)
+          glow(x, y, 7)
+        }
+        const tower = (x, y, r, base) => {
+          const h = base - y
+          box(x - r, y, 2*r + 1, h, plum)
+          box(x - r + 1, y, 2*r - 1, h - 1, slate)
+          box(x - r + 1, y, 2*r - 3, h - 2, stone)
+          box(x - r + 2, y, r, h - 2, cream)
+          for (let i = 4; i < h - 2; i += 4) {
+            box(x - r + (i % 8 ? 1 : 3), y + i, 2, 1, '#f2c589')
+            box(x + r - 3, y + i - 1, 2, 1, '#aea0cf')
+          }
+          pane(x - 1, y + 6)
+          // Blue slate roof, gold trim and a brass finial.
+          for (let j = 0; j <= r + 2; j++) {
+            const w = 1 + round((r + 1) * (j / (r + 2)) ** 1.4), v = y - r - 4 + j
+            box(x - w, v, w*2 + 1, 1, plum)
+            box(x - w + 1, v, 2*w - 1, 1, tile)
+            box(x - w + 1, v, w, 1, iris)
+            box(x - w + 1, v, floor(w/2), 1, j % 3 ? jade : sky)
+          }
+          box(x - r - 2, y - 1, 2*r + 5, 3, plum)
+          box(x - r - 1, y, 2*r + 3, 1, gold)
+          box(x - r, y, r, 1, cream)
+          oval(x, y - r - 4, 2, 2, plum)
+          box(x - 1, y - r - 5, 3, 3, gold)
+          box(x - 1, y - r - 5, 2, 1, lemon)
+        }
+        oval(0, 1, 22, 6, shadow)
+        oval(0, -1, 20, 6, plum)
+        oval(0, -2, 19, 5, stone)
+        tower(0, -29, 7, -8)
+        // Floating crown star.
+        const y = -42 + round(sin(a))
+        glow(0, y, 9)
+        for (const [r, color] of [[4, plum],[3, gold],[2, lemon]]) {
+          for (let j = -r; j <= r; j++) {
+            const w = j === 0 ? r : floor((r - abs(j)) / 1.4)
+            box(-w, y+j, 2*w + 1, 1, color)
+          }
+        }
+        star(0, y, 1)
+        for (const d of [-1, 1]) {
+          const x = 13*d
+          tower(x, -19, 5, 1)
+          box(x, -35, 1, 6, plum)
+          for (let i = 1; i <= 8; i++) {
+            const v = -35 + sin(2*a - i*.55 + d) * (i / 6)
+            const h = 6 - floor(i*.6)
+            box(x + i*d, v, 1, h + 1, berry)
+            box(x + i*d, v + 1, 1, h - 1, scarlet)
+            box(x + i*d, v + 1, 1, 1, i === 3 ? lemon : coral)
+          }
+          star(d*9, -38 + cos(a + d), sin(a+d)>0 ? 1 : 0)
+          bush(d*16, -2, 5)
+          bloom(d*17, -5, d < 0)
+        }
+        // Battlements and the front portcullis or rear rose window.
+        box(-10, -13, 21, 16, plum)
+        box(-9, -12, 19, 14, stone)
+        box(-8, -11, 16, 11, cream)
+        for (let x = -9; x <= 9; x += 6) {
+          box(x - 2, -17, 5, 5, plum)
+          box(x - 1, -16, 3, 4, cream)
+        }
+        box(-10, -13, 21, 1, gold)
+        box(-10, -12, 21, 1, bark)
+        oval(0, -6, 6, 5, plum)
+        oval(0, -6, 5, 4, gold)
+        oval(0, -6, 4, 3, back ? glass : bark)
+        if (back) {
+          star(0, -6, 3)
+          glow(0, -6, 9)
+          flowerbed(0, 2, 8)
+        } else {
+          box(-6, -6, 13, 8, plum)
+          box(-5, -6, 11, 8, gold)
+          box(-4, -6, 9, 8, bark)
+          for (let j = -3; j <= 3; j += 2) box(j, -7, 1, 9, wood)
+          box(0, -9, 1, 11, plum)
+          box(-2, -4, 1, 2, lemon)
+          box(2, -4, 1, 2, lemon)
+          for (let i = 0; i < 3; i++) {
+            box(-6-i, 2+2*i, 13+2*i, 2, slate)
+            box(-6-i, 2+2*i, 13+2*i, 1, cream)
+            box(-3, 2+2*i, 7, 2, scarlet)
+            box(-3, 3+2*i, 7, 1, berry)
+          }
+        }
+        break
+      }
       case 'statue': {
         oval(0,1,15,5,shadow)
         for (const [r,v] of [[13,2],[10,-2]]) {
@@ -468,7 +569,7 @@ const drawGardenItem = (() => {
   }
 
   // Lazy sprite strips. Repeated items share the same frames on the map and in the catalog.
-  const frames = { lamp: 12, fountain: 16, pond: 24, cherry: 24, mill: 20, gazebo: 1, statue: 10 }
+  const frames = { lamp: 12, fountain: 16, pond: 24, cherry: 24, mill: 20, gazebo: 1, statue: 10, castle: 16 }
   return function drawGardenItem(g, id, x, y, t = 0, night = false, turn = 0) {
     const count = frames[id] || 1
     const frame = floor(abs(t) * (id === 'mill' ? 14 : 8)) % count

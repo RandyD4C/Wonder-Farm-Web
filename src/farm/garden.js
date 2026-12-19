@@ -13,15 +13,20 @@ function createGarden(save, fieldsIn, plotPoint) {
     { id: 'mill', cost: 160, zh: '风车屋', en: 'Windmill' },
     { id: 'gazebo', cost: 350, zh: '花园亭', en: 'Gazebo' },
     { id: 'statue', cost: 520, zh: '招财猫', en: 'Lucky cat' },
+    { id: 'castle', cost: 0, level: 50, zh: '星冠城堡', en: 'Star Castle' },
   ]
   const catalog = new Map(items.map(item => [item.id, item]))
   const old = save.garden
   const bought = Array.isArray(old?.unlocked) ? old.unlocked : []
   const designs = items.filter(item => item.cost && bought.includes(item.id)).map(item => item.id)
-  const unlocked = id => catalog.get(id)?.cost === 0 || designs.includes(id)
+  function unlocked(id) {
+    const item = catalog.get(id)
+    if (item?.level) return Number.isInteger(save.manor?.level) && save.manor.level >= item.level
+    return item?.cost === 0 || designs.includes(id)
+  }
   function unlock(id) {
     const item = catalog.get(id)
-    if (!item || unlocked(id) || !Number.isSafeInteger(save.cash) || save.cash < item.cost) return false
+    if (!item || item.level || unlocked(id) || !Number.isSafeInteger(save.cash) || save.cash < item.cost) return false
     globalThis.farmCloud?.record('garden', id)
     save.cash -= item.cost
     designs.push(id)

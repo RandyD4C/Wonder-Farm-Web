@@ -93,8 +93,13 @@ const oceanGame = (() => {
     ${button('all',t('全部出售 +','Sell all +')+num(b.value),'green')}</div>`
   }
   function guide() {
+    const boost = fishery.rareBoost()
     const tips = [
       ['boat',t('选择钓点','Find a spot'),t('点击海面开船，也能用航海图自动前往鱼群。三个海域各有独特鱼种，闪光鱼群能提高稀有鱼出现的机会。','Tap water to sail or use the chart to reach a shoal. Each area has different fish. Sparkling shoals attract rarer species.')],
+      ['compass',t('庄园探险技能','Exploration skill'),boost ? t(
+        `稀有、史诗和传说鱼的出现权重 +${boost}%，可以和鱼群加成叠加。`,
+        `Rare, epic and legendary fish get +${boost}% spawn weight. This stacks with the shoal bonus.`) :
+        t('升级探险技能，每级增加 3% 稀有及以上鱼种的出现权重。','Each Exploration rank boosts the spawn weight of rare or better fish by 3%.')],
       ['rod',t('抛竿与提竿','Cast and hook'),t('点击抛竿，浮漂下沉、出现感叹号时，在 3 秒内点提竿。抛竿免费。','Cast for free. When the float dips and ! appears, hook within 3 seconds.')],
       ['compass',t('控制拉力','Control tension'),t('按住收线，指针右移。松开向左，用短按让指针停在绿区，进度满就能钓到。持续过松或过紧会跑鱼。也可用空格键操作。','Hold to pull right, release to drift left. Keep the pointer in green to fill the catch bar. Too much slack or strain loses the fish. The space bar works too.')],
       ['basket',t('收获与出售','Keep or sell'),t('渔获自动入篓。可以出售最新一条、某个品种或全部，已解锁图鉴与重量纪录会保留。','Fish go straight into the basket. Sell the latest, one species or everything. Album entries and weight records stay.')],

@@ -76,7 +76,7 @@ const journey = (() => {
       return
     }
     x.innerHTML = j.started
-      ? `<span>${tr('上次', 'Last')} · ${zoneName(j.scene)}</span><em></em>${tile('spade')}${s.land}/64<em></em>${tile('coin')}${walletBalance('cash')}`
+      ? `<span>Lv.${manor.level()} · ${zoneName(j.scene)}</span><em></em>${tile('spade')}${s.land}/64<em></em>${tile('coin')}${walletBalance('cash')}`
       : cloudFarm ? tr('进度自动同步到账号', 'Progress syncs to your account') : tr('进度自动保存在本机', 'Saved on this device')
     paintTiles(x)
   }

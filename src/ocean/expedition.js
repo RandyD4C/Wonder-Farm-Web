@@ -73,7 +73,9 @@ function createExpedition(save, random = Math.random, cloud) {
     }
     return true
   }
-  const capacity = () => 18 + log.airLevel*3 + (log.relics[0] ? 2 : 0)
+  const airBonus = () => typeof manor === 'undefined' ? 0 : Math.floor(manor.rank('explore')/4)
+  const clearBonus = () => typeof manor !== 'undefined' && manor.level() >= 30 ? 6 : 4
+  const capacity = () => 18 + log.airLevel*3 + (log.relics[0] ? 2 : 0) + airBonus()
   function upgrade() {
     const cost = prices[log.airLevel]
     if (log.dive || !cost || log.pearls < cost) return false
@@ -121,7 +123,7 @@ function createExpedition(save, random = Math.random, cloud) {
     if (!d) return false
     if (!automatic) cloud?.record('surface')
     const cleared = d.depth>=240, empty = !cleared && d.air<=0
-    const pearls = empty ? Math.floor(d.pearls/2) : d.pearls+(cleared ? 4 : 0)
+    const pearls = empty ? Math.floor(d.pearls/2) : d.pearls+(cleared ? clearBonus() : 0)
     const coins = empty ? 0 : 45*d.chests
     const first = cleared && log.best<240
     log.best = Math.max(log.best,Math.floor(d.depth))
@@ -158,5 +160,5 @@ function createExpedition(save, random = Math.random, cloud) {
     return event
   }
   return { log, sizes, turns, prices, total, has, unlocked, exhibit, retrieve, decorate,
-    visit, possible, dig, capacity, upgrade, laneX, launch, steer, advance, surface }
+    visit, possible, dig, capacity, airBonus, clearBonus, upgrade, laneX, launch, steer, advance, surface }
 }

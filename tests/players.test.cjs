@@ -147,9 +147,9 @@ integration('online contacts supersede snapshots and offline copies stay disconn
   assert.ok(!Object.hasOwn(p.online.weight[0], 'cardId'))
   assert.equal(p.scores('weight', true).place, 1)
   b.cloud.record('harvest', 5, false)
-  b.farm.cash += 1230
+  b.farm.cash += 820
   b.farm.book['0-1'] = 1
-  b.farm.records.unshift({ name: '日焰巨型西瓜', w: 3.28, v: 1230, n: 0, k: 1, region: 0, mutation: 0 })
+  b.farm.records.unshift({ name: '日焰巨型西瓜', w: 3.28, v: 820, n: 0, k: 1, region: 0, mutation: 0 })
   await b.save()
   await p.request('read')
   assert.equal(p.scores('weight').place, 2)

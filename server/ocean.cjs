@@ -15,13 +15,13 @@ function ocean(state, rules, now) {
   return {
     cast(x, y) {
       check(Number.isFinite(x) && x >= 0 && x < 480 && Number.isFinite(y) && y >= 0 && y < 380)
-      state.cast = { x, y, seed: rolls.cast, at: now }
+      state.cast = { x, y, seed: rolls.cast, at: now, boost: basket.rareBoost() }
       rolls.cast = randomInt(2 ** 32)
     },
     catch(inputs) {
       check(state.cast && Array.isArray(inputs) && inputs.length <= 8192)
       const { seed, at, x, y } = state.cast
-      const fishery = rules.createFishery(farm, rules.roundRandom(seed))
+      const fishery = rules.createFishery(farm, rules.roundRandom(seed), null, state.cast.boost ?? 0)
       fishery.data.x = x
       fishery.data.y = y
       fishery.cast(rules.nearShoal(fishery))

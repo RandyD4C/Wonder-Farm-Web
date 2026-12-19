@@ -132,10 +132,18 @@
     <link rel="stylesheet" href="styles/bazaar.css" />
     <link rel="stylesheet" href="styles/mutations.css" />
     <link rel="stylesheet" href="styles/ultimate.css" />
+    <link rel="stylesheet" href="styles/manor.css" />
     <canvas id="world"></canvas>
     <div class="wrap">
       <header class="hud">
-        <div class="mast" id="homeLink" role="button" tabindex="0" aria-label="返回首页" title="返回首页"><canvas data-icon="logo"></canvas><h1>奇迹庄园</h1></div>
+        <div id="farmIdentity">
+          <div class="mast" id="homeLink" role="button" tabindex="0" aria-label="返回首页" title="返回首页"><canvas data-icon="logo"></canvas><h1>奇迹庄园</h1></div>
+          <button id="manorDoor" data-intl-ignore aria-haspopup="dialog" aria-controls="manorSheet">
+            <canvas width="40" height="40" aria-hidden="true"></canvas>
+            <span><b></b><i><em></em></i></span><strong hidden></strong>
+          </button>
+          <span id="manorRise" data-intl-ignore role="status" hidden></span>
+        </div>
         <div id="switcher"><button id="toFarm"><canvas data-icon="logo"></canvas>种植园</button><button id="toRanch"><canvas data-ranch="barn"></canvas>牧场<span id="ranchReady"></span></button><button id="toTown"><canvas data-item="engine"></canvas>小镇<span id="townCount"></span></button>
           <button id="toOcean"><canvas width="52" height="52" data-sea-icon="boat"></canvas>海洋</button>
         </div><div class="tools">
@@ -255,6 +263,7 @@
       </main></div>
     <section id="welcome" data-intl-ignore hidden></section>
     <dialog id="journal" data-intl-ignore aria-labelledby="journalTitle"></dialog>
+    <dialog id="manorSheet" data-intl-ignore aria-labelledby="manorTitle"></dialog>
     <dialog id="mall" aria-labelledby="mallName"></dialog>
     <dialog id="trade" aria-labelledby="tradeName"></dialog>
     <dialog id="isleSheet" data-intl-ignore aria-labelledby="isleTitle"></dialog>
@@ -339,9 +348,11 @@
     <script defer src="src/art/mascot.js"></script>
     <script defer src="src/art/social.js"></script>
     <script defer src="src/art/club.js"></script>
+    <script defer src="src/art/manor.js"></script>
 
     <script defer src="src/islands/progression.js"></script>
     <script defer src="src/farm/mutations.js"></script>
+    <script defer src="src/core/manor.js"></script>
     <script defer src="src/core/details.js?v=map-2"></script>
     <script defer src="src/farm/growth.js"></script>
     <script defer src="src/farm/controls.js?v=mutations-1"></script>
@@ -420,6 +431,7 @@
     <script defer src="src/social/exchange.js"></script>
     <script defer src="src/social/bazaar.js"></script>
 
+    <script defer src="src/welcome/manor.js"></script>
     <script defer src="src/main.js"></script>
     </template>
   </body>

@@ -109,6 +109,15 @@ function verify(state, { progress, profile, actions = [] }, now, receipt) {
     ...ranch(state, rules, time),
     ...defense(state, rules, time),
     ...ocean(state, rules, now),
+    skill(id) {
+      rules.advance(state.last)
+      check(rules.manor.upgrade(id))
+    },
+    resetSkills(fee) {
+      rules.advance(state.last)
+      check(rules.manor.reset(fee))
+    },
+    manorRewards: () => check(rules.manor.claim()),
     reward(id) {
       if (id === 'daily') check(time.isToday())
       check(rules.journeyRewards.collect(id))
@@ -143,6 +152,8 @@ function verify(state, { progress, profile, actions = [] }, now, receipt) {
     const season = farm.club.season
     const xp = season.xp
     handlers[type](...args)
+    // Later actions in a coalesced save may already use the new point or perk.
+    if (type !== 'grow') rules.manor.sync()
     if (farm.club.season !== season || season.xp !== xp) {
       check(rules.farmClub.seasonDays(time.today()) > 0)
     }

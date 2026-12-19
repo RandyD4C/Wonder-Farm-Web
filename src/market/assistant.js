@@ -83,9 +83,10 @@ const farmAssistant = (() => {
     const ready = localReady(s.isle)
     if (!ready.length) return
     const before = s.cash
-    let complete = false, mutations = 0, combos = 0, rewards = 0
+    let complete = false, mutations = 0, combos = 0, rewards = 0, extras = 0
     for (const i of ready) {
       const result = harvestField(i, store)
+      if (result.extra) extras++
       if (result.complete) complete = true
       if (result.mutation?.fresh) mutations++
       if (result.mutation?.comboFresh) combos++
@@ -97,7 +98,8 @@ const farmAssistant = (() => {
     const n = ready.length, coins = num(s.cash - before)
     const message = store ? t(`${n} 株已入库`, `Stored ${n} crops`) :
       t(`已出售 ${n} 株 · 金币 +${coins}`, `Sold ${n} crops · +${coins} coins`)
-    note(message + (mutations ? t(' · 新变异 ', ' · New mutations ') + mutations : '') +
+    note(message + (extras ? t(' · 增产入库 +', ' · Extra stored +') + extras : '') +
+      (mutations ? t(' · 新变异 ', ' · New mutations ') + mutations : '') +
       (combos ? t(' · 新组合 ', ' · New combos ') + combos : '') +
       (rewards ? t(' · 杂交种子 +', ' · Hybrid seeds +') + rewards : '') +
       (complete ? t(' · 本岛图鉴集齐！', ' · Island album complete!') : ''))

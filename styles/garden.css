@@ -94,7 +94,7 @@ body:is(.atSea,.inTown,.ranchMode) #gardenDoor { display:none }
 #gardenActions button,#gardenTabs button { flex:auto; padding-inline:5px; white-space:nowrap }
 #gardenActions button { min-height:44px }
 #gardenActions .go { flex-grow:2; font-size:16px }
-#gardenTabs button { flex:1; font-size:13px }
+#gardenTabs button { flex:1; font-size:13px; min-width:0; padding-inline:2px }
 #gardenItems {
   display:grid; min-height:0; grid-template-columns:repeat(4,minmax(0,1fr));
   gap:10px 6px; overflow:auto; padding:3px 1px 6px;
@@ -103,6 +103,15 @@ body:is(.atSea,.inTown,.ranchMode) #gardenDoor { display:none }
   min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
   padding:5px 0 9px; background:linear-gradient(#fffdf0 46%,#ffe5a5); color:var(--ink);
   font-size:13px; border-color:#ac7040; box-shadow:inset 0 -3px #ffca6e,0 2px #9e5938;
+}
+#gardenRoom #gardenItems .award {
+  grid-column:1/-1; flex-direction:row; gap:10px; padding:2px 9px 5px;
+  background:linear-gradient(110deg,#e2dfff,#fffbe3 41%,#ffe19c); border-color:#805078;
+  box-shadow:inset 0 -3px #f8b570,0 2px #63345d;
+}
+#gardenItems .award b { color:#64385e; font-size:14px }
+#gardenItems .award small {
+  padding:3px 7px; background:#fffdf0c9; border:1px solid #c99864; border-radius:8px;
 }
 #gardenRoom #gardenItems .active {
   text-shadow:none; border-color:#0b746a; color:#135d55;
@@ -119,6 +128,9 @@ body:is(.atSea,.inTown,.ranchMode) #gardenDoor { display:none }
 }
 @media (min-width:901px) and (min-height:661px) {
   #gardenTabs {display:none}
+  .gdDesk { gap:10px; padding-block:12px }
+  #gardenItems canvas { width:clamp(40px,calc(20dvh - 92px),58px) }
+  #gardenItems b:lang(en) { font-size:12px }
 }
 @media (max-width:900px) {
   #gardenRoom { width:100vw; height:100dvh; margin:0; border:none; border-radius:0; box-shadow:none }
@@ -164,6 +176,8 @@ body:is(.atSea,.inTown,.ranchMode) #gardenDoor { display:none }
   #gardenPrompt span { font-size:11px }
   .gdTools { padding:6px 8px }
   #gardenTabs button { font-size:12px }
+  #gardenRoom #gardenItems .award { gap:7px }
+  #gardenItems .award b { font-size:12px }
   .gdScale { padding-bottom:6px }
   #gardenActions button { min-height:35px }
 }
@@ -176,5 +190,7 @@ body:is(.atSea,.inTown,.ranchMode) #gardenDoor { display:none }
   #gardenActions { gap:3px }
   #gardenRoom #gardenActions button { font-size:11px; padding-inline:2px }
   #gardenPrompt span { font-size:11px }
+  #gardenTabs { gap:3px }
+  #gardenTabs button { font-size:11px; padding-inline:0 }
   #gardenItems canvas { width:36px }
 }

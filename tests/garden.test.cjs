@@ -23,7 +23,7 @@ function play(input = { cash: 160, isle: 0 }) {
 test('legacy saves get eight free designs and one purchase unlocks unlimited copies across islands', () => {
   const { game, save } = play({ cash: 160, isle: 0, pet: true })
   assert.equal(game.items.filter(item => game.unlocked(item.id)).length, 8)
-  assert.equal(game.items.length, 12)
+  assert.equal(game.items.length, 13)
   const mill = { id: 'mill', tile: 1, turn: 2 }
   assert.equal(game.edit(null, mill), false)
   for (const id of ['path', 'constructor', 'gazebo']) assert.equal(game.unlock(id), false)
@@ -43,6 +43,36 @@ test('legacy saves get eight free designs and one purchase unlocks unlimited cop
   assert.equal(restored.game.unlocked('mill'), true)
   assert.equal(restored.game.layout(0).length, 2)
   assert.equal(restored.game.canRedo(), false)
+})
+
+test('Star Castle unlocks at manor level 50 without purchases and survives reloading and moving', () => {
+  const castle = { id: 'castle', tile: 1, turn: 0 }
+  const { game, save } = play({
+    cash: 10000, isle: 0, manor: { level: 49 },
+    garden: { unlocked: ['castle', 'mill'], layouts: [[castle, path(0)]] },
+  })
+  assert.equal(game.unlocked('castle'), false)
+  assert.equal(game.unlock('castle'), false)
+  assert.equal(game.edit(null, castle), false)
+  assert.equal(game.replace([castle]), false)
+  assert.deepEqual(copy(game.layout()), [path(0)])
+  assert.deepEqual(copy(save.garden.unlocked), ['mill'])
+  assert.equal(save.cash, 10000)
+  save.cash = 0
+  save.manor.level++
+  assert.equal(game.unlocked('castle'), true)
+  assert.equal(game.edit(null, castle), true)
+  assert.equal(game.edit(null, { ...castle, tile: 2 }), true)
+  save.isle = 3
+  assert.equal(game.edit(null, castle), true)
+  assert.equal(game.edit(1, { ...castle, tile: 2, turn: 3 }), true)
+  assert.equal(game.undo(), true)
+  assert.deepEqual(copy(game.layout()), [castle])
+  assert.equal(game.redo(), true)
+  const restored = play(save)
+  assert.deepEqual(copy(restored.game.layout()), [{ ...castle, tile: 2, turn: 3 }])
+  assert.equal(restored.game.layout(0).length, 3)
+  assert.equal(restored.save.cash, 0)
 })
 
 test('the outer paths remain available around a fully developed island', () => {

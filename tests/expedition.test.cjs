@@ -197,3 +197,31 @@ test('oxygen upgrades require enough pearls, persist and stop at level three', (
   next.game.launch()
   assert.equal(next.log.dive.air, 27)
 })
+
+test('skill air stacks with relics, stays fixed in a dive and Lv.30 pays extra only at full depth', () => {
+  let rank = 3, level = 29
+  const create = vm.runInNewContext(source + '\n;createExpedition', {
+    manor:{ level:()=>level, rank(id) { assert.equal(id,'explore'); return rank } },
+  })
+  const save = legacyOcean(), game = create(save,()=>.4)
+  const {log} = game
+  assert.equal(game.capacity(),18)
+  rank = 4
+  assert.equal(game.capacity(),19)
+  assert.equal(game.clearBonus(),4)
+  log.relics[0] = true
+  game.launch()
+  rank = 20
+  level = 30
+  assert.equal(log.dive.maxAir,21)
+  assert.equal(game.clearBonus(),6)
+  descend(game,78)
+  game.surface()
+  assert.equal(log.pearls,4)
+  game.launch()
+  assert.equal(log.dive.maxAir,25)
+  descend(game,250)
+  assert.equal(log.report.pearls,18)
+  assert.equal(log.pearls,22)
+  assert.equal(game.surface(),false)
+})

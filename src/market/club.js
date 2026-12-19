@@ -57,6 +57,7 @@ const farmClub = (() => {
   const canBuy = id => !globalThis.farmCloud && eligible(id)
   function setOutfit(id) {
     const slot = items[id][2]
+    if (slot === 'theme' && s.manor) s.manor.aurora = false
     state.wear[slot] = id
     if (slot === 'pet') s.market.wear.pet = ''
   }

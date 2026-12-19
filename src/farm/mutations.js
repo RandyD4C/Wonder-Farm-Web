@@ -79,14 +79,15 @@ const plantMutations = (() => {
     return { fresh, complete, comboFresh }
   }
 
-  const chance = p => p.wet ? 16 : 8
+  const chance = p => (p.wet ? 16 : 8) + manor.rank('research') * .5
   function ripen(p, climate, draw = Math.random) {
     if (valid(p.infusion)) p.mutation = p.infusion
     else if (draw() * 100 < chance(p)) p.mutation = climate
     delete p.infusion
   }
   const free = () => !album.trialUsed
-  const cost = (id, climate) => free() ? 0 : types[id].pollen - Number(id === climate)
+  const cost = (id, climate) => free() ? 0 :
+    Math.max(1, types[id].pollen - Number(id === climate) - manor.pollen())
   const eligible = p => p && p.g < 1 && !valid(p.infusion)
   function infuse(p, id, climate, shown) {
     if (!eligible(p) || !valid(id) || shown !== cost(id, climate) || s.mat[p.n] < shown) return false

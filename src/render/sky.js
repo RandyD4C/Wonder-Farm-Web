@@ -7,6 +7,52 @@ function resize() {
 }
 resize()
 window.addEventListener('resize', resize)
+// A level 100 sky for all four farms. Draw on the same canvas used by postcards.
+function auroraBloom(t) {
+  const w = W.width, h = W.height
+  const sky = bg.createLinearGradient(0, 0, 0, h)
+  sky.addColorStop(0, '#291860')
+  sky.addColorStop(.32, '#663fa6de')
+  sky.addColorStop(.64, '#ff87b590')
+  sky.addColorStop(1, '#9554b9a0')
+  rect(bg, 0, 0, w, h, sky)
+  bg.save()
+  bg.globalCompositeOperation = 'lighter'
+  for (let j = 0; j < 3; j++) {
+    const color = ['#74ffdc', '#5bbffc', '#ff94cd'][j]
+    const band = bg.createLinearGradient(0, -h * .24, 0, h * .025)
+    band.addColorStop(0, color + '00')
+    band.addColorStop(.8, color + '45')
+    band.addColorStop(.9, color + '88')
+    band.addColorStop(1, color + '00')
+    for (let x = 0; x < w; x += 3) {
+      const wave = x / w * 8 + t * .23 + j * .42
+      const y = h * (.24 + j * .04 + .09 * sin(wave) + .033 * sin(3 * wave - t))
+      bg.setTransform(1, 0, 0, 1, x, round(y))
+      bg.globalAlpha = .72 + .2 * sin(x * .26 + t * 1.8)
+      rect(bg, 0, -h * .24, 3, h * .27, band)
+    }
+  }
+  bg.restore()
+  for (let i = 0; i < 86; i++)
+    shine(bg, i * 283 % w, i * i * 59 % h, round(1 + sin(t * 1.5 + i)), '#fff4b9')
+  for (let i = 0; i < 42; i++) {
+    const a = i * 17 + t * .82
+    const x = mod(i * 167 + t * (5 + i%5) + 18 * sin(a), w)
+    const y = mod(i * 89 + t * (6 + i%7) + 4 * cos(a), h)
+    if (i % 4 === 0) {
+      for (let k = 0; k < 5; k++) {
+        const angle = k * PI * .4 + a
+        oval(bg, x + cos(angle) * 3, y + sin(angle) * 3, 2, 2, k%2 ? '#ff9ac5' : '#ffd6ec')
+      }
+      oval(bg, x, y, 1, 1, '#fff876')
+    } else {
+      const dx = round(2 * sin(a))
+      rect(bg, x, y, 3, 2, '#ff87b1')
+      rect(bg, x + dx, y - 1, 3, 2, '#ffe7f5')
+    }
+  }
+}
 function skyDraw(t, w, night) {
   let h = screenH,
     v = screenW,

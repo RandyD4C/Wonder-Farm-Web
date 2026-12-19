@@ -6,7 +6,7 @@ const { compileFunction } = require('node:vm')
 // once at startup. Only checked-in sources enter the compiler. Each call gets
 // its own game state, clock and random draws.
 const rules = [
-  'core/initial', 'islands/progression', 'farm/mutations', 'farm/growth', 'farm/fields',
+  'core/initial', 'islands/progression', 'farm/mutations', 'core/manor', 'farm/growth', 'farm/fields',
   'port/orders', 'ranch/pens', 'town/state', 'market/club', 'farm/garden',
   'market/catalog', 'welcome/rewards', 'port/workshop', 'social/exchange',
   'town/production', 'town/deliveries', 'ranch/fair', 'ranch/care',
@@ -35,7 +35,7 @@ const simulate = compileFunction(`
   ${sources(rules)}
   initializePlots()
   return {
-    crops, plantMutations, advance, weather, ripe, plant, cost, canRescue, collectCrop,
+    crops, plantMutations, manor, adoptionFee, advance, weather, ripe, plant, cost, canRescue, collectCrop,
     owned, isleOf, annex, nextLand, readyZone, costLand, recipeFor, fieldsIn,
     P, T, barn, farmClub, createGarden, journeyRewards, outfits, gemPacks, recordGems,
     useGoods, findGoods, acceptOrder, charms, recipes, jamPrice, clockHand, works,

@@ -1,12 +1,23 @@
 function barnFX(i, kind) {
   petFx.push({ i, kind, t: performance.now() })
 }
+// The three meters store hundredths. A skill reset only changes future gains.
+const ranchRank = () => typeof manor === 'undefined' ? 0 : manor.rank('ranch')
+const ranchCredit = n => Number.isInteger(n) && n >= 0 && n < 100 ? n : 0
+function barnYield(i) {
+  const base = barn.pens[i].treat ? 2 : 1
+  const credit = ranchCredit(barn.yieldCredit?.[animalType(i)]) + base * ranchRank()
+  const bonus = Math.floor(credit / 100)
+  return { count:base + bonus, bonus, remainder:credit % 100 }
+}
 function barnFeed(i) {
   let a = barn.pens[i],
     type = animalType(i)
   if (stateOf(a) !== 'hungry' || barn.feed < type + 1) return false
   globalThis.farmCloud?.record('feed', i)
-  barn.feed -= type + 1
+  const credit = ranchCredit(barn.feedCredit) + (type + 1) * ranchRank()
+  barn.feed -= type + 1 - Math.floor(credit / 100)
+  barn.feedCredit = credit % 100
   a.start = globalThis.farmCloud?.now() ?? Date.now()
   a.end = a.start + seconds[type] * 1000
   a.pet = false
@@ -19,7 +30,9 @@ function barnTake(i, sell = false) {
     type = animalType(i)
   if (stateOf(a) !== 'ready') return
   globalThis.farmCloud?.record('take', i, sell)
-  const v = yieldPrice(i), count = a.treat ? 2 : 1
+  const v = yieldPrice(i), { count, bonus, remainder } = barnYield(i)
+  if (!Array.isArray(barn.yieldCredit)) barn.yieldCredit = [0, 0]
+  barn.yieldCredit[type] = remainder
   for (let j = 0; j < count; j++) {
     if (sell) s.cash += v
     else P.store.push({ name: goods[type], id: P.serial++, n: 10 + type, v })
@@ -30,7 +43,7 @@ function barnTake(i, sell = false) {
   a.pet = a.treat = false
   a.bond = Math.min(20, a.bond + 1)
   barnFX(i, sell ? 'coin' : type ? 'milk' : 'egg')
-  return { amount:v * count, count }
+  return { amount:v * count, count, bonus }
 }
 function tend(i, expected, second = false) {
   if (!pastureUI.current()) return
@@ -72,8 +85,11 @@ function tend(i, expected, second = false) {
     note(petNames[i] + '入住牧场啦！')
     chime([392, 523, 659])
   } else if (mode === 'hungry') {
+    const before = barn.feed
     if (!barnFeed(i)) return note('饲料不足，收获作物或购买饲料即可补充。')
-    note(labelOf('摸摸加速或喂点心翻倍，每轮选一种。', 'Choose a speed boost or a double yield this cycle.'))
+    note(before - barn.feed < type + 1
+      ? labelOf('养殖技能返还 1 份饲料！', 'Ranch skill refunded 1 feed!')
+      : labelOf('摸摸加速或喂点心翻倍，每轮选一种。', 'Choose a speed boost or a double yield this cycle.'))
     chime([392, 523])
   } else if (mode === 'fed') {
     if (a.pet || a.treat) return
@@ -85,10 +101,10 @@ function tend(i, expected, second = false) {
     chime([659, 880])
     note(petNames[i] + '很开心！本轮缩短 ' + seconds[type] / 4 + ' 秒。')
   } else {
-    const { count, amount } = barnTake(i, second)
+    const { count, amount, bonus } = barnTake(i, second)
     const item = labelOf(goods[type],type ? 'Milk' : 'Egg') + ' ×' + count
     note(item + (second ? labelOf(' · 金币 +', ' · Coins +') + amount : labelOf(' 已入库', ' stored')) +
-      pastureUI.collect(count))
+      (bonus ? labelOf('（含养殖加成 +1）',' (includes +1 from Ranch)') : '') + pastureUI.collect(count))
     chime([523, 659, 784])
   }
   bookState.revision++

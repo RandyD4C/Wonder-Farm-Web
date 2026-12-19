@@ -1,6 +1,7 @@
 // The designer uses the farm's live canvas. Its zoom never alters the player's farm camera.
 function gardenView(garden, state) {
   const { tiles, layout } = garden
+  const tall = ['mill','cherry','gazebo','lamp','statue','fountain','castle']
   const room = $('gardenRoom')
   let zoom = 1, cx = 232, cy = 175, scale = 1, ox = 0, oy = 0, lastIcons = -1000
   let grid = [], visible = null, sorted = [], active = null
@@ -64,11 +65,11 @@ function gardenView(garden, state) {
     const rows = layout()
     const feet = rows.find(p=>distance(tiles[p.tile],pos)<=16)
     if (feet) return feet
-    const tall = ['mill','cherry','gazebo','lamp','statue','fountain']
     return rows.filter(p=>{
       const {x,y} = tiles[p.tile]
-      const height = tall.includes(p.id) ? 36 : p.id==='path' ? 6 : 16
-      return pos.y<=y && pos.y>=y-height && Math.abs(pos.x-x)<(p.id==='lamp'?7:14)
+      const height = p.id==='castle' ? 46 : tall.includes(p.id) ? 36 : p.id==='path' ? 6 : 16
+      const width = p.id==='castle' ? (pos.y<y-33?9:20) : p.id==='lamp'?7:14
+      return pos.y<=y && pos.y>=y-height && Math.abs(pos.x-x)<width
     }).sort((a,b)=>tiles[b.tile].y-tiles[a.tile].y)[0]
   }
   function rebuild() {
@@ -143,7 +144,7 @@ function gardenView(garden, state) {
         rhombus(g,pt,'#164b43','#42ed92e0',3)
         rhombus(g,pt,'#fffead','#e4ff7e44',1.5)
         drawGardenItem(g,draft.id,pt.x,pt.y,t,night,draft.turn)
-        const y = pt.y - (['mill','gazebo','cherry','lamp','fountain','statue'].includes(draft.id)?55:30) + Math.sin(t*5)*2
+        const y = pt.y - (tall.includes(draft.id)?55:30) + Math.sin(t*5)*2
         for (let i=0;i<6;i++) {
           rect(g,pt.x-6+i,y+i,13-2*i,2,'#633845')
           if (i>0) rect(g,pt.x-5+i,y+i,11-2*i,1,'#fff38c')

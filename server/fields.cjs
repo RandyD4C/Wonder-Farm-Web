@@ -77,7 +77,7 @@ function fields(state, rules, time) {
     },
     adopt() {
       check(!s.pet)
-      spend(s, 250)
+      spend(s, rules.adoptionFee)
       s.pet = true
     },
     expand(i) {

@@ -1,0 +1,263 @@
+/* Permanent level badge shares the title area on every map. */
+#farmIdentity, #manorDoor {
+  display:flex;
+  align-items:center;
+  position:relative;
+  gap:12px;
+}
+#farmIdentity { width:max-content }
+#manorDoor {
+  padding:4px 10px 5px 5px;
+  border:3px solid var(--edge);
+  background:linear-gradient(#fffad8,#ffdf91);
+  box-shadow:inset 0 -3px #e69c4d, 0 3px #7b472e, 0 5px var(--edge);
+  border-radius:14px;
+  gap:4px;
+  white-space:nowrap;
+  font-size:13px;
+  line-height:1.3;
+}
+#manorDoor canvas { width:34px }
+#manorDoor span { min-width:58px }
+#manorDoor i,.mnMeter {
+  display:block;
+  overflow:hidden;
+  background:#583848;
+  height:9px;
+  margin-top:2px;
+  border:2px solid #583848;
+  border-radius:9px;
+}
+#manorDoor em,.mnMeter em {
+  display:block;
+  height:100%;
+  background:linear-gradient(#e1ff8a 25%,#94e45d 25% 65%,#49bb50 65%);
+  border-radius:6px;
+}
+#manorDoor em { transition:width .25s ease-out }
+#manorDoor strong {
+  position:absolute;
+  right:-7px;
+  top:-14px;
+  background:#d8432d;
+  color:white;
+  font-size:12px;
+  padding:1px 4px;
+  border:2px solid #fff5c5;
+  border-radius:12px;
+  box-shadow:0 2px var(--edge);
+}
+#manorRise {
+  position:absolute;
+  z-index:4;
+  top:calc(100% + 10px);
+  right:0;
+  pointer-events:none;
+  white-space:nowrap;
+  color:#fff7bc;
+  border:2px solid #ffdc75;
+  background:#553367;
+  padding:6px 10px;
+  font-weight:900;
+  border-radius:10px;
+  box-shadow:0 2px 0 #4a2b37;
+}
+@media (min-width:901px) and (max-width:1460px) {
+  .hud #farmIdentity h1 { font-size:23px }
+  #farmIdentity { gap:9px }
+}
+@media (min-width:1301px) {
+  .hud #switcher button { padding-inline:7px }
+  .enFarm .hud #farmIdentity h1 { font-size:24px; letter-spacing:1px }
+}
+@media (min-width:1301px) and (max-width:1440px) {
+  .enFarm .hud #switcher button canvas { display:none }
+  .hud .tools { gap:7px }
+}
+@media (min-width:901px) and (max-width:1300px) {
+  #manorDoor { padding-inline:3px 7px; gap:1px; font-size:12px }
+  #manorDoor canvas { width:27px }
+  .enFarm .hud #farmIdentity h1 { font-size:20px; letter-spacing:0 }
+}
+@media (max-width:1160px) {
+  .hud #farmIdentity h1 { display:none }
+  .hud #farmIdentity #homeLink { container-type:normal }
+  .hud #farmIdentity #homeLink canvas { display:block; width:40px }
+  #farmIdentity { gap:6px }
+}
+@media (max-width:900px) {
+  #manorDoor { gap:2px; border-radius:10px; font-size:12px; border-width:2px; padding:2px 7px 4px 3px; box-shadow:inset 0 -2px #e69c4d,0 3px #8c4c34,0 4px var(--edge) }
+  #manorDoor canvas { width:27px }
+  #manorDoor strong { top:-9px; right:-6px; font-size:10px; padding-block:0 }
+  #manorRise { position:fixed; top:122px; right:auto; left:50%; translate:-50% 0; font-size:12px }
+  #manorDoor i { height:7px; margin-top:1px }
+}
+@media (max-width:375px) {
+  .hud #farmIdentity #homeLink canvas { width:30px }
+  #manorDoor canvas { display:none }
+  #manorDoor { padding-inline:6px; font-size:11px }
+}
+#manorSheet {
+  color:#553336;
+  width:min(594px,96vw);
+  max-height:calc(100dvh - 32px);
+  padding:0;
+  overflow:hidden;
+  border-radius:20px;
+  background:#fff3cd;
+  box-shadow:inset 0 0 0 4px #edac58,inset 0 0 0 7px #ffe3a2,0 4px #a25832,0 8px #452838,0 20px 45px #142d4c50;
+}
+#manorSheet[open] { display:flex; flex-direction:column }
+#manorSheet header {
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-height:156px;
+  border-bottom:3px solid #754230;
+  background:linear-gradient(135deg,#fff8b4 0%,#c4f6df 47%,transparent 75%),linear-gradient(#63c8ee,#d5fbe9);
+  box-shadow:inset 0 3px #ffffff80;
+  overflow:hidden;
+}
+#manorArt { position:absolute; width:56%; right:1%; pointer-events:none }
+.mnHero { z-index:1; padding:12px 0 12px 24px; width:47% }
+.mnHero h2 { font-size:15px; color:#236563; display:flex; align-items:center; gap:8px; margin:0 }
+.mnHero h2 b { color:#fffacf; background:#237f6b; border:2px solid #18504e; font-size:14px; border-radius:20px; padding:0 8px }
+.mnHero>strong { display:block; font-weight:1000; font-size:28px; line-height:1.4; margin:4px 0 7px; text-shadow:0 2px #fffbee }
+.mnHero .mnMeter { height:16px; border-color:#57373d; background:#543546 }
+.mnHero small { display:block; margin-top:3px; color:#4e4140; font-weight:900 }
+#manorSheet .journalX { z-index:1; position:absolute; top:10px; right:10px }
+#manorSheet nav { display:flex; gap:5px; padding:12px 17px 6px }
+#manorSheet nav button,.mnActions button,.mnReset button,#manorSheet .mnGo {
+  flex:1;
+  border:2px solid #a0673d;
+  background:linear-gradient(#fff2be,#ffda89);
+  box-shadow:0 2px #a76237;
+  padding:7px 4px;
+  font-weight:900;
+  position:relative;
+}
+#manorSheet nav button[aria-pressed="true"],#manorSheet .mnGo:not(:disabled) {
+  background:linear-gradient(#339778,#1b796c);
+  border-color:#19534c;
+  box-shadow:inset 0 2px #61bc8f,0 2px #174c40;
+  color:#fffbdc;
+}
+#manorSheet nav i { position:absolute; background:#ec4a35; width:14px; height:14px; border-radius:100%; right:-4px; top:-4px; border:2px solid #fff7de }
+.mnScroll { padding:7px 17px 18px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#deb36d transparent }
+.mnWallet,.mnActions,.mnPrizes,.mnPrize,.mnTotal,.mnFocus,.mnSource,.mnNext,.mnReset>div {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.mnWallet,.mnPrizes,.mnTotal { padding:2px 2px 10px; font-size:14px; font-weight:700 }
+.mnWallet>b { color:#75351a; background:#ffde85; border:2px solid #db9139; border-radius:24px; padding:2px 12px }
+.mnWallet strong { font-size:18px; margin-left:5px }
+.mnSkills { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px }
+.mnSkills button {
+  position:relative;
+  padding:6px 4px 9px;
+  border:2px solid #d9a266;
+  background:#fffbe8;
+  box-shadow:0 2px #d4a15e;
+}
+.mnSkills button[aria-pressed="true"] {
+  border-color:#27715a;
+  background:linear-gradient(#f6ffe2,#c4eeae);
+  box-shadow:inset 0 0 0 2px #fffce9,0 2px #26664f;
+  color:#165644;
+}
+.mnSkills button[aria-pressed="true"]::after {
+  content:'';
+  position:absolute;
+  left:calc(50% - 7px);
+  bottom:-10px;
+  border-top:7px solid #26664f;
+  border-inline:7px solid transparent;
+}
+.mnSkills canvas { margin:auto; width:48px; max-width:94% }
+.mnSkills b,.mnSkills small,.mnFocus small,.mnPrize small,.mnReset small { display:block }
+.mnSkills small { font-weight:800; margin-bottom:4px }
+.mnSkills .mnMeter { height:7px; margin-inline:4px; background:#825947; border:1px solid #755248 }
+.mnSkills .mnMeter { position:relative }
+.mnSkills .mnMeter::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#fff1b8b0 calc(25% - 1px) 25%) }
+.mnDetail {
+  margin:15px 0 12px;
+  border:2px solid #daaa63;
+  border-radius:12px;
+  padding:12px 15px;
+  background:#fffbe9;
+}
+.mnFocus { justify-content:start; gap:12px; color:#185d53 }
+.mnFocus canvas { width:46px }
+.mnFocus b { font-size:18px }
+.mnFocus small { font-size:14px; font-weight:800; color:var(--ink) }
+.mnDetail p,.mnIntro { font-size:14px; margin:7px 0 10px; color:#704634; line-height:1.55; min-height:3.1em }
+.mnNext { border-top:1px dashed #d8ad70; padding-top:9px; font-weight:700; font-size:14px }
+.mnNext strong { color:#20715e; text-align:right }
+.mnActions,.mnReset>div { gap:10px; padding-bottom:3px }
+#manorSheet .mnActions .mnGo { flex:1.6 }
+#manorSheet .mnGo:disabled,.mnActions button:disabled { background:#f1dfba; color:#866851; box-shadow:none; border-color:#dab985 }
+.mnReset { text-align:center }
+.mnReset small { margin-bottom:8px }
+#manorSheet .mnPrizes .mnGo { flex:none; padding:5px 12px; font-size:14px }
+.mnPrize,.mnSource { padding:9px 4px; border-top:1px dashed #dba764; font-size:14px }
+.mnPrize>b { min-width:56px; font-size:13px; border:2px solid #a99870; color:#735647; background:#f4dfb9; border-radius:10px; padding:3px; text-align:center }
+.mnPrize>span { flex:1 }
+.mnPrize small { margin-top:3px; font-size:13px }
+.mnPrize em { font-style:normal; font-weight:bold; font-size:12px }
+.mnPrize.won>b { background:#c6efb5; border-color:#509265; color:#205844 }
+.mnPrize.won em,.mnTotal b,.mnSource strong { color:#176859 }
+#manorSheet .mnPrize .mnGo { flex:none; padding:4px 12px }
+.mnTotal { font-size:16px; padding-bottom:0 }
+.mnSource span { margin-left:auto; font-size:13px }
+.mnSource strong { min-width:85px; text-align:right }
+.mnNotice:not([hidden]) {
+  padding:6px 12px;
+  margin:-6px 16px 14px;
+  background:#d9f3bb;
+  text-align:center;
+  border-radius:9px;
+  color:#185b47;
+  font-weight:800;
+  font-size:13px;
+}
+@media (max-width:510px) {
+  #manorSheet header { min-height:124px }
+  .mnHero { padding:10px 0 10px 14px; width:48% }
+  .mnHero h2,.mnHero h2 b,.mnHero small { font-size:12px }
+  .mnHero h2 b { padding:1px 6px }
+  .mnHero>strong { font-size:clamp(16px,5.2vw,23px) }
+  .mnHero .mnMeter { height:13px }
+  #manorArt { width:54%; right:0; bottom:0 }
+  #manorSheet .journalX { width:30px; height:30px; top:6px; right:6px }
+  .mnScroll { padding:6px 11px 13px }
+  #manorSheet nav { padding:10px 11px 5px; font-size:13px }
+  .mnWallet,.mnPrizes,.mnTotal,.mnPrize,.mnSource,.mnDetail p,.mnIntro,.mnFocus small,.mnNext { font-size:13px }
+  .mnSkills { gap:3px }
+  .mnSkills canvas { width:40px }
+  .mnSkills button { font-size:13px; padding-inline:1px }
+  .enFarm .mnSkills b { font-size:clamp(9px,2.8vw,13px); letter-spacing:-.3px }
+  .mnSkills .mnMeter { margin-inline:3px }
+  .mnDetail { padding:9px 11px; margin:13px 0 10px }
+  .mnPrize small { font-size:12px }
+  .mnActions,.mnReset,.mnPrizes { font-size:13px }
+  .mnSource strong { min-width:69px }
+}
+@media (max-height:640px) {
+  #manorSheet header { min-height:74px; max-height:74px }
+  #manorArt { width:min(40%,150px); right:26px }
+  .mnHero { padding-block:2px; width:42% }
+  .mnHero>strong { display:none }
+  .mnHero .mnMeter { height:10px }
+  #manorSheet nav { padding-block:6px 2px }
+  #manorSheet nav button { padding-block:4px }
+  .mnDetail { margin-block:12px 8px; padding:6px 8px }
+  .mnDetail p { margin-block:4px; font-size:12px; min-height:0 }
+  .mnSkills canvas { width:32px }
+  .mnWallet { padding-bottom:5px }
+  .mnFocus canvas { width:36px }
+  .mnNext { padding-top:4px }
+  .mnFocus b { font-size:15px }
+  .mnActions { position:sticky; bottom:-8px; background:#fff3cd; padding-top:4px; z-index:1 }
+}

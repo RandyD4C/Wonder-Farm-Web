@@ -122,15 +122,15 @@ function createExchange(farm,{ persist, request, freshId, describe=exchangeName 
 // warehouse or online identity, even on a server-enabled page.
 function createPracticeMarket() {
   const goods=[
-    {n:1,k:3,region:0,mass:0.96,mods:[],mutation:0,v:9000},
+    {n:1,k:3,region:0,mass:0.96,mods:[],mutation:0,v:2700},
     {n:11,v:150}, {n:6,v:540}, {n:14,v:172},
-    {n:0,k:1,region:0,mass:3.28,v:984}, {n:10,v:65},
+    {n:0,k:1,region:0,mass:3.28,mods:[],v:656}, {n:10,v:65},
     {n:4,k:0,region:1,mass:1.12,v:694}, {n:15,v:295},
   ]
   const wallet={ cash:12000, store:[{id:1,n:2,k:0,region:0,mass:1.2,mods:[],mutation:5,v:780},{id:2,n:10,v:65},{id:3,n:7,v:890}] }
   const rows=goods.map((good,i)=>({
     good, id:i+1, seller:'demo'+i, name:['星月果园','奶糖牧场','云朵工坊','灯塔小镇'][i%4],
-    avatar:[2,1,0,4][i%4], price:[8500,138,495,160,918,60,650,270][i], status:'open',
+    avatar:[2,1,0,4][i%4], price:[2550,138,495,160,612,60,650,270][i], status:'open',
   }))
   let serial=4, lot=rows.length+1
   function read() {

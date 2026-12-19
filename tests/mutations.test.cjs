@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Load the game's real save, growth, harvest and warehouse paths in one browser-like scope.
 const source = [
-  'core/initial', 'core/state', 'islands/progression', 'farm/mutations', 'farm/growth',
+  'core/initial', 'core/state', 'islands/progression', 'farm/mutations', 'core/manor', 'farm/growth',
   'farm/fields', 'farm/controls', 'farm/actions', 'port/orders', 'farm/setup',
 ].map(file => readFileSync(join(__dirname, '../src', file + '.js'), 'utf8')).join('\n')
 const script = new vm.Script(source + '\n;({s, plant, ripe, sale, advance, sowField, harvestField, totalCount, m: plantMutations})')
@@ -30,14 +30,14 @@ test('the starter Sunflare counts only when harvested and leaves the free infusi
   const { s, m, harvestField, totalCount } = farm()
   const melon = s.plots[5]
   assert.equal(melon.mutation, 0)
-  assert.equal(melon.value, 1230)
+  assert.equal(melon.value, 820)
   assert.equal(m.total(), 0)
   assert.equal(m.comboCount(), 0)
   const cash = s.cash
   const stored = harvestField(5, true)
   assert.equal(stored.mutation.fresh, true)
   assert.equal(stored.mutation.comboFresh, true)
-  assert.deepEqual({ ...m.combo(0, 0, 1, 0) }, { w: 3.28, v: 1230 })
+  assert.deepEqual({ ...m.combo(0, 0, 1, 0) }, { w: 3.28, v: 820 })
   assert.equal(s.cash, cash)
   assert.equal(s.port.store[0].mutation, 0)
   assert.equal(s.port.store[0].name, '日焰巨型西瓜')
@@ -107,7 +107,7 @@ test('an infused crop still gets weather traits and respects another island’s 
   assert.equal(orange.kind, 3) // Cosmic cannot roll before its recipe is unlocked.
   assert.deepEqual([...orange.mods], [2])
   assert.equal(orange.mutation, 5)
-  assert.equal(orange.value, Math.round(100 * 50 * 0.65 * 1.5 * 2.5))
+  assert.equal(orange.value, Math.round(100 * 15 * 0.65 * 1.5 * 2.5))
 })
 
 test('infusion ID zero survives saves, a different climate and a wish without changing the quality target', () => {
@@ -165,7 +165,7 @@ test('mutation price stacks with quality, mass and weather before the final roun
   assert.equal(sale(p), 116)
   assert.equal(sale({ ...p, mutation: 0 }), 144)
   for (const [mutation, factor] of [1.25, 1.4, 1.6, 1.8, 2, 2.5].entries()) {
-    assert.equal(sale({ ...p, kind: 2, mods: [3, 4], mutation }), Math.round(100 * 10 * 0.77 * 2 * factor))
+    assert.equal(sale({ ...p, kind: 2, mods: [3, 4], mutation }), Math.round(100 * 5 * 0.77 * 2 * factor))
   }
 })
 
@@ -225,13 +225,13 @@ test('all 864 harvested combinations survive the top ten cutoff and earn no extr
   const restored = farm(s)
   assert.equal(restored.m.comboCount(), 864)
   assert.deepEqual({ ...restored.m.combo(0, 0, 0, 0) }, { w: 1, v: 125 })
-  assert.deepEqual({ ...restored.m.combo(3, 5, 5, 5) }, { w: 1, v: 2200000 })
+  assert.deepEqual({ ...restored.m.combo(3, 5, 5, 5) }, { w: 1, v: 440000 })
 })
 
 test('repeated combinations keep the best weight and value independently', () => {
   const { m, s } = farm()
-  assert.equal(m.comboFactor(1, 1), 4.2)
-  assert.equal(m.comboFactor(5, 5), 2500)
+  assert.equal(m.comboFactor(1, 1), 2.8)
+  assert.equal(m.comboFactor(5, 5), 500)
   const fruit = { region: 0, n: 0, kind: 0, mutation: 0, w: 1, value: 125 }
   assert.equal(m.record(fruit).comboFresh, true)
   assert.equal(m.record({ ...fruit, w: 1.2, value: 150 }).comboFresh, false)

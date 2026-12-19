@@ -71,7 +71,7 @@ function action(store = false, aim = null, materials = null) {
       chime([523, 659])
     }
   } else if (was) {
-    const { fresh, charging, complete, mutation } = harvestField(selected, store)
+    const { fresh, charging, complete, mutation, extra } = harvestField(selected, store)
     let message = store
       ? '已入库 · ' + nameOf(p) + '，点击热气球查看订单。'
       : charging
@@ -90,6 +90,7 @@ function action(store = false, aim = null, materials = null) {
         isleName(s.isle) + ' complete! Your koi flag is flying.',
       )
     }
+    if (extra) message += labelOf(' · 增产 1 份已入库', ' · 1 extra fruit stored')
     note(message, complete ? 4300 : mutation?.comboFresh ? 3900 : 2550)
     chime(p.kind > 1 || mutation?.comboFresh ? [523, 659, 784, 988, 1046] : [523, 659, 784])
   }
@@ -115,16 +116,16 @@ $('pet').onclick = () =>
   modal(
     '橘猫小满',
     '<div class="row"><canvas data-icon="cat"></canvas><b>' +
-      (s.pet ? '小满已经住进风铃岛' : '领养费用　250 金币') +
+      (s.pet ? '小满已经住进风铃岛' : '领养费用　' + num(adoptionFee) + ' 金币') +
       '</b></div><p>小满住在小屋旁，每次播种都会自动浇水。点击岛上的小满还能和它打招呼。</p>' +
       (s.pet ? '' : '<button class="mainbtn" onclick="adopt()">带小满回家</button>'),
   )
 function adopt() {
   closeModal()
   if (s.pet) return
-  if (s.cash < 250) return note('领养小满还差 ' + (250 - s.cash) + ' 金币。')
+  if (s.cash < adoptionFee) return note('领养小满还差 ' + num(adoptionFee - s.cash) + ' 金币。')
   globalThis.farmCloud?.record('adopt')
-  s.cash -= 250
+  s.cash -= adoptionFee
   s.pet = true
   $('water').click()
   note('小满到家！以后每次播种都会自动浇水。')

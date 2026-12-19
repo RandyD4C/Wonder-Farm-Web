@@ -89,7 +89,8 @@ async function snapshot() {
   doc.querySelector('#bazaarDue').hidden = true
   doc.querySelector('#bazaarDue').textContent = ''
   doc.querySelector('#townUfo').hidden = true
-  for (let id of ['mall', 'trade', 'journal', 'isleSheet', 'social', 'clubSheet', 'pasture', 'seaSheet', 'oceanHub', 'gardenRoom', 'bazaarRoom', 'defense', 'sling', 'heist']) {
+  doc.querySelector('#manorRise').hidden = true
+  for (let id of ['mall', 'trade', 'journal', 'manorSheet', 'isleSheet', 'social', 'clubSheet', 'pasture', 'seaSheet', 'oceanHub', 'gardenRoom', 'bazaarRoom', 'defense', 'sling', 'heist']) {
     const panel = doc.querySelector('#' + id)
     panel.removeAttribute('open')
     panel.replaceChildren()

@@ -50,7 +50,9 @@ const totalCount = () => islandNames.reduce((sum, _, r) => sum + regionCount(r),
 const timesGrown = (r, n) => kinds.reduce((sum, _, k) => sum + visits(r, n, k), 0)
 function costLand() {
   const count = fieldsIn().length
-  return s.isle ? [0, 800, 2400, 6000][s.isle] + [0, 225, 575, 1450][s.isle] * count : 80 + (count - 4) * 55
+  if (!s.isle) return 80 + Math.max(0, count - 4) * 55
+  const fee = [0, 800, 2400, 6000][s.isle] + [0, 225, 575, 1450][s.isle] * count
+  return manor.level() >= 20 ? Math.round(fee * .9) : fee
 }
 function conditions(r) {
   const land = ['land', labelOf('累计开垦', 'Fields owned'), s.land, [0, 10, 22, 38][r]]
@@ -127,7 +129,7 @@ function recipeFor(r, n, k) {
   const own = Array.from({ length: 6 }, (_, q) => visits(r, n, q) > 0)
   const rank = k === 5 ? 5 : k === 4 ? 4 : 0
   const used = k === 5 ? 12 : k === 4 ? 6 : 0
-  const pollen = [1, 1, 2, 3, 5, 8][k]
+  const pollen = [1, 1, 2, 3, 5, 8][k] - (k >= 4 && manor.level() >= 40 ? 2 : 0)
   const timber = k >= 4 ? (k === 4 ? 2 : 3) : 0,
     bricks = k === 5 ? 2 : 0
   const row = fieldsIn(r)

@@ -52,6 +52,18 @@ function checkProgress(progress, farm, rules) {
   match(progress, farm, ['start', 'land', 'pet', 'bag', 'mat', 'charge', 'order', 'zones'])
   match(progress.journal, farm.journal, ['planted', 'claims', 'day', 'total'])
   match(progress.mutations, farm.mutations, ['entries', 'trialUsed'])
+  if (progress.manor !== undefined) {
+    // Only the sky is cosmetic. XP, rank, refunds and payouts come from replay.
+    const { aurora, ...submitted } = progress.manor || {}
+    const { aurora: unused, ...expected } = farm.manor
+    check(isDeepStrictEqual(submitted, expected))
+    check(aurora === undefined || aurora === false || (aurora === true && rules.manor.level() === 100))
+  } else {
+    check(!farm.manor.resetUsed && farm.manor.claimed === 1 && !farm.manor.fruit &&
+      rules.manor.points() === rules.manor.level() - 1)
+  }
+  check((progress.barn?.feedCredit ?? 0) === (farm.barn.feedCredit ?? 0))
+  check(isDeepStrictEqual(progress.barn?.yieldCredit ?? [0, 0], farm.barn.yieldCredit ?? [0, 0]))
 
   const designs = progress.garden?.unlocked ?? []
   check(Array.isArray(designs) && designs.every(id => typeof id === 'string'))

@@ -33,7 +33,7 @@ let tab = -1,
   friendVisit = 0
 const works = () => P.pot && gameTime() >= P.pot.end
 const stampTotal = () => P.jobs.reduce((a, b) => a + b, 0)
-const travel = () => (P.owned[0] ? 1.15 : 1)
+const travel = () => (P.owned[0] ? 1.15 : 1) * (1 + manor.rank('plant') * .02)
 function stash(p) {
   P.store.push({
     id: P.serial++,
@@ -110,8 +110,8 @@ function acceptOrder(i) {
   let need = requirements(i),
     items = findGoods(need),
     ready = items.every(Boolean),
-    reward = [25, 110, 210, 90, 180][i] + (P.owned[1] ? 80 : 0),
-    marks = [1, 3, 5, 2, 4][i]
+    reward = manor.bonus([25, 110, 210, 90, 180][i]) + (P.owned[1] ? 80 : 0),
+    marks = [1, 3, 5, 2, 4][i] + Number(manor.level() >= 15)
   return { need, items, ready, reward, marks, total: items.reduce((sum, q) => sum + (q?.v || 0), reward) }
 }
 function portBadge() {

@@ -247,6 +247,30 @@ test('mutated crops keep their value and effects through sale, withdrawal and ja
   assert.deepEqual((await trade(a)).offers, [])
 })
 
+test('manor prices coexist with pre-update crops and jars made across the update', async t => {
+  const { joinFarm, trade } = await start(t)
+  const key = await token()
+  const goods = [
+    { ...crop, v: 656 },
+    { ...crop, mods: [], v: 656 },
+    { ...crop, mods: [3], v: 984 }, // Frost at ×2 is worth the same as a plain ×3 melon.
+    { ...crop, mods: [3], mutation: 0, v: 1230 },
+    { n: 2, v: 1300, mass: 1, region: 2, k: 2, mods: [] },
+    { n: 1, v: 2700, mass: 0.96, region: 0, k: 3, mods: [], mutation: 0 },
+    { n: 4, v: 31000, mass: 1, region: 0, k: 4, mods: [] },
+    { n: 5, v: 2046000, mass: 1.55, region: 3, k: 5, mods: [2, 3, 4, 5], mutation: 5 },
+    // Old Cosmic grapes worth 5,231,250 plus a new 5.72 kg Giant starfruit worth 10,067.
+    { n: 8, special: true, v: 9434371 },
+  ]
+  await joinFarm(key, 'A', goods)
+  for (const good of goods) {
+    const posted = await trade(key, listing(good))
+    assert.equal(posted.receipt.ok, true, JSON.stringify(good))
+    const cancelled = await trade(key, order('cancel', { id: posted.receipt.id }))
+    assert.deepEqual(cancelled.receipt.good, good)
+  }
+})
+
 test('untrusted metadata, impossible values, bogus prices and malformed requests are rejected', async t => {
   const { joinFarm, trade, invalid } = await start(t)
   const key = await token()
@@ -256,7 +280,8 @@ test('untrusted metadata, impossible values, bogus prices and malformed requests
     { ...crop, n: -1 }, { ...crop, k: 6 }, { ...crop, v: 0 }, { ...crop, v: 99999 },
     { ...crop, mass: '3.28' }, { ...crop, mass: 3.28001 }, { ...crop, mass: 6.21 },
     { ...crop, mods: [2, 2], v: 1968 }, { ...crop, mods: [1], v: 1476 },
-    { ...crop, mods: [6] }, { ...crop, mods: 'rain' }, { ...crop, mods: [3] },
+    { ...crop, mods: [6] }, { ...crop, mods: 'rain' }, { ...crop, mods: [3], v: 656 },
+    { ...crop, mods: [], v: 820 }, { ...crop, mods: [3], mutation: 0, v: 1231 },
     { n: 10, v: 10000 }, { n: 12, v: 43 }, { n: 12, v: 42, k: 0 }, { n: 16, v: 1 },
     { n: 6, v: 1 }, { n: 8, v: 90000000 }, { n: 9, v: 388, special: 'yes' },
     { n: 9, v: 323, special: false, name: 'x' }, { n: 3, v: 450 },

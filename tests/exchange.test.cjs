@@ -204,6 +204,8 @@ test('practice buying, reselling, simulating a sale and collecting stay in a sep
   const practice = api.createPracticeMarket()
   const original = copy(practice.wallet)
   const offer = practice.read().offers[0]
+  assert.equal(offer.good.v, Math.round(150 * 15 * 0.96 * 1.25))
+  assert.equal(practice.read().offers.find(row => row.good.k === 1).good.v, Math.round(100 * 2 * 3.28))
   practice.trade('buy', { id: offer.id })
   assert.equal(practice.wallet.cash, original.cash - offer.price)
   const posted = practice.trade('post', { id: practice.wallet.store.at(-1).id, price: 500 })

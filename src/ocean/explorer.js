@@ -96,14 +96,14 @@ function createOceanHub(fishery, { name, commit, release }) {
   }
   function dive() {
     const d = log.dive, report = log.report
-    const cost = game.prices[log.airLevel]
+    const cost = game.prices[log.airLevel], air = game.airBonus(), reward = game.clearBonus()
     const meta = d ? `<div class="hubLine diveStats"><b id="diveDepth"></b>
       <span>${art('pearl',24)}<b id="divePearl"></b> ${art('chest',24)}<b id="diveChest"></b></span></div>
       <div class="diveAir"><span>O₂</span><progress id="airbar" max="${d.maxAir}" value="${d.air}"></progress><b id="airNum"></b></div>` :
       `<div class="hubLine"><b>${t('最深纪录','Best depth')} · ${log.best} m</b><small>${t('目标 240 米','Goal 240 m')}</small></div>`
     const pic = `<div class="hubPicture"><canvas width="360" height="260" id="diveView"></canvas>
       ${d && !running?`<div class="divePause">${button('resume',t('继续下潜','Resume dive'),'go')}</div>`:''}
-      ${!d?`<span>${t('氧气','Air')} · ${game.capacity()} s</span>`:''}</div>`
+      ${!d?`<span>${t('氧气','Air')} · ${game.capacity()} s${air ? t(`（含探险 +${air} 秒）`,` (incl. +${air}s from Exploration)`) : ''}</span>`:''}</div>`
     if (d) return meta+pic+`<div class="hubPair diveKeys">
       ${button('left','◀ '+t('左移','Left'),'go',!running)}
       ${button(running?'pause':'resume',running?t('暂停','Pause'):t('继续','Resume'))}
@@ -121,7 +121,7 @@ function createOceanHub(fishery, { name, commit, release }) {
       <div class="hubLine airUpgrade"><b>${t('氧气瓶','Air tank')} Lv.${log.airLevel+1}</b>
         ${cost ? button('upgrade',t('升级 +3 秒 · ','+3s · ')+cost+t(' 珍珠',' pearls'),'',log.pearls<cost) : '<b>'+t('已满级','Max level')+'</b>'}</div>
       ${button('launch',t('开始下潜','Start dive'),'go')}
-      <small class="diveNote">${t('点按水域左右移动，补氧并避开水母。抵达海底额外获得 4 颗珍珠。','Tap to steer. Collect air and dodge jellies. Earn 4 bonus pearls at 240 m.')}</small>`
+      <small class="diveNote">${t(`点按水域左右移动，补氧并避开水母。抵达海底额外获得 ${reward} 颗珍珠。`,`Tap to steer. Collect air and dodge jellies. Earn ${reward} bonus pearls at 240 m.`)}</small>`
   }
   function draw(ms,time) {
     if (!box.open) return

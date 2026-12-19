@@ -75,13 +75,67 @@ test('an existing farm keeps its stored scores and balances but can never choose
 function harvest() {
   const command = starter()
   command.actions.push([now, 'harvest', 5, false])
-  command.progress.cash += 1230
-  command.progress.records.push({ name: '日焰巨型西瓜', w: 3.28, n: 0, k: 1, region: 0, v: 1230, mutation: 0 })
+  command.progress.cash += 820
+  command.progress.records.push({ name: '日焰巨型西瓜', w: 3.28, n: 0, k: 1, region: 0, v: 820, mutation: 0 })
   command.progress.book['0-1'] = 1
   command.profile.best = { w: 3.28, n: 0, k: 1, r: 0 }
   command.profile.album[0] = 1
   return command
 }
+
+test('manor progression is replayed before spending points, including in a single save', () => {
+  const state = baseline(null, null, now)
+  const command = harvest()
+  const m = command.progress.manor = structuredClone(state.farm.manor)
+  command.actions.push([now, 'skill', 'plant'])
+  m.xp = 39
+  m.level = 2
+  m.skills.plant = 1
+  verify(state, command, now)
+  assert.deepEqual(state.farm.manor, m)
+  const attempt = (...actions) => verify(structuredClone(state), { ...command, actions }, now)
+  assert.throws(() => attempt([now, 'skill', 'research']), /unverified/)
+  assert.throws(() => attempt([now, 'manorRewards']), /unverified/)
+  m.skills.plant = 0
+  m.resetUsed = true
+  command.actions = [[now, 'resetSkills', 0]]
+  verify(state, command, now)
+  m.skills.research = 1
+  command.actions = [[now, 'skill', 'research']]
+  verify(state, command, now)
+  assert.throws(() => attempt([now, 'resetSkills', 0]), /unverified/)
+  command.progress.cash -= 200
+  m.skills.research = 0
+  command.actions = [[now, 'resetSkills', 200]]
+  verify(state, command, now)
+  assert.equal(state.farm.cash, 780)
+})
+
+test('the server grants manor supplies once and rejects fabricated XP and skill credits', () => {
+  const command = starter()
+  command.progress.journal.planted = 70
+  const state = baseline(command.progress, null, now)
+  const m = command.progress.manor = structuredClone(state.farm.manor)
+  assert.equal(m.level, 5)
+  m.claimed = 5
+  command.actions = [[now, 'manorRewards']]
+  verify(state, command, now)
+  assert.equal(state.farm.barn.feed, 18)
+  assert.throws(() => verify(structuredClone(state), command, now), /unverified/)
+  command.actions = []
+  for (const change of [
+    p => { p.manor.xp += 100 },
+    p => { p.manor.skills.explore++ },
+    p => { p.manor.fruit = 99 },
+    p => { p.manor.aurora = true },
+    p => { p.barn = { feedCredit: 99 } },
+    p => { p.barn = { yieldCredit: [99, 99] } },
+  ]) {
+    const fake = structuredClone(command)
+    change(fake.progress)
+    assert.throws(() => verify(structuredClone(state), fake, now), /unverified/)
+  }
+})
 
 test('backdating inputs after a long absence cannot generate hours of production or daily gifts', () => {
   const later = now + 7 * 86400000
@@ -118,7 +172,7 @@ test('a harvest awaiting confirmation overnight retains its payout and album cre
   pending.progress.club.season.xp = 8
   const tomorrow = now + 86400000
   const verified = verify(state, pending, tomorrow)
-  assert.equal(state.farm.cash, 1390)
+  assert.equal(state.farm.cash, 980)
   assert.deepEqual(verified.album, [1, 0, 0, 0])
 })
 

@@ -51,6 +51,11 @@ function ranchManual() {
   )
   $('body').insertAdjacentHTML('beforeend', '<article data-intl-ignore>' +
     labelOf('<b>游园会与点心</b><br>每轮进食后可以摸摸加速，或用 1 块点心换双份产物。游园会翻牌配对能赢点心和四叶草。用四叶草领养伙伴，带它出门，每收取 4 份蛋奶就能收到一次回礼。', '<b>Ranch Fair & treats</b><br>After feeding, either pet for speed or spend 1 treat to double this yield. Match pairs at the fair for treats and clovers. Adopt a pal with clovers and bring it along for a gift every 4 products.') + '</article>')
+  const rank = ranchRank(), feed = ranchCredit(barn.feedCredit)
+  const [egg, milk] = [0, 1].map(type => ranchCredit(barn.yieldCredit?.[type]))
+  $('body').insertAdjacentHTML('beforeend', '<article data-intl-ignore>' +
+    labelOf(`<b>养殖技能 · Lv.${rank}</b><br>在庄园升级养殖技能，收蛋、挤奶或喂食就能累积奖励。每份增加 1% × 技能等级，点心双份都算。对应进度满 100% 时多收 1 份产物或返还 1 份饲料。<br>鸡蛋 ${egg}% · 牛奶 ${milk}% · 饲料 ${feed}%`,
+      `<b>Ranch skill · Lv.${rank}</b><br>Each Ranch rank adds 1% to the matching meter per product collected or feed spent. At 100%, gain one extra product or get one feed back. Both items from treats count.<br>Eggs ${egg}% · Milk ${milk}% · Feed ${feed}%`) + '</article>')
   ranchDrawIcons($('body'))
 }
 function ranchSwitch(show, change = true, town = false, ocean = false) {
@@ -178,8 +183,10 @@ function penUI() {
       labelOf('点心翻倍', 'Treat ×2') : labelOf('赢点心', 'Win treats')
     extra.title = main.disabled ? '' : labelOf('用 1 块点心让本轮产量翻倍，不能同时摸摸。', '1 treat doubles this yield instead of petting.')
   } else {
-    $('animalInfo').textContent = a.treat ?
-      labelOf(goods[type] + ' ×2 · 价值 ' + yieldPrice(spot) * 2 + ' 金币', (type ? 'Milk' : 'Egg') + ' ×2 · ' + yieldPrice(spot) * 2 + ' coins') :
+    const {count, bonus} = barnYield(spot), price = yieldPrice(spot) * count
+    $('animalInfo').textContent = count > 1 ?
+      labelOf(goods[type] + ' ×' + count + ' · 价值 ' + price + ' 金币', (type ? 'Milk' : 'Egg') + ' ×' + count + ' · ' + price + ' coins') +
+        (bonus ? labelOf('（含技能 +1）', ' (incl. +1)') : '') :
       goods[type] + '准备好了 · 价值 ' + yieldPrice(spot) + ' 金币'
     main.textContent = (type ? '挤奶' : '收蛋') + '入库'
     extra.textContent = '出售'

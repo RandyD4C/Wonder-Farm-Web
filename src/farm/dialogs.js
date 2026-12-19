@@ -93,6 +93,9 @@ $('climate').onclick = () =>
 $('help').onclick = () =>
   modal(
     '风铃岛手册',
+    '<article data-intl-ignore><b>' + labelOf('庄园等级', 'Farm level') + '</b><br>' +
+      labelOf('点击左上角的等级徽章，查看经验来源、领取等级奖励或分配技能点。每升一级获得 1 点，四岛共享，换季保留。',
+        'Tap the level badge at the top left to see XP sources, collect rewards and spend skill points. Each level grants one point. Progress spans all islands and seasons.') + '</article>' +
     '<article><b>' + labelOf('终极变异图鉴', 'Ultimate album') + '</b><br>' +
       labelOf(
         '点「图鉴」里的「终极图鉴」，选岛屿和作物，就能查看品质与变异的 36 种组合。收获时出售或入库都能点亮格子，买来的果实不计入。每格分别记录最重和最高价值。',
@@ -100,8 +103,8 @@ $('help').onclick = () =>
       ) + '</article>' +
     '<article><b>变异温室</b><br>' +
       labelOf(
-        '成熟时有 8% 概率变异，浇水后为 16%。变异种类取决于成熟时的天气。点「变异」可用同类花粉锁定一种变异，首次免花粉。变异与品质、天气属性可以叠加。收获同种作物的六种变异，获得一粒杂交种子。',
-        'Crops have an 8% chance to mutate when ripe, or 16% if watered. The weather at ripening sets the type. In the Lab, use matching pollen to guarantee a mutation. The first treatment is free. Mutations stack with quality and weather traits. Collect all six on one fruit for a hybrid seed.',
+        '自然变异基础概率为 8%，浇水后为 16%，研究技能可提高概率。变异种类取决于成熟时的天气。点「变异」可用同类花粉锁定一种变异，首次免花粉。变异与品质、天气属性可以叠加。收获同种作物的六种变异，获得一粒杂交种子。',
+        'The base mutation chance is 8%, or 16% if watered. Research increases it. The weather at ripening sets the type. In the Lab, use matching pollen to guarantee a mutation. The first treatment is free. Mutations stack with quality and weather traits. Collect all six on one fruit for a hybrid seed.',
       ) + '</article>' +
     '<article><b>云海群岛</b><br>点击岛名查看四座岛的开岛条件。每岛 16 块田，各岛同时生长，浇水与许愿只作用于当前岛。各岛同一格的种子和花粉通用，果实可代替原岛同类原料。点图鉴格子查看定向培育配方。</article><article><b>经营你的岛</b><br>开垦后会自动选中新田。选好种子，点「播种」优先使用库存。没有库存时，点「买种并播种」只买一粒并立即种下。想先囤种，点种子袋下方的「买入 1 粒」。两种买法共用半价次数。</article><article><b>照顾田地</b><br>选中田块可浇水或收获。成熟后不会枯萎。点击「田块」可以选中被挡住的作物。</article><article><b>云港商行</b><br>选择成熟作物，点击「收进仓库」保留货物，仍能获得花粉、图鉴与风铃能量。点击白兔热气球打开商行。交付或加工会优先消耗同类中价值最低的货物。用邮票解锁装饰和永久加成。熬酱时可挑战精准关火，离线也能自然出锅。</article><article><b>天气与品质</b><br>每 45 秒换天气，每 90 秒切换昼夜与商店特价。以下概率适用于风铃岛自然生长。新岛的黄金和星空要在图鉴中首次培育，解锁前随机到该品质会转为彩虹。定向培育时许愿只催熟，不改品质。特殊天气中每株生长中的作物每阶段有 32% 机会附加属性，每种加价 50%。流星雨中成熟还会额外判定 6% 星空品质。</article><article>售价由基础售价、重量、品质、天气属性和变异决定。巨型的重量是普通的 4 倍。<br>' +
       kinds.map((k, i) => k + '　' + [65, 20, 10, 4, 0.9, 0.1][i] + '%　售价 ×' + mult[i]).join('<br>') +

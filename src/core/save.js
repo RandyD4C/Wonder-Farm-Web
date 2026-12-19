@@ -115,6 +115,8 @@ function save() {
     $('save').textContent = '其他页面已更新存档，请刷新'
     return
   }
+  // Protect XP from older tabs, including on their pagehide autosave.
+  if (manor.sync()) bookState.revision++
   try {
     persistFarm(s)
     canStore = true

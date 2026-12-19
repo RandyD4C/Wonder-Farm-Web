@@ -15,6 +15,7 @@ queueMicrotask(gardenStudio.land)
 queueMicrotask(playerBazaar.land)
 queueMicrotask(greenhouse.land)
 queueMicrotask(ultimateAlbum.land)
+queueMicrotask(manorPanel.land)
 queueMicrotask(farmCheckout.landing)
 if (transferred) note('庄园已接回，点击「小镇」开启第一趟运输。', 3700)
 setInterval(() => {
@@ -64,6 +65,7 @@ function frame(ms) {
   if (journey.home() && ms - last < (reduce ? 52 : 30)) return
   last = ms
   journey.frame(sceneClock(ms), ms)
+  manorPanel.paint(ms)
   paintIsles(ms)
   clubPanel.paint(ms)
   pastureUI.paint(ms)

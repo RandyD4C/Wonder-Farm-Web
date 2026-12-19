@@ -11,6 +11,24 @@ Wonder Farm is a pixel-art farming game set on four floating islands. Grow crops
 - Compare the weight of your biggest harvest and your album progress with friends. Choose a nickname and an animal portrait in **Ranks** or **Pals**.
 - Defend Cloud Town in turn-based UFO battles. A win earns 450 coins.
 
+## Farm level and skills
+
+Open the level badge at the top left of any map or go to `#manor`. The new farm starts with four plots. Selling or storing the starter Sunflare Giant Melon earns the first skill point. Its 820-coin value reflects the new quality multipliers of 1, 2, 5, 15, 50 and 200. Adopting Milo for automatic watering costs 3,500 coins.
+
+**XP guide** shows how much each activity has contributed. Planting, harvesting, clearing plots, finding new album entries, collecting animal and town products, completing deliveries and exploring the ocean all count. Existing saves receive credit from recorded progress. The original six plots on older farms, unlocked features, adopted cats, ripe crops, stored goods and previously mixed jars retain their state. Restart an existing Node server after updating to accept listings under both price schedules.
+
+Farm levels last across seasons and are shared by all islands. Level 100 allows 99 points across five branches with 20 ranks each. Preview the next rank before spending a point. The first full reset is free. Further resets cost 200 coins per spent point.
+
+| Branch | Effect per rank |
+| --- | --- |
+| Growing | 2% faster growth and 1% toward an extra fruit per harvest. Every full meter stores an ordinary 1 kg fruit of the same species without additional album or harvest credit. |
+| Research | 0.5 percentage points more natural mutations. Every 10 ranks reduces Lab pollen cost by one, with a minimum of one after the free first treatment. |
+| Ranch | 1% toward an extra egg, milk or refunded feed per unit. Each meter pays out separately at 100%. |
+| Trade | 4% more base port and residential order bonuses and 3 extra coins per train item. The goods retain their original value. |
+| Exploring | 3% higher relative weight for rare or better fish and one extra second of dive air every four ranks. |
+
+Collect earned supplies together under **Rewards**. Titles and perks activate automatically. Level 15 adds one stamp per port order. Level 20 saves 10% on clearing outer-island plots. Level 30 adds two pearls for reaching 240 m. Level 40 saves two pollen on Golden and Cosmic quality recipes. Level 50 unlocks the Star Castle in the garden editor. At level 100, enable Aurora Bloom under **Rewards** to change the farm sky and postcards.
+
 ## Map controls
 
 Drag to pan in Farm, Ranch, or Town. Pinch, scroll the mouse wheel, or use **+** and **−** to zoom. This browser remembers your zoom and position separately for each map. The diamond button resets the current view. On mobile, Farm and Ranch start zoomed in to fit all plots or pens.
@@ -21,7 +39,7 @@ On mobile, tap a plot, animal, or building to see its actions. Swipe up on the c
 
 Open **Lab** in Farm or go to `#mutations`. Choose a growing crop or plant one seed from your bag in an empty plot. Preview all six mutations, then confirm to guarantee one when your crop ripens. Your first treatment costs no pollen. Later treatments use pollen from the same crop slot. Matching the current weather saves one pollen. A treatment cannot be changed once applied.
 
-Untreated crops have an 8% chance of mutating at ripening, increasing to 16% after watering. The weather at that moment determines the mutation, including while away. A wish ripens a crop immediately and respects both its quality recipe and its chosen mutation.
+Before Research bonuses, untreated crops have an 8% chance of mutating at ripening, increasing to 16% after watering. The weather at that moment determines the mutation, including while away. A wish ripens a crop immediately and respects both its quality recipe and its chosen mutation.
 
 | Weather | Mutation | Sale value | Pollen cost before discount |
 | --- | --- | --- | --- |
