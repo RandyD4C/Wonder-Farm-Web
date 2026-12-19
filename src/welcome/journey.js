@@ -13,111 +13,7 @@ const journey = (() => {
   const scene = () => (sailing ? 'ocean' : inTown ? 'town' : grazing ? 'ranch' : 'farm')
   const zoneName = (id) =>
     ({ farm: tr('种植园', 'Farm'), ranch: tr('牧场', 'Ranch'), town: tr('小镇', 'Town'), ocean: tr('海洋', 'Ocean') })[id]
-  const week = [
-    ['coin', 120],
-    ['fruit1', 3],
-    ['hay', 8],
-    ['gems', 10],
-    ['fruit4', 3],
-    ['wood', 6],
-    ['gems', 60],
-  ]
-  const items = {
-    coin: ['金币', 'Coins'],
-    fruit1: ['草莓种子', 'Berry seeds'],
-    fruit4: ['蜜桃种子', 'Peach seeds'],
-    hay: ['饲料', 'Feed'],
-    gems: ['钻石', 'Gems'],
-    wood: ['木材', 'Wood'],
-    fruit3: ['葡萄种子', 'Grape seeds'],
-    brick: ['砖块', 'Bricks'],
-  }
-  const quests = [
-    [
-      'crop',
-      'fruit0',
-      '收获 1 株作物',
-      'Harvest a crop',
-      '出售或入库都算',
-      'Sell it or store it',
-      1,
-      () => Math.max(P.harvests || 0, s.records.length),
-      ['coin', 80],
-    ],
-    [
-      'sow',
-      'fruit1',
-      '在空地播种 2 次',
-      'Plant two seeds',
-      '选块空地，种下喜欢的作物',
-      'Choose an empty field',
-      2,
-      () => j.planted,
-      ['fruit3', 2],
-    ],
-    [
-      'land',
-      'spade',
-      '拥有 7 块田地',
-      'Own seven fields',
-      '选一片草地并开垦',
-      'Clear a new field',
-      7,
-      () => s.land,
-      ['hay', 6],
-    ],
-    [
-      'barn',
-      'egg',
-      '收取 2 份牧场产品',
-      'Collect two animal goods',
-      '鸡蛋和牛奶都算',
-      'Eggs and milk both count',
-      2,
-      () => barn.counts[0] + barn.counts[1],
-      ['coin', 150],
-    ],
-    [
-      'mill',
-      'wheat',
-      '小镇生产入库 1 次',
-      'Store a town product',
-      '从成熟的麦田开始',
-      'Start with ripe wheat',
-      1,
-      () => T.collected || 0,
-      ['brick', 3],
-    ],
-    [
-      'rail',
-      'engine',
-      '完成 1 趟货运',
-      'Complete a train trip',
-      '发车并在返程后卸货',
-      'Send and unload the train',
-      1,
-      () => T.trips || 0,
-      ['gems', 15],
-    ],
-  ].map(([id, art, cn, en, hint, tip, target, progress, prize]) => ({
-    id,
-    art,
-    cn,
-    en,
-    hint,
-    tip,
-    target,
-    progress,
-    prize,
-  }))
-  const count = () => quests.filter((q) => j.claims[q.id]).length
-  const ready = (q) => q.progress() >= q.target && !j.claims[q.id]
-  const available = () => quests.filter(ready).length + Number(count() === quests.length && !j.claims.grad)
-  function today() {
-    let d = new Date()
-    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()
-  }
-  const eligible = () => j.day < today()
+  const { week, items, quests, count, ready, available, today, eligible } = journeyRewards
   function tile(id, css = '') {
     let n = id.startsWith('fruit') ? 46 : ['wheat', 'wood', 'brick', 'engine'].includes(id) ? 36 : 32
     let [w, h] = id === 'mascot' ? [114, 102] : id === 'gems' ? [94, 62] : id === 'crest' ? [60, 32] : [n, n]
@@ -180,7 +76,7 @@ const journey = (() => {
       return
     }
     x.innerHTML = j.started
-      ? `<span>${tr('上次', 'Last')} · ${zoneName(j.scene)}</span><em></em>${tile('spade')}${s.land}/64<em></em>${tile('coin')}${num(s.cash)}`
+      ? `<span>${tr('上次', 'Last')} · ${zoneName(j.scene)}</span><em></em>${tile('spade')}${s.land}/64<em></em>${tile('coin')}${walletBalance('cash')}`
       : cloudFarm ? tr('进度自动同步到账号', 'Progress syncs to your account') : tr('进度自动保存在本机', 'Saved on this device')
     paintTiles(x)
   }
@@ -229,13 +125,6 @@ const journey = (() => {
   }
   function gift([k, n]) {
     return `<span class="bonusLine">${tile(k)}<b>+${n}</b> <small>${liveName(k)}</small></span>`
-  }
-  function give([k, n], source) {
-    if (k === 'coin') s.cash += n
-    else if (k === 'hay') barn.feed += n
-    else if (k.startsWith('fruit')) s.bag[+k.slice(5)] += n
-    else if (k === 'gems') market.earn(n, source)
-    else T[k] += n
   }
   function calendarBody() {
     const open = eligible(),
@@ -287,7 +176,7 @@ const journey = (() => {
     const isDay = name === 'daily'
     journal.setAttribute('lang', lang ? 'en' : 'zh-CN')
     journal.innerHTML = `<div class="journalHeading">${tile(isDay ? 'daily' : 'quests')}<h2 id="journalTitle">${isDay ? tr('每日签到', 'Daily gifts') : tr('新手任务', 'Starter quests')}</h2>
- <div class="journalMoney">${tile('coin')}${num(s.cash)}</div>
+ <div class="journalMoney">${tile('coin')}${walletBalance('cash')}</div>
  <button class="journalX" data-do="close" aria-label="${tr('关闭', 'Close')}">×</button></div>
  <div id="journalScroll">${isDay ? calendarBody() : questBody()}</div>
  <div class="bookFooter"><span role="status" id="bookMsg" class="${message ? 'noted' : ''}">${message || (isDay ? tr('奖励会直接存入你的庄园', 'Gifts go straight to your farm') : tr('任务可按任意顺序完成', 'Complete these in any order'))}</span>
@@ -304,25 +193,10 @@ const journey = (() => {
       $('bookMsg').textContent = tr('其他页面已领取，请刷新游戏。', 'Refresh to sync with your other tab.')
       return
     }
-    let prize
-    if (kind === 'check') {
-      if (!eligible() || pane !== 'daily') return
-      prize = week[j.total % 7]
-      j.total++
-      j.day = today()
-      farmClub.gain(40)
-    } else if (kind === 'grad') {
-      if (pane !== 'quests' || j.claims.grad || count() !== quests.length) return
-      j.claims.grad = true
-      prize = ['gems', 45]
-    } else {
-      let q = quests.find((x) => x.id === id)
-      if (!q || !ready(q) || pane !== 'quests') return
-      j.claims[id] = true
-      prize = q.prize
-    }
-    j.revision++
-    give(prize, kind === 'check' ? 'daily' : 'quest')
+    if (pane !== (kind === 'check' ? 'daily' : 'quests')) return
+    const prize = journeyRewards.collect(kind === 'check' ? 'daily' : kind === 'grad' ? 'grad' : id)
+    if (!prize) return
+
     refresh()
     chime([523, 659, 784, 1047, 1319])
     badges()

@@ -73,7 +73,7 @@ const gardenStudio = (() => {
     const {draft,from,plan,chain}=state, moving=from!==null
     const group=[tr('花木小径','Garden'),tr('庭院水景','Patio'),tr('特色建筑','Special')]
     $('gardenCount').textContent = isleName(s.isle)+' · '+tr('已摆 ','Placed ')+layout().length
-    $('gardenBalance').textContent = num(s.cash)
+    $('gardenBalance').innerHTML = walletBalance('cash')
     $('gardenUndo').disabled = !model.canUndo()
     $('gardenRedo').disabled = !model.canRedo()
     $('gardenClear').disabled = !layout().length

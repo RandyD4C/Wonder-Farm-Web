@@ -44,6 +44,7 @@ function listWare() {
 function sellOne(id) {
   let q = P.store.find((o) => o.id === id)
   if (!q) return
+  globalThis.farmCloud?.record('sell', id)
   useGoods([q])
   s.cash += q.v
   ding(784)
@@ -82,7 +83,8 @@ function build(i) {
   if (P.owned[i]) P.show[i] = !P.show[i]
   else {
     if (P.stamps < charms[i][1]) return
-    advance(Date.now())
+    advance(gameTime())
+    globalThis.farmCloud?.record('charm', i)
     P.stamps -= charms[i][1]
     P.owned[i] = P.show[i] = true
   }
@@ -138,7 +140,7 @@ function portTick() {
     ding(988)
     return
   }
-  let left = P.pot.end - Date.now()
+  let left = P.pot.end - gameTime()
   $('heatLeft').textContent = Math.max(1, Math.ceil(left / 1000)) + ' 秒'
   $('simmer').style.width = Math.min(100, 100 - (left / (P.pot.end - P.pot.start)) * 100) + '%'
   if ($('needle')) $('needle').style.left = clockHand() * 100 + '%'
@@ -159,6 +161,7 @@ function drawPort(t, night) {
 function exchange(gift) {
   let price = gift === 0 ? 2 : 4
   if (P.stamps < price || (gift === 1 && s.charge === 5)) return
+  globalThis.farmCloud?.record('redeem', gift)
   P.stamps -= price
   if (gift === 0) s.bag[5]++
   else s.charge = 5

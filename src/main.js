@@ -17,9 +17,10 @@ queueMicrotask(greenhouse.land)
 queueMicrotask(ultimateAlbum.land)
 if (transferred) note('庄园已接回，点击「小镇」开启第一趟运输。', 3700)
 setInterval(() => {
+  if (cloudFarm?.paused) return
   let ready = s.plots.map((p) => p?.g === 1),
     old = s.stock
-  advance(Date.now())
+  advance(gameTime())
   stock()
   if (old !== s.stock) buttons()
   let newly = ix.filter((i) => !ready[i] && s.plots[i]?.g === 1)

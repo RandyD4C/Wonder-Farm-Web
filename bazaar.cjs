@@ -1,5 +1,4 @@
-// Validate sale goods independently of the private save. The game still
-// simulates harvesting and spending on the client.
+// Validate the public listing format in addition to the private inventory check.
 const { createHash, randomInt } = require('node:crypto')
 const { FieldValue } = require('firebase-admin/firestore')
 
@@ -86,6 +85,16 @@ function cleanGood(good) {
   return { ...crop, mods }
 }
 
+function validTarget(target) {
+  const { op, id, good, price } = target
+  if (op === 'post') {
+    return only(target, ['op', 'rid', 'good', 'price']) && priceOK(price) && !!cleanGood(good)
+  }
+  if (!['buy', 'cancel', 'claim'].includes(op) || !integer(id, 1, Number.MAX_SAFE_INTEGER)) return false
+  if (op === 'buy') return only(target, ['op', 'rid', 'id', 'price']) && priceOK(price)
+  return only(target, ['op', 'rid', 'id'])
+}
+
 // Key order may change after a client reload. Never persist arbitrary input.
 function fingerprint(target) {
   const intent = JSON.stringify(target, (_, v) => {
@@ -102,9 +111,9 @@ function openBazaar(db, ApiError) {
   async function settle(tx, me, target) {
     const { op, id, price } = target
     const now = Date.now()
+    if (!validTarget(target)) return { error: 'invalid' }
     if (op === 'post') {
       const good = cleanGood(target.good)
-      if (!only(target, ['op', 'rid', 'good', 'price']) || !good || !priceOK(price)) return { error: 'invalid' }
       const seller = players.doc(me)
       if ((await tx.get(seller)).get('open') >= 10) return { error: 'limit' }
 
@@ -120,10 +129,6 @@ function openBazaar(db, ApiError) {
       tx.update(seller, { open: FieldValue.increment(1) })
       return { id: newId }
     }
-
-    if (!['buy', 'cancel', 'claim'].includes(op) || !integer(id, 1, Number.MAX_SAFE_INTEGER) ||
-        !(op === 'buy' ? only(target, ['op', 'rid', 'id', 'price']) && priceOK(price) :
-          only(target, ['op', 'rid', 'id']))) return { error: 'invalid' }
 
     const ref = lots.doc(String(id))
     const row = (await tx.get(ref)).data()
@@ -220,4 +225,4 @@ function openBazaar(db, ApiError) {
   return { execute }
 }
 
-module.exports = { openBazaar, fingerprint }
+module.exports = { openBazaar, fingerprint, validTarget }

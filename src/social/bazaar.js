@@ -22,7 +22,8 @@ const playerBazaar = (() => {
   const htmlName = q=>text(exchangeName(q,bookState.language==='en'))
   const btn=(cmd,label,kind='',disabled=false)=>
     `<button type="button" data-bz="${cmd}" class="bzBtn ${kind}" ${disabled?'disabled':''}>${label}</button>`
-  const money=v=>`<span class="bzMoney"><i></i>${num(v)}</span>`
+  const withCoin = amount => `<span class="bzMoney"><i></i>${amount}</span>`
+  const money = value => withCoin(num(value))
   const pic=q=>`<span class="bzPic quality${q.k||0}">${goodPic(q)}</span>`
   const product=q=>q.n<6?'crop':q.n===10||q.n===11?'ranch':q.n>=12?'town':'jam'
   const categories=()=>({all:t('全部','All'),crop:t('作物','Crops'),ranch:t('蛋奶','Dairy'),jam:t('工坊','Kitchen'),town:t('小镇','Town')})
@@ -167,7 +168,7 @@ const playerBazaar = (() => {
     else content=({market,sell:stock,mine,history:historyList})[tab]()
     room.innerHTML=`<header class="bzHeader">
       <h2 id="bzTitle">${t('玩家交易市场','Player market')}</h2>
-      <div class="bzBalance">${money(cash())}</div>
+      <div class="bzBalance">${demo ? money(cash()) : withCoin(walletBalance('cash'))}</div>
       <button aria-label="${t('关闭','Close')}" data-bz="close">×</button>
     </header>
     ${detail?'':modeLine()}

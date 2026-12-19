@@ -31,7 +31,7 @@ let tab = -1,
   portPage = 0,
   readyPort = false,
   friendVisit = 0
-const works = () => P.pot && Date.now() >= P.pot.end
+const works = () => P.pot && gameTime() >= P.pot.end
 const stampTotal = () => P.jobs.reduce((a, b) => a + b, 0)
 const travel = () => (P.owned[0] ? 1.15 : 1)
 function stash(p) {
@@ -120,7 +120,7 @@ function portBadge() {
   let text = done
     ? '工坊出锅'
     : P.pot
-      ? '熬制 ' + Math.ceil((P.pot.end - Date.now()) / 1000) + 's'
+      ? '熬制 ' + Math.ceil((P.pot.end - gameTime()) / 1000) + 's'
       : '云港商行'
   readyPort = !!(readyJobs || done)
   $('airship').classList.toggle('ready', readyPort)
@@ -209,6 +209,7 @@ function useGoods(items) {
 function deliver(i) {
   let deal = acceptOrder(i)
   if (!deal.ready) return
+  globalThis.farmCloud?.record('order', i)
   useGoods(deal.items)
   P.stamps += deal.marks
   P.jobs[i]++

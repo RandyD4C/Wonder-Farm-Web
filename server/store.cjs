@@ -1,13 +1,31 @@
-const { randomBytes } = require('node:crypto')
+const { createHash, randomBytes } = require('node:crypto')
 const { promisify } = require('node:util')
 const { gzip, gunzip } = require('node:zlib')
-const { ApiError, cleanProfile } = require('./profile.cjs')
-const { openBazaar, fingerprint } = require('../bazaar.cjs')
+const { ApiError } = require('./profile.cjs')
+const { baseline, verify } = require('./authority.cjs')
+const { openBazaar, fingerprint, validTarget } = require('../bazaar.cjs')
 
 const compress = promisify(gzip)
 const decompress = promisify(gunzip)
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const boards = ['weight', 'album', 'bakery', 'ranch']
+
+async function pack(value) {
+  const data = await compress(JSON.stringify(value))
+  if (data.length > 1000000) throw new ApiError('limit', 413)
+  return data
+}
+
+async function unpack(data) {
+  return JSON.parse(await decompress(data))
+}
+
+function confirmation(state) {
+  return {
+    rolls: state.rolls,
+    wallet: { cash: state.farm.cash, gems: state.farm.market.gems },
+  }
+}
 
 function publicPlayer(doc) {
   const { cardId, visit, ...profile } = JSON.parse(doc.get('profile'))
@@ -30,15 +48,46 @@ function openStore(db) {
   const players = db.collection('players')
   const bazaar = openBazaar(db, ApiError)
 
-  async function load(farm) {
-    const doc = await farm.get()
-    if (!doc.exists) return { version: 0, progress: null }
+  // Keep the verifier separate from the downloadable farm. A legacy farm is
+  // imported once, from the transaction's stored snapshot, never the request.
+  async function readFarm(tx, farm, offset = 0) {
+    const proof = farm.collection('private').doc('authority')
+    const [doc, saved] = await tx.getAll(farm, proof)
+    const current = doc.data()
+    const version = current?.version ?? 0
+    if (saved.exists) {
+      if (saved.get('version') !== version) throw new ApiError('conflict', 409)
+      return { current, proof, state: await unpack(saved.get('data')) }
+    }
 
-    const { id, version, writeId, progress } = doc.data()
-    return { id, version, writeId, progress: JSON.parse(await decompress(progress)) }
+    const previous = current && (await tx.get(players.doc(current.id))).get('profile')
+    const progress = current && await unpack(current.progress)
+    const state = baseline(progress, previous && JSON.parse(previous), Date.now(), offset)
+    return { current, proof, state, fresh: true }
   }
 
-  async function save(farm, { version, writeId, progress, profile }) {
+  async function load(farm, offset = 0) {
+    if (!Number.isInteger(offset) || offset < -840 || offset > 720) throw new ApiError()
+    return db.runTransaction(async tx => {
+      const { current, proof, state, fresh } = await readFarm(tx, farm, offset)
+      const version = current?.version ?? 0
+      if (fresh) tx.create(proof, { version, data: await pack(state) })
+      const progress = current ? await unpack(current.progress) : null
+      if (progress && (state.farm.heist.bakery || state.farm.heist.ranch)) {
+        // A prior client could have a different personal best on each board.
+        progress.heist = state.farm.heist
+      }
+      return {
+        id: current?.id, version, writeId: current?.writeId,
+        progress,
+        clock: Math.max(state.last, Date.now()), offset: state.offset,
+        start: state.farm.start, ...confirmation(state),
+      }
+    })
+  }
+
+  async function save(farm, command) {
+    const { version, writeId, progress } = command
     if (!Number.isSafeInteger(version) || version < 0 ||
         typeof writeId !== 'string' || !/^[a-f0-9]{32}$/.test(writeId) ||
         !Number.isSafeInteger(progress?.cash) || progress.cash < 0 ||
@@ -49,12 +98,17 @@ function openStore(db) {
 
     // Farm grids and visit snapshots contain nested arrays, which Firestore
     // cannot store directly. Only the separate leaderboard fields are indexed.
-    const data = await compress(JSON.stringify(progress))
-    if (data.length > 1000000) throw new ApiError('limit', 413)
+    const data = await pack(progress)
+    const payload = createHash('sha256')
+      .update(JSON.stringify([version, command.profile, command.actions ?? [], progress]))
+      .digest('hex')
 
     return db.runTransaction(async tx => {
-      const current = (await tx.get(farm)).data()
-      if (current?.writeId === writeId) return { id: current.id, version: current.version }
+      const { current, proof, state } = await readFarm(tx, farm)
+      if (current?.writeId === writeId) {
+        if (current.payload !== payload) throw new ApiError('conflict', 409)
+        return { id: current.id, version: current.version, ...confirmation(state) }
+      }
       if (version !== (current?.version || 0)) throw new ApiError('conflict', 409)
 
       let id = current?.id
@@ -66,8 +120,6 @@ function openStore(db) {
 
       const player = players.doc(id)
       const previous = current && (await tx.get(player)).data()
-      const clean = cleanProfile(profile, previous && JSON.parse(previous.profile).heist)
-      const fields = scoreFields(clean)
 
       // A market reservation must survive a device switch until the server
       // has recorded the result of this exact request.
@@ -77,22 +129,31 @@ function openStore(db) {
         if (hold.me !== id || typeof hold.target?.rid !== 'string' || !/^[a-f0-9]{32}$/.test(hold.target.rid)) {
           throw new ApiError()
         }
+        if (!current?.pending && !validTarget(hold.target)) throw new ApiError()
         pending = { rid: hold.target.rid, intent: fingerprint(hold.target) }
       }
 
+      let receipt
       if (current?.pending && current.pending.intent !== pending?.intent) {
-        const receipt = await tx.get(player.collection('receipts').doc(current.pending.rid))
-        if (receipt.get('intent') !== current.pending.intent) throw new ApiError('exchange_open', 409)
+        const stored = await tx.get(player.collection('receipts').doc(current.pending.rid))
+        if (stored.get('intent') !== current.pending.intent || pending) throw new ApiError('exchange_open', 409)
+        receipt = stored.get('receipt')
+      }
+      if (pending && !current?.pending) {
+        const stored = await tx.get(player.collection('receipts').doc(pending.rid))
+        if (stored.exists) throw new ApiError('rid_conflict', 409)
       }
 
+      const fields = scoreFields(verify(state, command, Date.now(), receipt))
       if (!previous) {
         tx.create(player, { ...fields, contacts: {}, open: 0, sold: 0 })
       } else if (fields.profile !== previous.profile) {
         tx.update(player, fields)
       }
 
-      tx.set(farm, { id, version: version + 1, writeId, progress: data, pending })
-      return { id, version: version + 1 }
+      tx.set(proof, { version: version + 1, data: await pack(state) })
+      tx.set(farm, { id, version: version + 1, writeId, payload, progress: data, pending })
+      return { id, version: version + 1, ...confirmation(state) }
     })
   }
 
@@ -193,7 +254,7 @@ function openStore(db) {
   async function execute(uid, command) {
     const farm = farms.doc(uid)
     const { action, target } = command
-    if (action === 'load') return load(farm)
+    if (action === 'load') return load(farm, command.offset)
     if (action === 'save') return save(farm, command)
 
     const [owner] = await db.getAll(farm, { fieldMask: ['id', 'version'] })

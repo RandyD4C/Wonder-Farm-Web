@@ -48,6 +48,7 @@ function tShowOrders(msg = '') {
 function tDeliver(i) {
   let { item, bonus } = tRequest(i)
   if (!item) return tShowOrders()
+  globalThis.farmCloud?.record('townOrder', i)
   useGoods([item])
   T.jobs[i]++
   farmClub.gain(25)
@@ -130,6 +131,7 @@ function tDepart() {
   if (T.train || !$('cargoList')) return
   let { items, cash, n } = tManifest()
   if (!n || n > 3) return
+  globalThis.farmCloud?.record('depart', items.map(q => q.id))
   useGoods(items)
   let time = tNow()
   T.train = { start: time, end: time + 25000, cash, wood: n * 2, brick: n, count: n }
@@ -148,6 +150,7 @@ function tWatchTrain() {
 function tUnload() {
   let tr = T.train
   if (!tr || tr.end > tNow()) return
+  globalThis.farmCloud?.record('unload')
   s.cash += tr.cash
   T.wood += tr.wood
   T.brick += tr.brick

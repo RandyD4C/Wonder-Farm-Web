@@ -77,7 +77,7 @@ function sheet(title, body, back = '', stat = '') {
   paintIsles(performance.now())
 }
 function islandMap() {
-  advance(Date.now())
+  advance(gameTime())
   const cards = islandNames
     .map((_, r) => {
       const unlocked = s.zones[r],
@@ -279,7 +279,7 @@ function recipe(r, n, k, changed = false, mutation) {
   )
 }
 function sowRecipe(r, n, k, shown, mutation) {
-  advance(Date.now())
+  advance(gameTime())
   const x = recipeFor(r, n, k)
   if (!x.ok || x.need !== shown) return recipe(r, n, k, x.need !== shown, mutation)
   if (staleBook || olderJournal()) {

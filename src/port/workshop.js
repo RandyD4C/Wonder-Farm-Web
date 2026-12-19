@@ -60,7 +60,8 @@ function brew(j) {
   let [name, a, b, sec] = recipes[j],
     items = findGoods([a, b])
   if (!items.every(Boolean)) return
-  let t = Date.now()
+  let t = gameTime()
+  globalThis.farmCloud?.record('brew', j)
   P.pot = { id: P.serial++, name, n: j + 6, v: jamPrice(items), start: t, end: t + sec * 1000, tried: false }
   useGoods(items)
   refresh()
@@ -68,15 +69,16 @@ function brew(j) {
   port(1, '小火慢熬中，离开后也会继续。')
 }
 function clockHand() {
-  return 1 - Math.abs(((Date.now() - P.pot.start) % 2600) / 1300 - 1)
+  return 1 - Math.abs(((gameTime() - P.pot.start) % 2600) / 1300 - 1)
 }
 function heat() {
   if (!P.pot || P.pot.tried || works()) return
   let v = clockHand(),
     perfect = v >= 0.39 && v <= 0.61
+  globalThis.farmCloud?.record('heat')
   P.pot.tried = true
   if (perfect) {
-    P.pot.end = Date.now()
+    P.pot.end = gameTime()
     P.pot.v = Math.round(P.pot.v * 1.2)
     P.pot.name = '特酿' + P.pot.name
     chime([494, 659, 988])
@@ -87,6 +89,7 @@ function heat() {
 function bottle() {
   if (!works()) return
   let { id, name, n, v } = P.pot
+  globalThis.farmCloud?.record('bottle')
   P.store.push({ id, name, n, v })
   P.pot = null
   chime([523, 784])

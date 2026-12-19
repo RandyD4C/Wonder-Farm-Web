@@ -288,57 +288,7 @@ const market = (() => {
     c.restore()
   }
 
-  const goods = {
-    cat: {
-      name: '星披风猫',
-      slot: 'pet',
-      cost: 120,
-      color: 'lilac',
-      desc: '披着星星斗篷，坐在小云上朝你挥爪。',
-    },
-    sakura: {
-      name: '落樱缤纷',
-      slot: 'fx',
-      cost: 30,
-      color: 'pink',
-      desc: '粉色樱花随风飘落，给天空染一抹春色。',
-    },
-    panda: {
-      name: '竹叶熊猫',
-      slot: 'pet',
-      cost: 60,
-      color: 'green',
-      desc: '抱着新鲜竹叶，坐着云朵陪你逛庄园。',
-    },
-    glow: {
-      name: '祈愿天灯',
-      slot: 'fx',
-      cost: 90,
-      color: 'orange',
-      desc: '天边泛起晚霞，金红色的小灯缓缓升空。',
-    },
-    blue: {
-      name: '蓝蝶花舞',
-      slot: 'fx',
-      cost: 50,
-      color: 'aqua',
-      desc: '一群闪着蓝光的蝴蝶在岛上翩翩起舞。',
-    },
-    star: {
-      name: '星河流光',
-      slot: 'fx',
-      cost: 150,
-      color: 'purple',
-      desc: '大片星光点亮天空，流星拖着细细的光尾划过。',
-    },
-    chick: {
-      name: '金冠小鸡',
-      slot: 'pet',
-      cost: 0,
-      color: 'honey',
-      desc: '戴着小皇冠，扑扇着翅膀跟你一起巡游。',
-    },
-  }
+  const goods = outfits
   const packs = [
     { price: 6, base: 60, gift: 0, name: '一捧钻石' },
     { price: 18, base: 180, gift: 20, name: '旅行小袋' },
@@ -346,6 +296,8 @@ const market = (() => {
     { price: 68, base: 680, gift: 200, name: '星冠宝藏' },
   ]
   const sections = { shop: '精选装扮', owned: '我的装扮', topup: '模拟充值', ledger: '收支明细' }
+  const online = Boolean(globalThis.farmCloud)
+  if (online) delete sections.topup
   const wallet = (s.market ??= { gems: 0, owned: [], wear: { pet: '', fx: '' }, records: [] })
   const mall = $('mall'),
     trade = $('trade'),
@@ -364,9 +316,14 @@ const market = (() => {
   const diamonds = (tier) => `<canvas data-pack="${tier}" width="94" height="62" aria-hidden="true"></canvas>`
   const cross = (action, label) => `<button class="mallX" aria-label="${label}" data-m="${action}">×</button>`
   function updateDoor() {
-    const value = wallet.gems >= 100000 ? Math.floor(wallet.gems / 1000) / 10 + '万' : num(wallet.gems)
+    const gems = globalThis.farmCloud?.wallet.gems ?? wallet.gems
+    const value = gems >= 100000 ? Math.floor(gems / 1000) / 10 + '万' : num(gems)
     $('doorAmount').textContent = value
-    door.title = '云朵商城 · ' + num(wallet.gems) + ' 钻石'
+    door.title = '云朵商城 · ' + num(gems) + ' 钻石'
+    if (online && mall.open) {
+      const balance = mall.querySelector('.mallWallet')
+      balance?.setAttribute('aria-label', '余额 ' + num(gems) + ' 钻石')
+    }
   }
   function draw(t) {
     const eventPet = preview && goods[preview].slot === 'pet' ? '' : farmClub.worn('pet')
@@ -439,11 +396,7 @@ const market = (() => {
     }
   }
   function log(delta, type, i) {
-    wallet.gems += delta
-    const record = { at: Date.now(), type, i, delta, balance: wallet.gems }
-    if (type === 'topup' || type === 'first') record.currency = 'RM'
-    wallet.records.unshift(record)
-    wallet.records.length = Math.min(80, wallet.records.length)
+    recordGems(wallet, delta, type, i)
     updateDoor()
     save()
   }
@@ -488,6 +441,7 @@ const market = (() => {
  <span class="mallButton mint">模拟 RM ${price}</span></button>`
   }
   function emptyList(history) {
+    if (online && history) return '<div class="emptyShop">暂无收支记录</div>'
     return `<div class="emptyShop">${history ? diamonds(1) : product('panda')}<div><b>${history ? '暂无收支记录' : '还没有收藏的装扮'}</b>
  <p>${history ? '模拟充值和购买会记录在这里。' : '选一款喜欢的装扮，先上岛试一试。'}</p></div>
  <button class="mallButton mint" data-m="page:${history ? 'topup' : 'shop'}">${history ? '模拟充值' : '去挑选'}</button></div>`
@@ -518,7 +472,7 @@ const market = (() => {
    <div class="${incoming || earned ? 'income' : 'outgo'}"><b>${delta > 0 ? '+' : ''}${num(delta)} 钻石</b><small>余额 ${num(balance)}</small></div></div>`
       })
       .join('')
-    return `<div class="ledgerTitle"><span>当前余额　<b>${num(wallet.gems)} 钻石</b></span><small>仅记录最近 80 笔</small></div>${rows || emptyList(true)}`
+    return `<div class="ledgerTitle"><span>当前余额　<b>${walletBalance('gems')} 钻石</b></span><small>仅记录最近 80 笔</small></div>${rows || emptyList(true)}`
   }
   function contents() {
     if (tab === 'ledger') return ledger()
@@ -531,17 +485,19 @@ const market = (() => {
   }
   function page(dest, keep = false) {
     const pos = keep ? $('mallScroll')?.scrollTop || 0 : 0
-    tab = dest
+    tab = online && dest === 'topup' ? 'shop' : dest
     if (!keep) returnItem = ''
     const tabs = Object.entries(sections)
       .map(([id, title]) => `<button data-m="page:${id}" aria-pressed="${id === tab}">${title}</button>`)
       .join('')
     mall.innerHTML = `<div class="mallHead"><canvas data-stall="1" width="56" height="42" aria-hidden="true"></canvas><h2 id="mallName">云朵商城</h2>
-  <button class="mallWallet" data-m="page:topup" aria-label="余额 ${num(wallet.gems)} 钻石，模拟充值">${gem}<b>${num(wallet.gems)}</b><i>+</i></button>
+  ${online
+    ? `<button class="mallWallet" data-m="page:ledger" aria-label="余额 ${num(cloudFarm.wallet.gems)} 钻石">${gem}<b>${walletBalance('gems')}</b></button>`
+    : `<button class="mallWallet" data-m="page:topup" aria-label="余额 ${num(wallet.gems)} 钻石，模拟充值">${gem}<b>${num(wallet.gems)}</b><i>+</i></button>`}
   ${cross('close', '关闭商城')}</div>
   <nav class="mallTabs" aria-label="商城分类">${tabs}</nav>
   <div id="mallScroll">${contents()}</div>
-  <div class="mallFoot">${returnItem ? `<button data-m="item:${returnItem}">‹ 返回${goods[returnItem].name}</button>` : ''}${tab === 'topup' || tab === 'ledger' ? '本地模拟 · 不连接支付平台' : tab === 'owned' ? '点击装扮即可使用或卸下' : '点击商品预览 · 三个场景通用'}</div>`
+  <div class="mallFoot">${returnItem ? `<button data-m="item:${returnItem}">‹ 返回${goods[returnItem].name}</button>` : ''}${online && tab === 'ledger' ? '' : tab === 'topup' || tab === 'ledger' ? '本地模拟 · 不连接支付平台' : tab === 'owned' ? '点击装扮即可使用或卸下' : '点击商品预览 · 三个场景通用'}</div>`
     art(mall, sceneClock(performance.now()))
     clubPanel.paint(performance.now(), true)
     if (!mall.open) mall.showModal()
@@ -585,7 +541,7 @@ const market = (() => {
         (enough
           ? '　·　购买后剩 ' + num(wallet.gems - item.cost)
           : '　·　还差 ' + num(item.cost - wallet.gems) + ' 钻石')
-    let cta = mine ? (worn ? '卸下装扮' : '使用装扮') : enough ? '购买并使用' : '去模拟充值'
+    let cta = mine ? (worn ? '卸下装扮' : '使用装扮') : enough ? '购买并使用' : online ? labelOf('钻石不足', 'Not enough gems') : '去模拟充值'
     const action = mine ? 'wear' : enough ? 'buy' : 'fund'
     openTrade(
       '装扮预览',
@@ -593,16 +549,17 @@ const market = (() => {
  <span>${inTown ? '云海小镇' : grazing ? '云朵牧场' : '种植园'} · 实景预览</span></div>
  <div class="tradeProduct"><span class="mallFrame ${item.color}">${product(id)}</span><div><h3>${item.name} <small>${label(id)}</small></h3><p>${item.desc}</p></div></div>
  <div class="tradeMath">${mine ? '' : `<b>${gem}${item.cost}</b>`}${info}</div>
- <div class="tradeActions"><button class="mallButton" data-m="back">返回</button><button class="mallButton mint" data-m="${action}">${cta}</button></div>`,
+ <div class="tradeActions"><button class="mallButton" data-m="back">返回</button><button class="mallButton mint" data-m="${action}" ${online && action === 'fund' ? 'disabled' : ''}>${cta}</button></div>`,
     )
   }
-  function purchase(buy) {
+  async function purchase(buy) {
     if (staleBook || olderJournal()) return note(labelOf('存档已更新，请刷新。', 'Reload to sync your save.'))
     const id = preview
     if (!id || !trade.open) return
     let item = goods[id]
     if (buy) {
       if (has(id) || !item.cost || wallet.gems < item.cost) return
+      globalThis.farmCloud?.record('outfit', id)
       wallet.owned.push(id)
     } else if (!has(id)) return
     const equip = buy || !using(id)
@@ -611,6 +568,20 @@ const market = (() => {
     bookState.revision++
     if (buy) log(-item.cost, 'buy', id)
     else save()
+
+    if (buy && online) {
+      if (!canStore) return
+      try {
+        await cloudFarm.flush()
+      } catch {
+        back()
+        page(tab, true)
+        return
+      }
+
+      if (!trade.open || preview !== id) return
+    }
+
     returnItem = ''
     preview = ''
     page(tab === 'topup' ? 'owned' : tab, true)
@@ -624,6 +595,7 @@ const market = (() => {
     )
   }
   function askPack(i) {
+    if (online) return
     const { base, gift, price, name } = packs[i]
     pending = i
     preview = ''
@@ -640,6 +612,7 @@ const market = (() => {
     )
   }
   function completePack() {
+    if (online) return
     if (staleBook || olderJournal()) return note(labelOf('存档已更新，请刷新。', 'Reload to sync your save.'))
     if (!trade.open || pending < 0) return
     const i = pending,
@@ -731,5 +704,5 @@ const market = (() => {
   window.addEventListener('hashchange', landing)
 
   updateDoor()
-  return { landing, draw, paint, page, earn: (amount, type) => log(amount, type, 0), drawGem: diamondArt }
+  return { landing, draw, paint, page, updateDoor, earn: (amount, type) => log(amount, type, 0), drawGem: diamondArt }
 })()

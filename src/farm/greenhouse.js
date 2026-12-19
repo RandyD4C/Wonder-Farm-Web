@@ -14,8 +14,8 @@ const greenhouse = (() => {
     const p = s.plots[i]
     return p?.n === n && (p.mutation ?? p.infusion) === id
   })
-  function open(i, id = weather(Date.now()), n = seed) {
-    advance(Date.now())
+  function open(i, id = weather(gameTime()), n = seed) {
+    advance(gameTime())
     const plots = fieldsIn()
     if (i != null && plots.includes(i)) target = i
     else if (plots.includes(selected) && (!s.plots[selected] || m.eligible(s.plots[selected]))) target = selected
@@ -28,7 +28,7 @@ const greenhouse = (() => {
     return `<option value="${id}" ${id === current ? 'selected' : ''}>${text}</option>`
   }
   function render(warning = '') {
-    const r = s.isle, p = s.plots[target], w = weather(Date.now())
+    const r = s.isle, p = s.plots[target], w = weather(gameTime())
     const n = variety, fruit = fruitLabel(r, n), name = typeName(choice)
     const price = m.cost(choice, w), ripe = p?.g === 1, locked = m.valid(p?.infusion)
     const unavailable = !p && !s.bag[n]
@@ -91,7 +91,7 @@ const greenhouse = (() => {
   }
   function tick() {
     if (!room.open || !$('mutationLab')) return
-    const now = Date.now(), p = s.plots[target]
+    const now = gameTime(), p = s.plots[target]
     if (lastWeather !== weather(now) || lastReady !== (p?.g === 1)) return render()
     $('mtClock').textContent = Math.ceil((s.start + (zone(now) + 1) * 45000 - now) / 1000) + 's'
     if (p) $('mtGrowth').textContent = (p.g === 1 ? t('已成熟', 'Ripe') : t('生长中 ', 'Growth ') + Math.floor(p.g * 100) + '%')
@@ -112,7 +112,7 @@ const greenhouse = (() => {
   }
   function apply(price) {
     if (staleBook || olderJournal()) return render(t('其他页面已更新存档，请刷新。', 'Another tab saved progress. Refresh first.'))
-    const now = Date.now()
+    const now = gameTime()
     advance(now)
     const p = s.plots[target], n = variety
     // Validate the original plot and quote again. Ripening or a weather change
@@ -126,6 +126,7 @@ const greenhouse = (() => {
       s.bag[n]--
       sowField(target, null, crop)
     }
+    globalThis.farmCloud?.record('infuse', target, choice)
     bookState.revision++
     viewField(target)
     burst(target, 'wish', crop)

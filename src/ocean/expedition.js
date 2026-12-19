@@ -1,5 +1,5 @@
 // Only fish in the basket can be sold. The tank holds their value until they return.
-function createExpedition(save, random = Math.random) {
+function createExpedition(save, random = Math.random, cloud) {
   const ocean = save.ocean
   const log = ocean.expedition ??= {
     tank: [], theme: 0, pearls: 0, relics: [false, false, false], island: 0,
@@ -16,6 +16,7 @@ function createExpedition(save, random = Math.random) {
     // Legacy saves aggregate older catches. Reserve one proportional share without losing coins.
     const value = newest ? last.price : Math.floor(slot.value / slot.kept)
     if (newest) last.displayed = true
+    cloud?.record('exhibit', id)
     log.tank.push({ id, value })
     slot.value -= value
     slot.kept--
@@ -24,6 +25,7 @@ function createExpedition(save, random = Math.random) {
   function retrieve(id) {
     const index = log.tank.findIndex(f => f.id === id)
     if (index < 0) return false
+    cloud?.record('retrieve', id)
     const [fish] = log.tank.splice(index,1)
     ocean.records[id].value += fish.value
     ocean.records[id].kept++
@@ -38,6 +40,8 @@ function createExpedition(save, random = Math.random) {
   // Each island retains its own unfinished dig. Clues give horizontal + vertical distance.
   function visit(id, again = false) {
     if (!Number.isInteger(id) || !sizes[id]) return false
+    cloud?.record('visit', id, again)
+    if (cloud) random = roundRandom(cloud.rolls.dig)
     log.island = id
     if (!log.digs[id] || (again && log.digs[id].result)) {
       log.digs[id] = { goal:Math.floor(random() * sizes[id] ** 2), clues:[], result:null }
@@ -54,6 +58,7 @@ function createExpedition(save, random = Math.random) {
     if (!possible(tile)) return false
     const id = log.island, game = log.digs[id]
     const steps = distance(tile, game.goal, sizes[id])
+    cloud?.record('dig', tile)
     game.clues.push({tile, distance:steps})
     if (steps === 0) {
       const first = !log.relics[id]
@@ -72,6 +77,7 @@ function createExpedition(save, random = Math.random) {
   function upgrade() {
     const cost = prices[log.airLevel]
     if (log.dive || !cost || log.pearls < cost) return false
+    cloud?.record('upgrade')
     log.pearls -= cost
     log.airLevel++
     return true
@@ -81,6 +87,8 @@ function createExpedition(save, random = Math.random) {
     if (log.dive) return false
     // Items in the same row always have distinct lanes. The distance to the next row
     // allows a player to cross the entire channel even between consecutive pickups.
+    cloud?.record('launch')
+    if (cloud) random = roundRandom(cloud.rolls.dive)
     const items = []
     for (let row=1; row<=19; row++) {
       const lane = Math.floor(random()*5)
@@ -108,9 +116,10 @@ function createExpedition(save, random = Math.random) {
     log.dive.lane = lane
     return true
   }
-  function surface() {
+  function surface(automatic = false) {
     const d = log.dive
     if (!d) return false
+    if (!automatic) cloud?.record('surface')
     const cleared = d.depth>=240, empty = !cleared && d.air<=0
     const pearls = empty ? Math.floor(d.pearls/2) : d.pearls+(cleared ? 4 : 0)
     const coins = empty ? 0 : 45*d.chests
@@ -126,6 +135,7 @@ function createExpedition(save, random = Math.random) {
     const d = log.dive
     if (!d || !Number.isFinite(dt) || dt<=0) return
     dt = Math.min(.1,dt)
+    cloud?.diveFrame(d.lane, dt)
     const delta = laneX(d.lane)-d.x
     if (delta) d.dir = Math.sign(delta)
     d.x += d.dir*Math.min(Math.abs(delta),dt*280)
@@ -142,7 +152,7 @@ function createExpedition(save, random = Math.random) {
       if (event==='jelly') d.air = Math.max(0,d.air-(d.guards[1]?3:5))
     }
     if (d.air<=0 || d.depth>=240) {
-      surface()
+      surface(true)
       return 'surface'
     }
     return event

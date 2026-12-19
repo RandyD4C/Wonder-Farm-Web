@@ -107,7 +107,7 @@ const farmAssistant = (() => {
   $('clubStore').onclick = () => harvest(true)
   $('clubSow').onclick = () => {
     if (!canAct()) return
-    advance(Date.now())
+    advance(gameTime())
     const fields = fieldsIn().filter((i) => !s.plots[i])
     if (!fields.length || !s.bag[seed]) return paint()
     if (fields.includes(selected)) fields.unshift(...fields.splice(fields.indexOf(selected), 1))

@@ -8,7 +8,25 @@ function writeId() {
 export async function openFarm(user, projectId) {
   const key = 'wonder-farm:' + projectId + ':' + user.uid
   const pendingKey = key + ':pending'
-  const initial = await request({ action: 'load' })
+  const initial = await request({ action: 'load', offset: new Date().getTimezoneOffset() })
+  if (!initial.wallet || !initial.rolls || !Number.isSafeInteger(initial.clock)) throw Error('unavailable')
+  const opened = Date.now()
+  const events = []
+  let currentTime
+  function now() {
+    // Calls made by a single synchronous game action must agree, including
+    // purchases right on the boundary between two seed offers.
+    if (currentTime == null) {
+      currentTime = initial.clock + Date.now() - opened
+      queueMicrotask(() => { currentTime = null })
+    }
+    return currentTime
+  }
+
+  function record(type, ...args) {
+    if (type === 'grow' && events.at(-1)?.[1] === 'grow') events.pop()
+    events.push([now(), type, ...args])
+  }
   let { id, version, progress } = initial
   let queued = null
   let writing = null
@@ -28,6 +46,7 @@ export async function openFarm(user, projectId) {
       keepalive: document.hidden && new Blob([body]).size < 60000,
       signal: AbortSignal.timeout(15000),
     })
+    if (response.status === 413) throw Error('too_large')
     const result = await response.json()
     if (!response.ok) throw Error(result.error || 'unavailable')
     return result
@@ -41,8 +60,13 @@ export async function openFarm(user, projectId) {
       localStorage.removeItem(pendingKey)
     } else {
       progress = pending.latest.progress
-      queued = pending.latest
       const previousCommitted = pending.sent && pending.sent === initial.writeId
+      if (pending.latest.writeId === pending.sent) {
+        writing = pending.latest
+      } else {
+        queued = pending.latest
+        if (pending.writing && !previousCommitted) writing = pending.writing
+      }
       if (pending.version !== version && !previousCommitted) state = 'conflict'
     }
   }
@@ -55,7 +79,9 @@ export async function openFarm(user, projectId) {
   function remember() {
     const latest = queued || writing
     if (latest) {
-      localStorage.setItem(pendingKey, JSON.stringify({ version, sent: writing?.writeId, latest }))
+      localStorage.setItem(pendingKey, JSON.stringify({
+        version, sent: writing?.writeId, writing: queued ? writing : null, latest,
+      }))
     }
   }
 
@@ -72,17 +98,20 @@ export async function openFarm(user, projectId) {
   function stage(farm, profile) {
     if (state === 'conflict' || state === 'closed') throw Error('changed')
     const previous = queued
-    queued = { writeId: writeId(), progress: JSON.parse(JSON.stringify(farm)), profile }
+    const actions = [...(previous?.actions ?? []), ...events]
+    queued = { writeId: writeId(), progress: JSON.parse(JSON.stringify(farm)), profile, actions }
     try {
       remember()
+      events.length = 0
     } catch {
       queued = previous
       throw Error('storage')
     }
 
-    if (state !== 'offline') {
+    if (state !== 'offline' && state !== 'pending') {
       status('saving')
-      if (!active && !timer) retry(400)
+      if (!active && session.approving) retry(0)
+      else if (!active && !timer) retry(400)
     }
   }
 
@@ -96,14 +125,25 @@ export async function openFarm(user, projectId) {
 
         remember()
         const result = await request({ action: 'save', version, ...writing })
+        if (result.wallet?.cash !== writing.progress.cash ||
+            result.wallet?.gems !== (writing.progress.market?.gems ?? 0)) {
+          throw Error('unverified')
+        }
         id = result.id
         version = result.version
+        session.wallet = result.wallet
+        if (result.rolls) session.rolls = result.rolls
         forget(writing.writeId)
         writing = null
       }
       status('saved')
     } catch (error) {
-      if (error.message === 'conflict' || error.message === 'unauthorized') {
+      if (error.message === 'pending') {
+        status('pending')
+        retry(1500)
+      } else if (['unverified', 'invalid', 'conflict', 'unauthorized', 'rid_conflict',
+        'exchange_open', 'too_large'].includes(error.message)) {
+        session.rejection = error.message
         status('conflict')
       } else {
         status('offline')
@@ -131,7 +171,26 @@ export async function openFarm(user, projectId) {
   }
 
   const session = {
-    key, progress, stage, flush, command,
+    key, progress, stage, flush, command, record, now,
+    start: initial.start, rolls: initial.rolls, wallet: initial.wallet,
+    diveFrame(lane, dt) {
+      if (events.at(-1)?.[1] !== 'dive') record('dive', [])
+      const event = events.at(-1)
+      event[0] = now()
+      event[2].push([lane, dt])
+    },
+    day: () => Math.floor((now() - initial.offset * 60000) / 86400000),
+    get paused() {
+      return (state !== 'saving' && state !== 'saved') || session.approving
+    },
+    get approving() {
+      return [writing, queued].some(save => save && (
+        save.progress.cash !== session.wallet.cash ||
+        (save.progress.market?.gems ?? 0) !== session.wallet.gems ||
+        save.progress.pendingTrade ||
+        save.actions?.some(event => ['harvest', 'sow', 'heist', 'cast', 'fair', 'launch', 'visit'].includes(event[1]))
+      ))
+    },
     get id() { return id },
     get state() { return state },
     reload() {
@@ -145,6 +204,12 @@ export async function openFarm(user, projectId) {
     },
   }
 
-  window.addEventListener('online', () => flush().catch(() => {}))
+  window.addEventListener('offline', () => {
+    if (state !== 'closed' && state !== 'conflict') status('offline')
+  })
+  window.addEventListener('online', () => {
+    if (state === 'offline' && !writing && !queued) status('saved')
+    else flush().catch(() => {})
+  })
   return session
 }

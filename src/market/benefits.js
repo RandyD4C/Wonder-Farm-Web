@@ -2,6 +2,15 @@ const clubPanel = (() => {
   const box = $('clubSheet'), club = farmClub, state = club.state, t = labelOf
   let page = 'gift', step = '', group = 0, message = '', last = -1000, seasonNumber, returnPage
   const tabs = ['gift', 'member', 'pass', 'closet']
+  const online = Boolean(globalThis.farmCloud)
+  function visibleTabs() {
+    if (!online) return tabs
+    return tabs.filter(id => {
+      if (id === 'gift') return state.gift
+      if (id === 'member') return club.active()
+      return true
+    })
+  }
   const art = (id) => {
     const size = id === 'gems' ? [94,62] : id === 'coin' || id === 'garland' ? [32,32] :
       ['wood','brick'].includes(id) ? [36,36] : [48,48]
@@ -48,9 +57,9 @@ const clubPanel = (() => {
         : t('每日 10 钻','10 gems daily'),
       pass: 'Lv.' + club.level() + ' · ' + (club.readyLoot().length ? t('可领取','Claim') : dayText(club.seasonDays())),
     }
-    return `<div class="cbPromos" data-intl-ignore>${tabs.slice(0,3).map((id,i) =>
+    return `<div class="cbPromos" data-intl-ignore>${visibleTabs().filter(id => id !== 'closet').map(id =>
       `<button data-m="club:${id}" class="cbPromo cb-${id}">
-        ${art(['lucky','bunny','ufo'][i])}<strong>${title(id)} ›</strong><span>${labels[id]}</span></button>`).join('')}</div>`
+        ${art({ gift: 'lucky', member: 'bunny', pass: 'ufo' }[id])}<strong>${title(id)} ›</strong><span>${labels[id]}</span></button>`).join('')}</div>`
   }
   function wardrobeLink() {
     return `<button class="cbWardrobe" data-m="club:closet" data-intl-ignore>${art('pass')}${t('活动装扮 · 伙伴、头像框与主题','Event outfits, frames and themes')} ›</button>`
@@ -75,6 +84,7 @@ const clubPanel = (() => {
     return `<div class="cbPrizes">${ids(id).map((item) => mini(item)).join('')}</div>`
   }
   function goBuy(id) {
+    if (online) return ''
     return button('ask',t('模拟购买','Simulate')+' · '+price(id),'buy')
   }
   function gift() {
@@ -121,7 +131,7 @@ const clubPanel = (() => {
         <strong>${t('高级','Plus')}</strong>${levels.map(n=>prize(n,true)).join('')}
       </div>
       <div class="cbActions">${paid ? button('closet',t('高级已开 · 装扮','Premium · Outfits')) :
-        button('ask',t('模拟解锁高级','Demo upgrade')+'<br>'+price('pass'),'buy')}
+        online ? '' : button('ask',t('模拟解锁高级','Demo upgrade')+'<br>'+price('pass'),'buy')}
       ${button('claim',qty ? t('领取 '+qty+' 份奖励',qty === 1 ? 'Claim 1 reward' : 'Claim '+qty+' rewards') : t('暂无可领','Up to date'),'accept',!qty)}</div>`
   }
   function closet() {
@@ -163,11 +173,11 @@ const clubPanel = (() => {
       ({ gift, member, pass, closet })[page]()
     box.innerHTML = `<header class="cbHead">
       ${button(step?'back':'shop','‹','small')}<h2 id="clubTitle">${step==='confirm'?t('确认模拟购买','Preview purchase'):t('云岛礼遇','Island rewards')}</h2>
-      <span>${art('gems')}${num(s.market.gems)}</span>
+      <span>${art('gems')}${walletBalance('gems')}</span>
       <button data-club="close" class="mallX" aria-label="${t('关闭','Close')}">×</button></header>
-      ${step ? '' : '<nav class="cbTabs">'+tabs.map(id=>`<button data-club="${id}" aria-pressed="${id===page}">${title(id)}</button>`).join('')+'</nav>'}
+      ${step ? '' : '<nav class="cbTabs">'+visibleTabs().map(id=>`<button data-club="${id}" aria-pressed="${id===page}">${title(id)}</button>`).join('')+'</nav>'}
       <div id="clubScroll">${body}</div>
-      <div class="cbNote" role="status">${!step && message ? message : t('本地模拟 · 不会真实扣款或自动续费','Local demo · No real charges or renewals')}</div>`
+      <div class="cbNote" role="status">${!step && message ? message : online ? '' : t('本地模拟 · 不会真实扣款或自动续费','Local demo · No real charges or renewals')}</div>`
     box.querySelector('.cbHead button').setAttribute('aria-label',step?t('返回','Back'):t('返回商城','Back to shop'))
     if (!box.open) box.showModal()
     $('clubScroll').scrollTop = scroll
@@ -177,7 +187,7 @@ const clubPanel = (() => {
   function open(id) {
     if (!tabs.includes(id)) return
     club.tick()
-    page = id
+    page = visibleTabs().includes(id) ? id : 'pass'
     step = message = ''
     seasonNumber = state.season.number
     current()

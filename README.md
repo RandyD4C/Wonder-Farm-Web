@@ -59,11 +59,13 @@ Open **Market** on the farm, use **Warehouse → Player market**, or visit `#baz
 - **My stall** lets you withdraw an unsold item or collect the full price of a sale. The farm's market badge counts pending payouts.
 - A transaction interrupted by a network error can be resumed by opening the market again with the same account on either device. The offline export excludes the online identity and pending requests. Resolve any pending trades before taking a portable copy.
 
-The game saves a reservation to Firestore before sending a trade. The server updates the listing and records the receipt in one transaction. If a response is lost, retrying the same request returns its original result. The browser still simulates farming and reports the wallet, inventory, and scores. This economy is intended for friendly play.
+The game saves a reservation to Firestore before sending a trade. The server checks that the buyer has paid or the seller has removed the actual item from their warehouse. It updates the listing and records the receipt in one transaction. Retrying a lost response returns the original result. Only that receipt can release the reservation and credit goods, proceeds, or a refund.
 
 ## Shop and Harvest Pass
 
-All prices are simulated in RM. Confirming an offer updates the current save and shop history. The game never sends payment requests or renews a purchase automatically.
+Online players can earn gems, spend them on outfits, and collect rewards from the free Harvest Pass. Existing purchases, membership benefits and premium rewards remain valid until their usual expiry. New simulated top-ups, starter gifts, memberships and premium upgrades are disabled online.
+
+Downloaded offline games still include the following simulated RM offers. The game never sends payment requests or renews a purchase automatically.
 
 - **Starter gift** (RM 3.90) grants 100 gems and three permanent cosmetics once per save. Any first simulated purchase also grants the crowned chick.
 - **Farm Club** (RM 12.90) lasts 30 local calendar days including the purchase date. Claim 10 gems each day. Batch harvesting, sowing, optional auto-feed and the club outfits last until expiry. The helpers only use existing seeds or feed.
@@ -192,6 +194,16 @@ Open [Wonder Farm](http://127.0.0.1:8000). **Create account** registers a test e
 
 The server verifies Firebase ID tokens and derives the owner from the verified UID. A private, versioned `farms` document stores the compressed game save. A separate `players` document keyed by friend code holds the validated ranking profile and contacts. `lots` and the player's `receipts` subcollection hold the market. Only the server can read these documents. Each Firebase project has independent accounts, saves, and rankings.
 
+### Online wallet and score validation
+
+On the first load or save after this update, the API creates `farms/{uid}/private/authority` from the existing Firestore save and ranking profile. This preserves historical progress, including any unverifiable old records. New accounts start with 160 coins, zero gems and empty boards. No manual import or reset is needed.
+
+The browser sends player actions with each versioned save. The server replays them using its own copy of the game rules, inventory, timers and random draws. It checks purchases, production, rewards, trades and both heists. Only verified harvests update weight and album scores. A heist clear must replay to a win on an unlocked level. Firestore commits the private state, wallet, farm and public scores together. A rejected save leaves all of them unchanged.
+
+Daily rewards use the account's UTC offset at first setup for a consistent reset time across devices. A new daily claim must reach the server during its reward day. If the server already approved it, retrying after midnight still returns the original receipt. Returning after several seasons pays out the rewards earned in the last played season once.
+
+Keep the server and web game on matching rules. Use `npm.cmd run deploy` for this update and whenever shared game rules change. Refresh any open game tabs after publishing. Older tabs cannot verify new earnings. These checks authenticate game results, but cannot distinguish a person from automation that plays by the same rules.
+
 ## Publish updates to Wonder Farm
 
 Run one command from the project root in PowerShell. It publishes immediately after the checks pass.
@@ -223,7 +235,7 @@ The commands leave Firestore rules, indexes and player data alone. Cloud Run kee
 Every new Firebase account starts with a fresh farm. The game leaves the previous SQLite database and legacy browser saves untouched. Map zoom and position remain specific to each device.
 
 - **Account** on the title screen or **Manage save** on the farm shows sync status, **Sync now**, **Download offline copy**, and **Sign out**. Wait for **Cloud saved** before moving to another device.
-- The browser keeps unsent progress locally under the account's own key and retries when connectivity returns. Sign-out waits for synchronization. On a conflict, the game offers the latest cloud farm and an offline copy of unsynced progress. Play on one device at a time.
+- The browser keeps pending actions under the account's own key. Online play pauses on connection loss and retries on reconnect. A lost reply cannot pay a reward twice. Wallet and ranking changes require server confirmation. Sign-out waits for synchronization. On a conflict or rejected save, reload the verified farm or download an offline copy of unsynced progress. Play on one device at a time.
 - Keep the game server running during export. The HTML file includes the farm, scripts, styles, and battle illustrations. It runs offline with a separate browser save and excludes account details, cards, and pending market requests. Changes to an offline copy stay in that copy.
 
 ## Project layout

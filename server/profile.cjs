@@ -7,7 +7,7 @@ class ApiError extends Error {
   }
 }
 
-function cleanProfile(data, previousHeist) {
+function cleanProfile(data) {
   const validInt = (n, max) => Number.isInteger(n) && n >= 0 && n <= max
   if (typeof data?.name !== 'string') throw new ApiError()
   const name = data.name.trim().normalize('NFC')
@@ -20,12 +20,12 @@ function cleanProfile(data, previousHeist) {
 
   // Explicit allowlist. The private farm and Firebase identity must never be in player responses.
   const profile = { name, avatar, album, best: null }
-  if (data.heist !== undefined || previousHeist) {
+  if (data.heist !== undefined) {
     profile.heist = {}
     for (const job of ['bakery', 'ranch']) {
-      const cleared = data.heist === undefined ? 0 : data.heist?.[job]
+      const cleared = data.heist?.[job]
       if (!validInt(cleared, Number.MAX_SAFE_INTEGER)) throw new ApiError()
-      profile.heist[job] = Math.max(cleared, previousHeist?.[job] || 0)
+      profile.heist[job] = cleared
     }
   }
   if (data.frame !== undefined) {

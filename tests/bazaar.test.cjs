@@ -1,37 +1,74 @@
 const assert = require('node:assert/strict')
 const { randomBytes } = require('node:crypto')
-const { integration: test, start: startApi, saveCommand, token } = require('./firebase.cjs')
+const { integration: test, start: startApi, saveCommand, token, legacy } = require('./firebase.cjs')
+
+const { game } = require('../server/game.cjs')
+const { baseline } = require('../server/authority.cjs')
+const { exchangeName } = game(baseline(null, null, Date.now()))
 
 const order = (op, args = {}) => ({ op, rid: randomBytes(16).toString('hex'), ...args })
 const crop = { n: 0, k: 1, region: 0, mass: 3.28, v: 984 }
 const listing = (good = crop, price = 123) => order('post', { good, price })
 const profile = name => ({
-  name, avatar: 3, album: [1, 0, 0, 0], best: null, cardId: 'c987654321abc',
+  name, avatar: 3, album: [0, 0, 0, 0], best: null, cardId: 'c987654321abc',
   visit: ['_'.repeat(64), [], 'bunny', 'moon'],
 })
 
-async function start(t) {
-  const { request, close } = await startApi(t)
+function warehouse(goods) {
+  const store = goods.map((q, i) => ({ ...q, name: exchangeName(q), id: i + 1 }))
+  return { store, serial: store.length + 1, jobs: [0, 0, 0, 0, 0] }
+}
 
-  async function joinFarm(key, name) {
+async function start(t) {
+  const { request, close, post } = await startApi(t)
+
+  async function joinFarm(key, name, items = [crop]) {
     const info = profile(name)
-    await request(key, saveCommand(info, 0, { info }))
+    await legacy(key, info, { info, cash: 5000, port: warehouse(items) })
     return request(key, { action: 'read' })
   }
 
-  async function trade(key, target = { op: 'browse' }, status = 200) {
-    if (typeof target?.rid === 'string' && /^[a-f0-9]{32}$/.test(target.rid)) {
-      const { id, version, progress } = await request(key, { action: 'load' })
-      if (progress.pendingTrade?.target.rid !== target.rid) {
-        progress.pendingTrade = { me: id, target }
-        await request(key, saveCommand(progress.info, version, progress))
-      }
-    }
-
-    return request(key, { action: 'exchange', target }, status)
+  async function invalid(key, target) {
+    const { id, version, progress } = await request(key, { action: 'load' })
+    progress.pendingTrade = { me: id, target }
+    const result = await request(key, saveCommand(progress.info, version, progress), 400)
+    assert.deepEqual(result, { error: 'invalid' })
   }
 
-  return { close, joinFarm, trade, read: key => request(key, { action: 'read' }) }
+  async function trade(key, target = { op: 'browse' }, status = 200) {
+    const exchange = { action: 'exchange', target }
+    if (status !== 200 || target.op === 'browse') return request(key, exchange, status)
+    // A repeat request returns its original receipt, even on another server.
+    const prior = await post(key, exchange)
+    if (prior.ok) return prior.json()
+    assert.deepEqual(await prior.json(), { error: 'changed' })
+    const { id, version, progress } = await request(key, { action: 'load' })
+    const { port } = progress
+    const hold = { me: id, target }
+    if (target.op === 'post') {
+      const index = port.store.findIndex(q => q.n === target.good.n && q.v === target.good.v)
+      assert.notEqual(index, -1)
+      hold.item = port.store.splice(index, 1)[0]
+    }
+    if (target.op === 'buy') progress.cash -= target.price
+    progress.pendingTrade = hold
+    const held = await request(key, saveCommand(progress.info, version, progress))
+    const result = await request(key, exchange)
+    const { receipt } = result
+    if (!receipt.ok) {
+      if (target.op === 'post') port.store.push(hold.item)
+      if (target.op === 'buy') progress.cash += target.price
+    } else if (target.op === 'claim') {
+      progress.cash += receipt.coins
+    } else if (receipt.good) {
+      port.store.push({ ...receipt.good, id: port.serial++, name: exchangeName(receipt.good) })
+    }
+    delete progress.pendingTrade
+    await request(key, saveCommand(progress.info, held.version, progress))
+    return result
+  }
+
+  return { close, joinFarm, trade, invalid, read: key => request(key, { action: 'read' }) }
 }
 
 test('the exchange uses existing accounts, reveals only public seller details and checks permissions', async t => {
@@ -124,10 +161,10 @@ test('two connections can only sell a lot once and retries survive restarting bo
 })
 
 test('a full stall refuses new listings, with that refusal retained after a slot opens', async t => {
-  const { joinFarm, trade } = await start(t)
+  const { joinFarm, trade, invalid } = await start(t)
   const player = await token()
-  await joinFarm(player, '卖家')
   const egg = { n: 10, v: 65 }
+  await joinFarm(player, '卖家', Array(11).fill(egg))
   for (let i = 0; i < 10; i++) {
     const result = await trade(player, listing(egg, i + 1))
     assert.equal(result.receipt.ok, true)
@@ -142,11 +179,9 @@ test('a full stall refuses new listings, with that refusal retained after a slot
 })
 
 test('all farm, workshop, ranch and town goods can round trip, including weather and special jars', async t => {
-  const { joinFarm, trade } = await start(t)
+  const { joinFarm, trade, invalid } = await start(t)
   const a = await token(), b = await token()
-  await joinFarm(a, 'A')
-  await joinFarm(b, 'B')
-  for (const good of [
+  const goods = [
     { n: 0, v: 100, mass: 1, region: 0, k: 0 },
     { n: 1, v: 225, mass: 1, region: 1, k: 0, mods: [2] },
     { n: 2, v: 2600, mass: 1, region: 2, k: 2 },
@@ -156,7 +191,10 @@ test('all farm, workshop, ranch and town goods can round trip, including weather
     { n: 6, v: 540 }, { n: 7, v: 1155 }, { n: 8, v: 2394, special: true },
     { n: 9, v: 388, special: true }, { n: 10, v: 98 }, { n: 11, v: 150 },
     { n: 12, v: 42 }, { n: 13, v: 80 }, { n: 14, v: 172 }, { n: 15, v: 370 },
-  ]) {
+  ]
+  await joinFarm(a, 'A', goods)
+  await joinFarm(b, 'B', [])
+  for (const good of goods) {
     const posted = await trade(a, listing(good))
     assert.equal(posted.receipt.ok, true, JSON.stringify(good))
     const id = posted.receipt.id
@@ -171,12 +209,10 @@ test('all farm, workshop, ranch and town goods can round trip, including weather
 })
 
 test('mutated crops keep their value and effects through sale, withdrawal and jam making', async t => {
-  const { joinFarm, trade } = await start(t)
+  const { joinFarm, trade, invalid } = await start(t)
   const a = await token(), b = await token()
-  await joinFarm(a, 'A')
-  await joinFarm(b, 'B')
   const fruit = { n: 0, region: 0, k: 0, mass: 1, mods: [] }
-  for (const good of [
+  const goods = [
     ...[125, 140, 160, 180, 200, 250].map((v, mutation) => ({ ...fruit, mutation, v })),
     { ...crop, mods: [2], mutation: 0, v: 1845 },
     // Round only the final product, after both weather and mutation.
@@ -184,7 +220,10 @@ test('mutated crops keep their value and effects through sale, withdrawal and ja
     { n: 5, k: 5, region: 3, mass: 1.55, mods: [2, 3, 4, 5], mutation: 5, v: 10230000 },
     // Cosmic grapes and starfruit at max mass, four effects and Starfall, then perfect heat.
     { n: 8, special: true, v: 27830250 },
-  ]) {
+  ]
+  await joinFarm(a, 'A', goods)
+  await joinFarm(b, 'B', [])
+  for (const good of goods) {
     const result = await trade(a, listing(good))
     assert.equal(result.receipt.ok, true, JSON.stringify(good))
     assert.deepEqual(result.offers[0].good, good)
@@ -203,13 +242,13 @@ test('mutated crops keep their value and effects through sale, withdrawal and ja
     { ...fruit, mutation: 0, k: 1, v: 375 },
     { n: 10, v: 65, mutation: 0 }, { n: 6, v: 540, mutation: 5 },
   ]) {
-    assert.equal((await trade(a, listing(good))).receipt.error, 'invalid', JSON.stringify(good))
+    await invalid(a, listing(good))
   }
   assert.deepEqual((await trade(a)).offers, [])
 })
 
 test('untrusted metadata, impossible values, bogus prices and malformed requests are rejected', async t => {
-  const { joinFarm, trade } = await start(t)
+  const { joinFarm, trade, invalid } = await start(t)
   const key = await token()
   await joinFarm(key, 'A')
   for (const good of [
@@ -222,10 +261,10 @@ test('untrusted metadata, impossible values, bogus prices and malformed requests
     { n: 6, v: 1 }, { n: 8, v: 90000000 }, { n: 9, v: 388, special: 'yes' },
     { n: 9, v: 323, special: false, name: 'x' }, { n: 3, v: 450 },
   ]) {
-    assert.equal((await trade(key, listing(good))).receipt.error, 'invalid', JSON.stringify(good))
+    await invalid(key, listing(good))
   }
   for (const price of [null, '42', -3, 0, 1.2, 100000000]) {
-    assert.equal((await trade(key, listing(crop, price))).receipt.error, 'invalid')
+    await invalid(key, listing(crop, price))
   }
   for (const target of [
     { op: 'post' }, { op: 'buy', rid: 1 }, { op: 'browse', rid: 'mistake' }, null,
@@ -233,7 +272,7 @@ test('untrusted metadata, impossible values, bogus prices and malformed requests
   for (const target of [
     order('cancel', { id: '2' }), order('claim', { id: -4 }), order('buy', { id: 1 }),
     order('buy', { id: 1, price: 4, buyer: 'fake' }), order('drop'),
-  ]) assert.equal((await trade(key, target)).receipt.error, 'invalid')
+  ]) await invalid(key, target)
   assert.deepEqual((await trade(key)).offers, [])
 })
 
@@ -241,13 +280,14 @@ test('a new device can only finish a trade against its account’s saved reserva
   const { request } = await startApi(t)
   const key = await token()
   const info = profile('Berry')
-  const first = await request(key, saveCommand(info))
+  const first = await legacy(key, info, { port: warehouse([crop]) })
   const target = listing()
   const command = { action: 'exchange', target }
   assert.deepEqual(await request(key, command, 409), { error: 'changed' })
 
-  const pendingTrade = { me: first.id, target }
-  const hold = await request(key, saveCommand(info, first.version, { pendingTrade }))
+  const port = first.progress.port
+  const pendingTrade = { me: first.id, target, item: port.store.pop() }
+  const hold = await request(key, saveCommand(info, first.version, { port, pendingTrade }))
   assert.deepEqual(await request(key, saveCommand(info, hold.version), 409), { error: 'exchange_open' })
   const { receipt } = await request(key, command)
   const device = await startApi(t)
@@ -256,6 +296,7 @@ test('a new device can only finish a trade against its account’s saved reserva
   const retry = await device.request(key, command)
   assert.deepEqual(retry.receipt, receipt)
   assert.equal(retry.mine.length, 1)
-  await device.request(key, saveCommand(info, hold.version))
+  await device.request(key, saveCommand(info, hold.version, { port }))
+  await device.request(key, saveCommand(info, hold.version + 1, { port, pendingTrade }), 409)
   assert.ok(!(await request(key, { action: 'load' })).progress.pendingTrade)
 })

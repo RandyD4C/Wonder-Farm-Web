@@ -11,6 +11,7 @@ function tWork(i) {
   if (!r) return
   if (b.run) {
     if (!tReady(b)) return
+    globalThis.farmCloud?.record('work', i)
     let item = { id: P.serial++, name: tName(r.out), n: r.out, v: b.run.v }
     P.store.push(item)
     delete b.run
@@ -22,6 +23,7 @@ function tWork(i) {
     return item.name + '入库 · 经验 +1'
   }
   if (r.input !== null && !r.mat) return
+  globalThis.farmCloud?.record('work', i)
   if (r.mat) useGoods([r.mat])
   b.run = { start: tNow(), end: tNow() + 1000 * r.dur, v: r.value }
   tFlash(i)

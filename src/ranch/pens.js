@@ -27,7 +27,7 @@ let grazing = location.hash === '#ranch',
   hoverPen = -1,
   petFx = [],
   cycle = -1
-const stateOf = (a) => (!a ? 'empty' : !a.end ? 'hungry' : Date.now() >= a.end ? 'ready' : 'fed')
+const stateOf = (a) => (!a ? 'empty' : !a.end ? 'hungry' : gameTime() >= a.end ? 'ready' : 'fed')
 const bondLv = (a) => Math.min(5, Math.floor(a.bond / 4))
 const yieldPrice = (i) => Math.round(proceeds[animalType(i)] * (1 + bondLv(barn.pens[i]) * 0.1))
 const penList = (state) => barn.pens.map((a, i) => (stateOf(a) === state ? i : -1)).filter((i) => i >= 0)
@@ -144,7 +144,7 @@ function penUI() {
     main = $('animalMain'),
     extra = $('animalExtra'),
     cost = type + 1
-  const left = (q) => Math.max(0, Math.ceil((q.end - Date.now()) / 1000))
+  const left = (q) => Math.max(0, Math.ceil((q.end - gameTime()) / 1000))
   if (cycle !== spot) {
     animalThumb($('animalThumb'), spot, false)
     cycle = spot
@@ -170,7 +170,7 @@ function penUI() {
   } else if (mode === 'fed') {
     $('animalInfo').textContent = (type ? '产奶中' : '下蛋中') + ' · 还有 ' + left(a) + ' 秒'
     $('produceProgress').firstElementChild.style.width =
-      Math.min(100, (100 * (Date.now() - a.start)) / (a.end - a.start)) + '%'
+      Math.min(100, (100 * (gameTime() - a.start)) / (a.end - a.start)) + '%'
     main.textContent = a.treat ? labelOf('已喂点心 · 产量 ×2', 'Double yield ×2') :
       a.pet ? '已摸摸 · 生产加速中' : '摸摸 · 加速 25%'
     main.disabled = a.pet || !!a.treat

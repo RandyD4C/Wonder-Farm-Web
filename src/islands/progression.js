@@ -103,6 +103,7 @@ function enterFields(r, id) {
 }
 function discover(r) {
   if (!readyZone(r)) return false
+  globalThis.farmCloud?.record('discover', r)
   s.zones[r] = true
   for (let n = 0; n < 2; n++) annex(nextLand(r))
   enterFields(r, openGround(r))

@@ -1,5 +1,5 @@
 // Weight ranges are stored in hundredths of a kg. Sprite IDs also identify album entries.
-function createFishery(save, random = Math.random) {
+function createFishery(save, random = Math.random, cloud) {
   const species = [
     ['银鳀鱼','Anchovy',0,0,6,38,28],
     ['小丑鱼','Clownfish',0,0,10,45,35],
@@ -44,6 +44,11 @@ function createFishery(save, random = Math.random) {
   }
   function cast(spot) {
     if (!['idle','caught','lost'].includes(line.phase)) return false
+    if (cloud) {
+      random = roundRandom(cloud.rolls.cast)
+      line.inputs = []
+      cloud.record('cast', data.x, data.y)
+    }
     line.fish = pick(spot)
     line.wait = 1.25 + random()*1.75
     line.reason = ''
@@ -53,6 +58,7 @@ function createFishery(save, random = Math.random) {
   }
   function hook() {
     if (line.phase !== 'bite') return false
+    if (cloud) line.inputs.push(0)
     stage('reeling')
     Object.assign(line,{ tension:.34, progress:0, target:.5, danger:0, radius:.225-line.fish.tier*.022 })
     return true
@@ -72,9 +78,13 @@ function createFishery(save, random = Math.random) {
     q.kept++
     q.value += price
     data.catches++
+    cloud?.record('catch', line.inputs)
     stage('caught')
   }
   function tick(dt,held) {
+    if (cloud && dt > 0 && ['casting', 'waiting', 'bite', 'reeling'].includes(line.phase)) {
+      line.inputs.push(held ? dt : -dt)
+    }
     line.elapsed += dt
     const time = line.elapsed
     if (line.phase === 'casting' && time>=.56) stage('waiting')
@@ -113,8 +123,21 @@ function createFishery(save, random = Math.random) {
         if (last?.id===i && !last.displayed) last.sold = true
       })
     }
+    if (coins) cloud?.record('fishSale', which)
     save.cash += coins
     return coins
   }
   return { data, species, pools, line, found, zone, bag, cast, hook, tick, sell, reset:()=>stage('idle') }
+}
+
+// All movement, hit testing, and the waterline use the original 480 × 380 scene coordinates.
+function oceanShoal(ocean, zone) {
+  const n = ocean.pools[zone].reduce((k,f)=>k+ocean.data.records[f.id].count,0)
+  const spots = [[76,275],[104,202],[54,229],[116,278]]
+  const [x,y] = spots[(n+zone)%spots.length]
+  return { x:x+160*zone, y }
+}
+function nearShoal(ocean) {
+  const p = oceanShoal(ocean,ocean.zone())
+  return Math.hypot(p.x-ocean.data.x,p.y-ocean.data.y)<36
 }

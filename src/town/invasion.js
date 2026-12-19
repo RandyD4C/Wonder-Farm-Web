@@ -5,7 +5,7 @@ const invasion = (() => {
   const responseTime = 30000
   const starters = Object.keys(heroes).filter((id) => !heroes[id].price)
   const state = (T.defense ??= {
-    remaining: 20000 + Math.random() * 20000,
+    remaining: 20000 + guardDraw() * 20000,
     alert: false,
     unlocked: [],
     squad: starters.slice(0, 4),
@@ -28,6 +28,7 @@ const invasion = (() => {
   function recruit(id) {
     const hero = heroes[id]
     if (!hero || state.unlocked.includes(id) || s.cash < hero.price || state.battle || !canChange()) return
+    globalThis.farmCloud?.record('recruit', id)
     s.cash -= hero.price
     state.unlocked.push(id)
     bookState.revision++
@@ -38,6 +39,7 @@ const invasion = (() => {
   function deploy(picks) {
     if (picks.length > 4 || new Set(picks).size !== picks.length) return
     if (!picks.length || !picks.every((id) => state.unlocked.includes(id)) || !canChange()) return
+    globalThis.farmCloud?.record('deploy', picks.slice())
     const roster = state.practice ?? state
     roster.squad = picks.slice()
     if (state.alert) {
@@ -53,9 +55,9 @@ const invasion = (() => {
   function destroy() {
     const sites = tTiles.filter(eligible)
     const damaged = []
-    const count = Math.min(sites.length, Math.random() < 0.5 ? 1 : 2)
+    const count = Math.min(sites.length, guardDraw() < 0.5 ? 1 : 2)
     while (damaged.length < count) {
-      const [i] = sites.splice(Math.floor(Math.random() * sites.length), 1)
+      const [i] = sites.splice(Math.floor(guardDraw() * sites.length), 1)
       T.grid[i] = { k: 'ruin', building: T.grid[i], destroyedAt: tNow() }
       damaged.push(i)
     }
@@ -65,6 +67,7 @@ const invasion = (() => {
 
   function finish() {
     if ((!state.alert && !state.battle) || !canChange()) return
+    globalThis.farmCloud?.record('finishRaid')
     const { battle } = state
     const won = battle && townCombat.outcome(battle) === 'win'
     state.report = {
@@ -81,7 +84,7 @@ const invasion = (() => {
         s.cash += reward
         if (typeof farmClub !== 'undefined') farmClub.gain(60)
       }
-      state.remaining = 120000 + Math.random() * 180000
+      state.remaining = 120000 + guardDraw() * 180000
     }
     state.battle = null
     state.alert = false
@@ -105,6 +108,7 @@ const invasion = (() => {
   function practice(picks = state.squad) {
     if (state.alert || state.battle || state.report || !canChange()) return false
     // Keep the interrupted wait and trial lineup across saves, including mid-battle.
+    globalThis.farmCloud?.record('practice', picks.slice())
     state.practice = { remaining: state.remaining, squad: picks.slice() }
     bookState.revision++
     summon()
@@ -116,6 +120,7 @@ const invasion = (() => {
     state.remaining -= elapsed
     if (state.remaining > 0) return
     if (state.alert) return finish()
+    globalThis.farmCloud?.record('raid')
     summon()
   }
 
@@ -124,6 +129,7 @@ const invasion = (() => {
   function rebuild(i) {
     const ruin = T.grid[i]
     if (ruin?.k !== 'ruin' || s.cash < cost(ruin) || !canChange()) return
+    globalThis.farmCloud?.record('rebuild', i)
     s.cash -= cost(ruin)
     const { building, destroyedAt } = ruin
     if (building.run) {

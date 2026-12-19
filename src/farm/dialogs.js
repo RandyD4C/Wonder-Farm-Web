@@ -62,6 +62,7 @@ $('mix').onclick = mix
 function breed() {
   let ids = Array.from($('body').querySelectorAll('input:checked'), (e) => +e.value)
   if (ids.length !== 2) return ($('hint').textContent = '请选择两种花粉。')
+  globalThis.farmCloud?.record('breed', ...ids)
   ids.forEach((i) => s.mat[i]--)
   s.bag[5]++
   closeModal()
@@ -76,10 +77,10 @@ $('climate').onclick = () =>
     '群岛天气预报',
     '每 45 秒换一次天气。春雨可以让作物生长速度翻倍。' +
       Array.from({ length: 5 }, (_, i) => {
-        let w = weather(Date.now() + 45000 * i)
+        let w = weather(gameTime() + 45000 * i)
         return (
           '<article class="row">' +
-          (i ? i * 45 - (Math.floor((Date.now() - s.start) / 1000) % 45) + ' 秒后' : '现在') +
+          (i ? i * 45 - (Math.floor((gameTime() - s.start) / 1000) % 45) + ' 秒后' : '现在') +
           '<b>' +
           sky[w] +
           '</b><span>' +
@@ -108,6 +109,7 @@ $('help').onclick = () =>
   )
 function rescue() {
   if (canRescue()) {
+    globalThis.farmCloud?.record('rescue')
     s.bag[0]++
     seed = 0
     if (!owned(selected)) selected = free()

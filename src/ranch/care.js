@@ -5,8 +5,9 @@ function barnFeed(i) {
   let a = barn.pens[i],
     type = animalType(i)
   if (stateOf(a) !== 'hungry' || barn.feed < type + 1) return false
+  globalThis.farmCloud?.record('feed', i)
   barn.feed -= type + 1
-  a.start = Date.now()
+  a.start = globalThis.farmCloud?.now() ?? Date.now()
   a.end = a.start + seconds[type] * 1000
   a.pet = false
   a.treat = false
@@ -17,6 +18,7 @@ function barnTake(i, sell = false) {
   let a = barn.pens[i],
     type = animalType(i)
   if (stateOf(a) !== 'ready') return
+  globalThis.farmCloud?.record('take', i, sell)
   const v = yieldPrice(i), count = a.treat ? 2 : 1
   for (let j = 0; j < count; j++) {
     if (sell) s.cash += v
@@ -45,6 +47,7 @@ function tend(i, expected, second = false) {
   }
   if (second && mode === 'fed' && !a.pet && !a.treat) {
     if (!pastureFair.state.snacks) return pastureUI.open()
+    globalThis.farmCloud?.record('treat', i)
     pastureFair.state.snacks--
     a.treat = true
     barnFX(i, 'heart')
@@ -60,6 +63,7 @@ function tend(i, expected, second = false) {
   if (mode === 'empty') {
     if (s.cash < ranchPrice[i])
       return note('还差 ' + (ranchPrice[i] - s.cash) + ' 金币，可以去种植园收获作物。')
+    globalThis.farmCloud?.record('resident', i)
     s.cash -= ranchPrice[i]
     barn.pens[i] = newResident()
     paintRoster()
@@ -73,6 +77,7 @@ function tend(i, expected, second = false) {
     chime([392, 523])
   } else if (mode === 'fed') {
     if (a.pet || a.treat) return
+    globalThis.farmCloud?.record('pet', i)
     a.pet = true
     a.bond = Math.min(a.bond + 1, 20)
     a.end -= seconds[type] * 250

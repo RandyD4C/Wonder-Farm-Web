@@ -1,5 +1,5 @@
 const oceanGame = (() => {
-  const fishery = createFishery(s)
+  const fishery = createFishery(s, Math.random, globalThis.farmCloud)
   const { data, species, pools, line, zone, found, bag } = fishery
   const boat = { dest:null, dir:data.x > 240 ? -1 : 1 }
   const t = labelOf, sheet = $('seaSheet'), rod = $('seaRod')
@@ -276,6 +276,7 @@ const oceanGame = (() => {
       chime([523,784])
     } else if (!active()) {
       fishery.cast(nearShoal(fishery))
+      if (globalThis.farmCloud) save()
       boat.dir = data.x>240 ? -1 : 1
       chime([392,587])
     }
@@ -293,7 +294,8 @@ const oceanGame = (() => {
     if (!printing) hub.frame(time,ms)
     const dt = last ? Math.min(.075,Math.max(0,(ms-last)/1000)) : 0
     last = ms
-    if (!printing && !document.hidden && !sceneDetails.open() && !document.querySelector('dialog[open]')) {
+    if (!printing && !document.hidden && !globalThis.farmCloud?.paused &&
+        !sceneDetails.open() && !document.querySelector('dialog[open]')) {
       if (boat.dest) sail(dt)
       const phase = line.phase
       fishery.tick(dt,pressing || pulse>0)

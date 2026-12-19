@@ -100,6 +100,7 @@ function tBuild() {
     T.grid[i] = { k }
     T.built++
   }
+  globalThis.farmCloud?.record('build', i, k, tMove)
   tSel = i
   tFlash(i)
   tReset()
@@ -109,6 +110,7 @@ function tBuild() {
 function tPack() {
   let b = T.grid[tSel]
   if (!b || b.run || !['home', 'wheat', 'mill', 'bakery', 'dairy', 'park'].includes(b.k)) return
+  globalThis.farmCloud?.record('pack', tSel)
   T.stock[b.k] = tStock(b.k) + 1
   T.grid[tSel] = null
   tReset()
@@ -117,6 +119,7 @@ function tPack() {
 function tPaintRoad(i) {
   if (i < 0 || isWater(i) || isRail(i) || (!tEmpty(i) && T.grid[i]?.k !== 'road'))
     return note('只能在绿地上铺路，铁路和桥梁固定。')
+  globalThis.farmCloud?.record('road', i)
   T.grid[i] = T.grid[i]?.k === 'road' ? null : { k: 'road' }
   pathState = null
   roadTiles.clear()

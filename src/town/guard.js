@@ -105,7 +105,7 @@ const townGuard = (() => {
       `<header class="guardHead">
         <h2 id="guardTitle">${tr('小镇卫队', 'Town Guard')}</h2>
         ${state.alert ? '<div class="guardCrew"></div>' : ''}
-        <b>${coin}${num(s.cash)}</b>
+        <b>${coin}${walletBalance('cash')}</b>
         <button class="secondary" data-guard="close" aria-label="${tr('关闭', 'Close')}">×</button>
       </header>
       <p class="guardBrief" aria-live="polite">${brief}</p>
@@ -220,6 +220,7 @@ const townGuard = (() => {
     if (panel.dataset.mode === 'offer') return roster()
     if (state.battle) return battleScene.togglePause()
     const site = state.report?.damage[0]
+    if (state.report) globalThis.farmCloud?.record('dismissRaid')
     state.report = null
     panel.close()
     if (site != null) tFocus(site)
@@ -373,7 +374,7 @@ const townGuard = (() => {
       if (staleBook && !ufo.hidden) ufo.hidden = true
       return false
     }
-    if (document.hidden) return false
+    if (document.hidden || globalThis.farmCloud?.paused) return false
     if (panel.open && celebration) {
       if (celebration(ms)) report()
       return true

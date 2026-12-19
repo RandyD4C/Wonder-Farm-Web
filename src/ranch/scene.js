@@ -58,7 +58,7 @@ function ranchScene(t, ms, night, w) {
       px(
         x - 12,
         h,
-        Math.max(0, Math.min(24, (24 * (Date.now() - a.start)) / (a.end - a.start))),
+        Math.max(0, Math.min(24, (24 * (gameTime() - a.start)) / (a.end - a.start))),
         3,
         '#59ca78',
       )

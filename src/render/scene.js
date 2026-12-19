@@ -30,7 +30,7 @@ function render(ms) {
 }
 function baseRender(ms) {
   let t = sceneClock(ms),
-    clock = Date.now(),
+    clock = gameTime(),
     night = isNight(clock),
     w = weather(clock)
   skyDraw(t, w, night)

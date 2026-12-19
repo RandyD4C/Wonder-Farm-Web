@@ -8,7 +8,7 @@ const heistGame = (() => {
     const m = h.map
     Object.assign(h, {
       phase: 'ready', tick: 0, player: actor(m.spawn || m.exit, 1),
-      frames: [], path: [], open: false, reason: '', noise: 0,
+      frames: [], inputs: [], path: [], open: false, reason: '', noise: 0,
     })
     if (h.place === 'ranch') ranchHeist.reset(h)
     else Object.assign(h, { dog: actor(m.dog, -1), baker: actor(m.baker, 1), spilled: false, spill: false })
@@ -34,7 +34,7 @@ const heistGame = (() => {
       h.phase = 'won'
       return
     }
-    h.records.push({ frames: h.frames, stay: reason === 'stay' })
+    h.records.push({ frames: h.frames, inputs: h.inputs, stay: reason === 'stay' })
     h.phase = h.records.length === 5 ? 'lost' : 'next'
   }
   function park(h) {
@@ -181,5 +181,28 @@ const heistGame = (() => {
     else if (h.tick === limit) finish(h, 'timeout')
   }
 
-  return { hz, limit, start, next, undo, go, cancelWalk, action, use, cluck, park, step, echoes }
+  // Record public controls only. Internal steps (such as parking after a
+  // cluck) are already part of the simulation and must not run twice.
+  function control(name, apply) {
+    return (h, point) => {
+      if (h.phase === 'play' || (h.phase === 'ready' && (name !== 'step' || point))) {
+        h.inputs.push(point ? [name, point.x, point.y] : [name])
+      }
+      return apply(h, point)
+    }
+  }
+
+  return {
+    hz, limit, start, next, undo, action, echoes,
+    go(h, tile) {
+      if (!go(h, tile)) return false
+      h.inputs.push(['go', tile.x, tile.y])
+      return true
+    },
+    cancelWalk: control('cancelWalk', cancelWalk),
+    use: control('use', use),
+    cluck: control('cluck', cluck),
+    park: control('park', park),
+    step: control('step', step),
+  }
 })()

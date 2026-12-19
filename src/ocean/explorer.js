@@ -1,5 +1,5 @@
 function createOceanHub(fishery, { name, commit, release }) {
-  const game = createExpedition(s), log = game.log, t = labelOf
+  const game = createExpedition(s, Math.random, globalThis.farmCloud), log = game.log, t = labelOf
   const box = $('oceanHub'), doors = $('seaRoutes'), painter = oceanExhibits
   const tabs = ['aquarium','archipelago','dive']
   const titles = () => [t('海洋馆','Aquarium'),t('神秘岛屿','Islands'),t('深海探险','Deep dive')]
@@ -281,6 +281,11 @@ function createOceanHub(fishery, { name, commit, release }) {
   function frame(time,ms) {
     if (!box.open || document.hidden) return
     if (staleBook) return safe()
+    if (globalThis.farmCloud?.paused) {
+      last = ms
+      return
+    }
+
     if (departure && ms-departure>=1350) {
       departure = 0
       if (!safe()) return

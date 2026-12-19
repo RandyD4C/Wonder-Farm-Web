@@ -1,6 +1,7 @@
 function expand(i) {
   if (s.land >= 64 || !validPlot(i) || owned(i) || isleOf(i) !== s.isle || !s.zones[s.isle]) return
   if (s.cash < price()) return note('开垦还差 ' + (price() - s.cash) + ' 金币，先收获一些作物。')
+  globalThis.farmCloud?.record('expand', i)
   s.cash -= price()
   annex(i)
   const packed = gardenStudio.annex(i)
@@ -20,6 +21,7 @@ $('expand').onclick = () => {
 }
 // Shared single-plot operations. The caller handles inventory, feedback and saving once per batch.
 function sowField(i, aim = null, crop = plant(seed)) {
+  globalThis.farmCloud?.record('sow', i, crop.n, aim)
   s.plots[i] = crop
   if (aim != null) s.plots[i].aim = aim
   if (s.newField === i) s.newField = null
@@ -29,34 +31,16 @@ function sowField(i, aim = null, crop = plant(seed)) {
 }
 function harvestField(i, store) {
   const p = s.plots[i]
-  if (store) stash(p)
-  else s.cash += p.value
-  s.mat[p.n]++
-  const tag = bookKey(p.region || 0, p.n, p.kind)
-  const fresh = !s.book[tag]
-  s.book[tag] = (s.book[tag] || 0) + 1
-  const record = { name: nameOf(p), w: p.w, v: p.value, n: p.n, k: p.kind, region: p.region }
-  const mutation = plantMutations.record(p)
-  if (mutation) record.mutation = p.mutation
-  s.records.push(record)
-  farmClub.harvest(record, i)
-  s.records.sort((a, b) => b.w - a.w || b.v - a.v)
-  s.records.length = Math.min(10, s.records.length)
-  barn.feed++
-  P.harvests++
-  const prevCharge = s.charge
-  s.charge = Math.min(5, s.charge + (P.owned[2] && P.harvests % 3 === 0 ? 2 : 1))
-  const charging = prevCharge < 5 && s.charge === 5
-  const complete = fresh && regionCount(s.isle) === 36
-  if (complete) flashStart = performance.now()
+  globalThis.farmCloud?.record('harvest', i, store)
+  const result = collectCrop(i, store)
+  if (result.complete) flashStart = performance.now()
   burst(i, store ? 'stock' : 'gold', p)
-  s.plots[i] = null
-  return { fresh, charging, complete, mutation }
+  return result
 }
 function action(store = false, aim = null, materials = null) {
   let p = s.plots[selected],
     was = p?.g === 1
-  advance(Date.now())
+  advance(gameTime())
   if (!owned(selected)) return expand(selected)
   if (!p) {
     if (!s.bag[seed]) {
@@ -81,6 +65,7 @@ function action(store = false, aim = null, materials = null) {
     )
   } else if (p.g < 1) {
     if (!p.wet) {
+      globalThis.farmCloud?.record('water', selected)
       p.wet = true
       burst(selected, 'rain')
       chime([523, 659])
@@ -112,10 +97,11 @@ function action(store = false, aim = null, materials = null) {
 }
 $('action').onclick = () => action()
 $('water').onclick = () => {
-  advance(Date.now())
+  advance(gameTime())
   let n = 0
   s.plots.forEach((p, i) => {
     if (isleOf(i) === s.isle && p && p.g < 1 && !p.wet) {
+      globalThis.farmCloud?.record('water', i)
       p.wet = true
       n++
       burst(i, 'rain')
@@ -137,13 +123,14 @@ function adopt() {
   closeModal()
   if (s.pet) return
   if (s.cash < 250) return note('领养小满还差 ' + (250 - s.cash) + ' 金币。')
+  globalThis.farmCloud?.record('adopt')
   s.cash -= 250
   s.pet = true
   $('water').click()
   note('小满到家！以后每次播种都会自动浇水。')
 }
 $('wish').onclick = () => {
-  advance(Date.now())
+  advance(gameTime())
   if (s.charge < 5) return
   let p = s.plots[selected]
   if (!p || p.g >= 1) {
@@ -153,8 +140,10 @@ $('wish').onclick = () => {
     ui()
     return note('已选中 ' + speciesName(s.plots[j].n) + '，再次点击许愿确认。')
   }
-  let r = Math.random()
-  ripe(p, weather(Date.now()), r < 0.03 ? 5 : r < 0.15 ? 4 : r < 0.57 ? 3 : 2)
+  if (globalThis.farmCloud && !globalThis.farmCloud.rolls[selected]) return
+  globalThis.farmCloud?.record('wish', selected)
+  let r = cropDraw(p, 4)
+  ripe(p, weather(gameTime()), r < 0.03 ? 5 : r < 0.15 ? 4 : r < 0.57 ? 3 : 2)
   flashStart = performance.now()
   s.charge = 0
   burst(selected, 'wish', p)

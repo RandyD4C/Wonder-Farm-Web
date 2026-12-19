@@ -2,6 +2,8 @@ const { beforeEach, test } = require('node:test')
 const assert = require('node:assert/strict')
 const { once } = require('node:events')
 const { randomBytes, randomUUID } = require('node:crypto')
+const { gzipSync } = require('node:zlib')
+const { firebase } = require('../server/firebase.cjs')
 const { createFarmServer } = require('../server.cjs')
 
 const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST
@@ -43,6 +45,38 @@ function saveCommand(profile, version = 0, progress = {}) {
   }
 }
 
+// Model a pre-validation account using the disposable emulator's Admin SDK.
+// Public save requests must never be able to create these starting records.
+async function legacy(key, profile, progress = {}) {
+  assert.ok(available)
+  const { db, auth, config } = firebase()
+  assert.equal(config.projectId, project)
+  const { uid } = await auth.verifyIdToken(key)
+  const id = Array.from(randomBytes(8), byte => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[byte % 32]).join('')
+  const book = {}
+  profile.album.forEach((count, r) => {
+    for (let i = 0; i < count; i++) book[(r ? r + ':' : '') + Math.floor(i / 6) + '-' + (i % 6)] = 1
+  })
+  const best = profile.best
+  const farm = saveCommand(profile, 1, {
+    book, ...(profile.heist ? { heist: profile.heist } : {}),
+    records: best ? [{ w: best.w, k: best.k, n: best.n, region: best.r, v: 100 }] : [],
+    ...progress,
+  }).progress
+  const batch = db.batch()
+  batch.create(db.collection('farms').doc(uid), {
+    id, version: 1, writeId: randomBytes(16).toString('hex'), pending: null,
+    progress: gzipSync(JSON.stringify(farm)),
+  })
+  batch.create(db.collection('players').doc(id), {
+    profile: JSON.stringify(profile), nickname: profile.name.toLowerCase(), contacts: {}, open: 0, sold: 0,
+    weight: Math.round((best?.w || 0) * 100), album: profile.album.reduce((a, b) => a + b),
+    bakery: profile.heist?.bakery || 0, ranch: profile.heist?.ranch || 0,
+  })
+  await batch.commit()
+  return { id, version: 1, progress: farm }
+}
+
 async function start(t) {
   const server = createFarmServer()
   server.listen(0, '127.0.0.1')
@@ -75,5 +109,5 @@ async function start(t) {
 
 module.exports = {
   integration: available ? test : test.skip,
-  register, token, saveCommand, start, firestoreHost, project,
+  register, token, saveCommand, start, firestoreHost, project, legacy,
 }

@@ -412,7 +412,7 @@ const heistUI = (() => {
     if (!h) return true
     const delta = last ? Math.min(.15, (ms - last) / 1000) : 0
     last = ms
-    if (!paused && !document.hidden) {
+    if (!paused && !document.hidden && !globalThis.farmCloud?.paused) {
       elapsed += delta
       while (elapsed >= 1 / game.hz) {
         elapsed -= 1 / game.hz

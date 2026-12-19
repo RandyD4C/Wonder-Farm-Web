@@ -1,4 +1,12 @@
 const num = (x) => x.toLocaleString('zh-CN')
+
+// A dialog can stay open across a save. Its balance changes only when the
+// server acknowledges the transaction, just like the two header counters.
+function walletBalance(kind) {
+  if (!cloudFarm) return num(kind === 'cash' ? s.cash : s.market.gems)
+  return `<output data-wallet="${kind}">${num(cloudFarm.wallet[kind])}</output>`
+}
+
 function note(str, duration = 2550) {
   $('toast').textContent = str
   $('toast').className = 'show'

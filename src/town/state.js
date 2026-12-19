@@ -101,7 +101,7 @@ let inTown = location.hash === '#town',
   tCatalogKey = '',
   tTrainList = [],
   tRailPage = false
-const tNow = () => Date.now(),
+const tNow = () => globalThis.farmCloud?.now() ?? Date.now(),
   tReady = (b) => b?.run && b.run.end <= tNow(),
   tLeft = (end) => Math.max(0, Math.ceil((end - tNow()) / 1000))
 const tCount = (k) => T.grid.filter((b) => b?.k === k).length,

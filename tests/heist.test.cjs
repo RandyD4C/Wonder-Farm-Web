@@ -8,6 +8,30 @@ const scripts = ['heist-grid', 'heist-levels', 'heist-ranch', 'heist'].map(name 
   readFileSync(join(__dirname, '../src/town/' + name + '.js'), 'utf8'))
 const game = vm.runInNewContext(scripts.join('\n') + '\n;heistGame')
 const progress = new vm.Script(readFileSync(join(__dirname, '../src/town/heist-progress.js'), 'utf8') + '\n;heistProgress')
+const { baseline, verify } = require('../server/authority.cjs')
+
+function verifyWin(h) {
+  const now = Date.now()
+  const actions = []
+  const s = { cash: 160, records: [], plots: [] }
+  const ranks = progress.runInNewContext({
+    s, staleBook: false, olderJournal: () => false, bookState: { revision: 0 }, save() {},
+    farmCloud: { record: (...args) => actions.push([now, ...args]) },
+  })
+  assert.ok(ranks.win(h))
+  const profile = { name: 'Robin', avatar: 0, album: [0, 0, 0, 0], best: null, heist: s.heist }
+  const command = structuredClone({ progress: s, profile, actions })
+  const start = () => baseline(null, null, now - 180000)
+  assert.deepEqual(verify(start(), command, now).heist, command.profile.heist)
+  assert.throws(() => verify(baseline(null, null, now), command, now), /unverified/)
+  const skipped = structuredClone(command)
+  skipped.actions[0][3] = 3
+  skipped.profile.heist[h.place] = 3
+  assert.throws(() => verify(start(), skipped, now), /unverified/)
+  const truncated = structuredClone(command)
+  truncated.actions[0][4].at(-1).pop()
+  assert.throws(() => verify(start(), truncated, now), /unverified/)
+}
 
 test('each job unlocks cleared levels and its next challenge, and a replay never replaces a best', () => {
   const s = { heist: { bakery: 27, ranch: 0 } }
@@ -197,6 +221,8 @@ test('the dog recovers from a parked decoy and can leave it behind', () => {
 
 function raidBakery(helpers) {
   const h = game.start()
+  // A touch on the decorative border is a failed route, not a game move.
+  assert.equal(game.go(h, { x: 0, y: 0 }), false)
   for (let i = 0; i < helpers; i++) postHelper(h, h.map.plate)
   game.cluck(h)
   wait(h, 2)
@@ -216,6 +242,7 @@ function raidBakery(helpers) {
 test('a helper, a decoy and spilled milk let the thief take the pie past the baker and escape', () => {
   const h = raidBakery(1)
   assert.equal(h.phase, 'won')
+  verifyWin(h)
   assert.ok(h.frames.at(-1).player.pie)
   assert.ok(!h.frames[0].player.pie, 'the replay starts empty-handed')
 })
@@ -382,6 +409,7 @@ test('a herd can cross a generated ranch in five turns, with cows leaving one by
       game.next(h)
     }
     assert.equal(h.phase, 'won', 'ranch ' + level)
+    if (level === 1) verifyWin(h)
     assert.ok(h.frames.some(f => f.rescued === 1))
     assert.ok(h.frames.some(f => f.rescued === 2))
     const last = h.frames.at(-1)

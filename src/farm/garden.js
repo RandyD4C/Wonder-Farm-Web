@@ -22,6 +22,7 @@ function createGarden(save, fieldsIn, plotPoint) {
   function unlock(id) {
     const item = catalog.get(id)
     if (!item || unlocked(id) || !Number.isSafeInteger(save.cash) || save.cash < item.cost) return false
+    globalThis.farmCloud?.record('garden', id)
     save.cash -= item.cost
     designs.push(id)
     return true

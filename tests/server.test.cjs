@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const { randomUUID } = require('node:crypto')
 const {
-  integration: test, start: startApi, register, token, saveCommand, project, firestoreHost,
+  integration: test, start: startApi, register, token, saveCommand, legacy, project, firestoreHost,
 } = require('./firebase.cjs')
 
 const profile = (name, weight = 0, album = [0, 0, 0, 0]) => ({
@@ -12,8 +12,13 @@ async function start(t) {
   const api = await startApi(t)
   const versions = new Map()
   async function command(key, action, data, error) {
+    if (action === 'legacy') {
+      const saved = await legacy(key, data)
+      versions.set(key, saved.version)
+      return api.request(key, { action: 'read' })
+    }
     const body = action === 'sync'
-      ? saveCommand(data, versions.get(key))
+      ? saveCommand(data, versions.get(key), versions.has(key) ? (await api.request(key, { action: 'load' })).progress : {})
       : { action, target: data }
     const response = await api.post(key, body)
     const result = await response.json()
@@ -77,29 +82,106 @@ test('heist boards preserve personal bests independently across stale or older c
   const { command } = await start(t)
   const a = await token(), b = await token(), c = await token()
   const player = (name, bakery, ranch) => ({ ...profile(name), heist: { bakery, ranch } })
-  const first = await command(a, 'sync', player('Poppy', 48, 2))
+  const first = await command(a, 'legacy', player('Poppy', 48, 2))
   assert.equal(first.bakeryRank, 1)
-  await command(b, 'sync', player('Sage', 48, 7))
-  const third = await command(c, 'sync', player('Olive', 45, 0))
+  await command(b, 'legacy', player('Sage', 48, 7))
+  const third = await command(c, 'legacy', player('Olive', 45, 0))
   assert.equal(third.bakeryRank, 3)
   assert.equal(third.ranchRank, null)
   assert.equal(third.ranch.length, 2)
   assert.equal(third.ranch[0].name, 'Sage')
-  const update = await command(a, 'sync', player('Poppy', 1, 4))
-  assert.deepEqual(update.me.heist, { bakery: 48, ranch: 4 })
-  assert.equal(update.bakeryRank, 1)
-  assert.equal(update.ranchRank, 2)
-  const legacy = await command(a, 'sync', profile('New name', 4))
-  assert.deepEqual(legacy.me.heist, update.me.heist)
-  assert.equal(legacy.weightRank, 1)
+  await command(a, 'sync', player('Poppy', 1, 4), 'unverified')
+  const renamed = await command(a, 'sync', player('New name', 48, 2))
+  assert.deepEqual(renamed.me.heist, { bakery: 48, ranch: 2 })
+  assert.equal(renamed.bakeryRank, 1)
+  assert.equal(renamed.ranchRank, 2)
+})
+
+test('a rejected write leaves both the wallet and all four boards intact, including after a restart', async t => {
+  const api = await start(t)
+  const key = await token()
+  const info = profile('Mint')
+  const initial = await api.request(key, { action: 'load', offset: -480 })
+  const forged = saveCommand(info, 0, { cash: 5000 })
+  await api.request(key, forged, 422)
+  const loaded = await api.request(key, { action: 'load', offset: 420 })
+  assert.equal(loaded.version, 0)
+  assert.equal(loaded.offset, -480)
+  assert.deepEqual(loaded.rolls, initial.rolls)
+
+  const best = { w: 3.28, n: 0, k: 1, r: 0 }
+  const harvest = saveCommand({ ...info, best, album: [1, 0, 0, 0] }, 0, {
+    cash: 1390, book: { '0-1': 1 },
+    records: [{ w: 3.28, n: 0, k: 1, region: 0, name: '日焰巨型西瓜', v: 1230, mutation: 0 }],
+  })
+  harvest.actions = [[loaded.clock, 'harvest', 5, false]]
+  const result = await api.request(key, harvest)
+  await api.close()
+  const { request } = await start(t)
+  assert.deepEqual(await request(key, harvest), result)
+  const changed = structuredClone(harvest)
+  changed.progress.cash = 1480
+  await request(key, changed, 409)
+  for (const change of [
+    c => { c.progress.cash++ },
+    c => { c.progress.market = { gems: 1 } },
+    c => { c.profile.best.w = 6.2 },
+    c => { c.profile.album[0] = 36 },
+    c => { c.profile.heist = { bakery: 70, ranch: 10 } },
+    c => { c.actions = harvest.actions },
+  ]) {
+    const next = saveCommand(structuredClone(harvest.profile), 1, structuredClone(harvest.progress))
+    change(next)
+    await request(key, next, 422)
+  }
+
+  const after = await request(key, { action: 'load' })
+  assert.deepEqual(after.wallet, { cash: 1390, gems: 0 })
+  assert.equal(after.version, 1)
+  const boards = await request(key, { action: 'read' })
+  assert.deepEqual(boards.weight[0].best, best)
+  assert.deepEqual(boards.album[0].album, [1, 0, 0, 0])
+  assert.deepEqual(boards.ranch, [])
+  assert.deepEqual(boards.bakery, [])
+})
+
+test('two devices claiming the same reward concurrently receive just one credit', async t => {
+  const { post, request } = await start(t)
+  const { idToken, localId } = await register()
+  const initial = await request(idToken, { action: 'load' })
+  const claims = ['Phone', 'Desktop'].map(name => ({
+    ...saveCommand(profile(name), initial.version, { cash: 280 }),
+    actions: [[initial.clock, 'reward', 'daily']],
+  }))
+  const results = await Promise.all(claims.map(body => post(idToken, body)))
+  assert.deepEqual(results.map(response => response.status).sort(), [200, 409])
+
+  const winner = results.findIndex(response => response.ok)
+  const receipt = await results[winner].json()
+  assert.deepEqual(await request(idToken, claims[winner]), receipt)
+  const restored = await request(idToken, { action: 'load' })
+  assert.equal(restored.version, 1)
+  assert.equal(restored.wallet.cash, 280)
+  assert.equal(restored.writeId, claims[winner].writeId)
+
+  // Even the signed-in owner may only update the verifier through the API.
+  const base = 'http://' + firestoreHost + '/v1/projects/' + project + '/databases/(default)/documents'
+  const url = base + '/farms/' + localId + '/private/authority'
+  for (const method of ['GET', 'PATCH']) {
+    const response = await fetch(url, {
+      method, headers: { Authorization: 'Bearer ' + idToken, 'Content-Type': 'application/json' },
+      body: method === 'PATCH' ? JSON.stringify({ fields: { version: { integerValue: '0' } } }) : undefined,
+    })
+    assert.equal(response.status, 403)
+  }
 })
 
 test('ties share a rank, player scores update and ranks extend beyond the first 50', async (t) => {
   const { command, request } = await start(t)
   const a = await token(), b = await token(), c = await token()
-  const one = await command(a, 'sync', profile('小小', 6.2, [36, 20, 8, 1]))
-  await command(b, 'sync', profile('二号', 6.2, [36, 36, 36, 36]))
-  const three = await command(c, 'sync', profile('三号', 1.01, [36, 20, 8, 1]))
+  const one = await command(a, 'legacy', profile('小小', 6.2, [36, 20, 8, 1]))
+  await command(b, 'legacy', profile('二号', 6.2, [36, 36, 36, 36]))
+  const three = await command(c, 'legacy', profile('三号', 1.01, [36, 20, 8, 1]))
   assert.equal(three.weightRank, 3)
   assert.equal(three.albumRank, 2)
   assert.equal(three.album[0].name, '二号')
@@ -108,7 +190,7 @@ test('ties share a rank, player scores update and ranks extend beyond the first 
   assert.equal(changed.albumRank, 2)
   assert.equal(changed.me.id, one.me.id)
   for (let i = 0; i < 50; i++) {
-    await request(await token(), saveCommand(profile('Farm ' + i, 3.2, [36, 36, 0, 0])))
+    await legacy(await token(), profile('Farm ' + i, 3.2, [36, 36, 0, 0]))
   }
   const result = await command(c, 'read')
   assert.equal(result.weight.length, 50)
@@ -121,9 +203,9 @@ test('ties share a rank, player scores update and ranks extend beyond the first 
 test('only recipients can accept, and mutual contacts survive server restarts', async t => {
   const initial = await start(t)
   const a = await token(), b = await token(), c = await token()
-  const first = (await initial.command(a, 'sync', profile('一', 2))).me
-  const second = (await initial.command(b, 'sync', profile('二', 3))).me
-  await initial.command(c, 'sync', profile('三', 4))
+  const first = (await initial.command(a, 'sync', profile('一'))).me
+  const second = (await initial.command(b, 'sync', profile('二'))).me
+  await initial.command(c, 'sync', profile('三'))
   await initial.command(a, 'request', first.id, 'self')
   const invite = await initial.command(a, 'request', second.id)
   assert.deepEqual(invite.outgoing, [second])
@@ -161,21 +243,23 @@ test('a second sign-in restores the private farm and keeps a stale device from r
   const a = owner.idToken
   const b = other.idToken
   const privateFarm = {
-    cash: 39823, plots: [{ n: 1, mods: [2, 3] }], heistStars: { bakery: { 1: 3 } },
-    town: { grid: [[1, 2], [3, 4]] }, port: { store: [{ id: 1, n: 14 }] },
+    cash: 39823, heistStars: { bakery: { 1: 3 }, ranch: {} },
     farmer: { cards: [{ name: 'Private card' }] },
   }
-  const create = saveCommand(profile('Orchid', 2.9), 0, privateFarm)
-  const first = await request(a, create)
-  assert.deepEqual(await request(a, create), first)
+  const info = profile('Orchid', 2.9)
+  const first = await legacy(a, info, privateFarm)
   const second = (await register(email, true)).idToken
   const loaded = await request(second, { action: 'load' })
-  assert.deepEqual(loaded.progress, create.progress)
+  assert.deepEqual(loaded.progress, first.progress)
   assert.equal(loaded.id, first.id)
-  assert.deepEqual(await request(b, { action: 'load', uid: owner.localId }), { version: 0, progress: null })
+  const unrelated = await request(b, { action: 'load', uid: owner.localId })
+  assert.equal(unrelated.version, 0)
+  assert.equal(unrelated.progress, null)
 
-  const next = saveCommand(profile('Orchid', 4.1), loaded.version, { ...privateFarm, cash: 112 })
-  await request(second, next)
+  const next = saveCommand(info, loaded.version, { ...loaded.progress, cash: 39763 })
+  next.actions = [[loaded.clock, 'feedBag']]
+  const result = await request(second, next)
+  assert.deepEqual(await request(second, next), result)
   const stale = saveCommand(profile('Old name'), first.version)
   assert.deepEqual(await request(a, stale, 409), { error: 'conflict' })
   assert.deepEqual((await request(a, { action: 'load' })).progress, next.progress)

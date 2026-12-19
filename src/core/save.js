@@ -23,8 +23,17 @@ function showCloudStatus(state) {
     const dialog = document.createElement('dialog')
     dialog.id = 'cloudConflict'
     dialog.dataset.intlIgnore = ''
+    let heading = t('云存档已更新', 'Your cloud save changed')
+    if (['unverified', 'invalid'].includes(cloudFarm.rejection)) {
+      heading = t('服务器未能验证更改', 'The server couldn’t verify this change')
+    } else if (cloudFarm.rejection === 'too_large') {
+      heading = t('存档超出云端大小限制', 'This save exceeds the cloud size limit')
+    } else if (cloudFarm.rejection === 'unauthorized') {
+      heading = t('请重新登录', 'Please sign in again')
+    }
+
     dialog.innerHTML = `
-      <h2>${t('云存档已更新', 'Your cloud save changed')}</h2>
+      <h2>${heading}</h2>
       <p>${t('请重新加载最新进度。本页未同步的更改可下载为离线副本。',
         'Reload to use the latest farm. You can keep unsynced changes in an offline copy.')}</p>
       <button class="mainbtn">${t('加载最新进度', 'Reload farm')}</button>
@@ -39,20 +48,54 @@ function showCloudStatus(state) {
 
   const saved = state === 'saved'
   const offline = state === 'offline'
+  if (saved) {
+    showCoins()
+    market.updateDoor()
+    for (const amount of document.querySelectorAll('output[data-wallet]')) {
+      amount.textContent = num(cloudFarm.wallet[amount.dataset.wallet])
+    }
+  }
+
   $('save').textContent = saved ? t('云端已保存 · 存档管理', 'Cloud saved · Manage save')
     : offline ? t('同步失败 · 重试', 'Sync failed · Retry') : t('正在同步…', 'Saving…')
   const detail = $('cloudStatus')
   if (detail) detail.textContent = $('save').textContent.split(' · ')[0]
 
-  if (offline && !$('cloudNotice')) {
-    const notice = document.createElement('button')
+  if ((offline || state === 'pending') && !$('cloudNotice')) {
+    const notice = document.createElement('dialog')
     notice.id = 'cloudNotice'
     notice.dataset.intlIgnore = ''
-    notice.textContent = t('未同步，已保留在本机 · 重试', 'Changes on this device only · Retry sync')
-    notice.onclick = () => cloudFarm.flush().catch(() => {})
+    notice.innerHTML = `
+      <p></p>
+      <button class="mainbtn">${t('重试', 'Retry')}</button>`
+    notice.oncancel = event => event.preventDefault()
+    notice.querySelector('button').onclick = () => cloudFarm.flush().catch(() => {})
     document.body.append(notice)
+    notice.showModal()
+  }
+
+  if (offline || state === 'pending') {
+    $('cloudNotice').querySelector('p').textContent = offline
+      ? t('连接中断，重新连接后会自动重试。', 'Connection lost. Your farm will sync when you reconnect.')
+      : t('等待服务器计时结束，将自动重试。', 'Waiting for the server timer. Your farm will retry automatically.')
   } else if (saved) {
     $('cloudNotice')?.remove()
+  }
+}
+
+if (cloudFarm) {
+  // Protect the interval between a local animation and its server receipt.
+  // Keep the connection and conflict dialogs usable while play is paused.
+  function waitForSave(event) {
+    if (event.target.closest?.('#cloudNotice, #cloudConflict')) return
+    if (!cloudFarm.paused) return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    if (event.type === 'click') note(labelOf('正在同步…', 'Saving…'))
+  }
+
+  for (const type of ['pointerdown', 'click', 'keydown']) {
+    document.addEventListener(type, waitForSave, true)
   }
 }
 

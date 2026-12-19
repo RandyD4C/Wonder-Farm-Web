@@ -42,6 +42,7 @@ function prepareServer(directory) {
     'server.cjs',
     'bazaar.cjs',
     'src/social/visit.js',
+    ...require('../server/game.cjs').files,
     ...fs.globSync('server/*.cjs'),
   ]
 

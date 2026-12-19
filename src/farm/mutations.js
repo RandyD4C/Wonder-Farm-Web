@@ -80,9 +80,9 @@ const plantMutations = (() => {
   }
 
   const chance = p => p.wet ? 16 : 8
-  function ripen(p, climate) {
+  function ripen(p, climate, draw = Math.random) {
     if (valid(p.infusion)) p.mutation = p.infusion
-    else if (Math.random() * 100 < chance(p)) p.mutation = climate
+    else if (draw() * 100 < chance(p)) p.mutation = climate
     delete p.infusion
   }
   const free = () => !album.trialUsed

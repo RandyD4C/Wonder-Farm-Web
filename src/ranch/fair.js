@@ -19,9 +19,9 @@ const pastureFair = (() => {
     { cost: 50, gift: 'xp', amount: 25 },
     { cost: 68, gift: 'gem', amount: 1 },
   ]
-  function shuffle(list) {
+  function shuffle(list, random) {
     for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
+      const j = Math.floor(random() * (i + 1))
       const item = list[i]
       list[i] = list[j]
       list[j] = item
@@ -33,9 +33,12 @@ const pastureFair = (() => {
   function start(course, guide) {
     if (state.round || !unlocked(course) || ![0, 1].includes(guide)) return false
     const { pairs, turns } = courses[course]
-    const faces = shuffle(pals.map((_, i) => i)).slice(0, pairs)
+    const cloud = globalThis.farmCloud
+    const random = cloud ? roundRandom(cloud.rolls.fair) : Math.random
+    cloud?.record('fair', course, guide)
+    const faces = shuffle(pals.map((_, i) => i), random).slice(0, pairs)
     state.round = {
-      course, guide, cards: shuffle([...faces, ...faces]), matched: [], first: -1,
+      course, guide, cards: shuffle([...faces, ...faces], random), matched: [], first: -1,
       left: turns + guide * 2, peek: guide === 0, mistakes: 0,
     }
     state.result = null
@@ -43,6 +46,7 @@ const pastureFair = (() => {
   }
   function peek() {
     if (!state.round?.peek) return false
+    globalThis.farmCloud?.record('peek')
     state.round.peek = false
     return true
   }
@@ -62,6 +66,7 @@ const pastureFair = (() => {
     const r = state.round
     if (!r || !Number.isInteger(index) || index < 0 || index >= r.cards.length ||
         index === r.first || r.matched.includes(r.cards[index])) return false
+    globalThis.farmCloud?.record('flip', index)
     if (r.first < 0) {
       r.first = index
       return 'first'
@@ -78,14 +83,17 @@ const pastureFair = (() => {
   const owned = (id) => Number.isInteger(id) && state.pals[id] >= 0
   function follow(id) {
     if (id !== -1 && !owned(id)) return false
+    globalThis.farmCloud?.record('follow', id)
     state.active = id
     return true
   }
   function adopt(id) {
     if (!Number.isInteger(id) || !pals[id] || owned(id) || state.clovers < pals[id].cost) return false
+    globalThis.farmCloud?.record('pal', id)
     state.clovers -= pals[id].cost
     state.pals[id] = 0
-    return follow(id)
+    state.active = id
+    return true
   }
   // A pal remembers its own progress when resting. Count products, including the second treat yield.
   function collect(units) {

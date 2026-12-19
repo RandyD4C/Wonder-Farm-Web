@@ -9,29 +9,47 @@ function plant(n) {
 function sale(p) {
   return Math.round(crops[p.n][3] * mult[p.kind] * p.w * (1 + p.mods.length * 0.5) * plantMutations.factor(p.mutation))
 }
+function cropDraw(p, index) {
+  const cloud = globalThis.farmCloud
+  if (!cloud) return Math.random()
+  // Starter crops are already mature. All other draws are issued at planting.
+  return cloud.rolls[s.plots.indexOf(p)]?.[index] ?? 0.5
+}
 function ripe(p, w, k) {
-  let r = Math.random()
+  let r = cropDraw(p, 0)
   p.kind = r < 0.001 ? 5 : r < 0.01 ? 4 : r < 0.05 ? 3 : r < 0.15 ? 2 : r < 0.35 ? 1 : 0
-  if (w === 5 && Math.random() < 0.06) p.kind = 5
+  if (w === 5 && cropDraw(p, 1) < 0.06) p.kind = 5
   p.kind = qualityWhenRipe(p, k ?? p.kind)
-  p.w = +((0.65 + Math.random() * 0.9) * (p.kind === 1 ? 4 : 1)).toFixed(2)
-  plantMutations.ripen(p, w)
+  p.w = +((0.65 + cropDraw(p, 2) * 0.9) * (p.kind === 1 ? 4 : 1)).toFixed(2)
+  plantMutations.ripen(p, w, () => cropDraw(p, 3))
   p.value = sale(p)
   p.g = 1
 }
 function advance(t) {
   if (t <= s.last) return
+  if (globalThis.farmCloud) {
+    if (s.plots.some((p, i) => p && p.g < 1 && !globalThis.farmCloud.rolls[i])) return
+    globalThis.farmCloud.record('grow')
+  }
   let a = s.last
+  const starts = globalThis.farmCloud?.rolls.starts
+  // A delayed planting request may have been approved after the last frame.
+  if (starts && Object.keys(starts).length) {
+    const first = Math.min(...s.plots.map((p, i) => p && p.g < 1 ? starts[i] ?? a : Infinity))
+    if (Number.isFinite(first)) a = Math.max(a, first)
+  }
   while (a < t && s.plots.some((p) => p && p.g < 1)) {
     let w = weather(a),
       end = Math.min(t, s.start + (zone(a) + 1) * 45000)
-    for (let p of s.plots)
+    for (let [i, p] of s.plots.entries())
       if (p && p.g < 1) {
+        const from = Math.max(a, starts?.[i] ?? a)
+        if (from >= end) continue
         if (p.seen !== zone(a)) {
           p.seen = zone(a)
-          if (w >= 2 && Math.random() < 0.32 && !p.mods.includes(w)) p.mods.push(w)
+          if (w >= 2 && cropDraw(p, 3 + w) < 0.32 && !p.mods.includes(w)) p.mods.push(w)
         }
-        p.g += ((travel() * (end - a)) / 1000 / crops[p.n][2]) * (p.wet ? 1.65 : 1) * (w === 1 ? 2 : 1)
+        p.g += ((travel() * (end - from)) / 1000 / crops[p.n][2]) * (p.wet ? 1.65 : 1) * (w === 1 ? 2 : 1)
         if (p.g >= 1) ripe(p, w)
       }
     a = end
@@ -39,7 +57,7 @@ function advance(t) {
   s.last = t
 }
 function stock() {
-  let round = Math.floor((Date.now() - s.start) / 90000)
+  let round = Math.floor((gameTime() - s.start) / 90000)
   if (round !== s.stock) {
     s.stock = round
     s.bought = 0

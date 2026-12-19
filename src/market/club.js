@@ -1,6 +1,7 @@
-// Local, simulated offers only. Dates use the same local calendar as the daily gifts.
+// Online rewards use the farm's calendar. Simulated offers are offline only.
 const farmClub = (() => {
   const day = () => {
+    if (globalThis.farmCloud) return globalThis.farmCloud.day()
     const d = new Date()
     return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000
   }
@@ -34,7 +35,7 @@ const farmClub = (() => {
   const active = () => Boolean(state.month && remaining() > 0)
   const ready = () => active() && state.month.claimed < today()
   const level = () => Math.min(50, 1 + Math.floor(state.season.xp / 100))
-  const seasonDays = () => Math.max(0, state.season.start + 30 - today())
+  const seasonDays = (asOf = today()) => Math.max(0, state.season.start + 30 - asOf)
   const name = (id) => labelOf(...(items[id] || offers[id]))
   const available = (id) => items[id]?.[3] === 'member' ? active() : state.owned.includes(id)
   const worn = (slot) => {
@@ -43,8 +44,12 @@ const farmClub = (() => {
   }
   const frame = () => ({ frameGold: 'gold', frameMint: 'mint', frameCosmos: 'cosmos' })[worn('frame')] || ''
   const actionAllowed = () => !staleBook && !olderJournal()
-  const canBuy = (id) => id === 'gift' ? !state.gift : id === 'member' ? !active() :
-    id === 'pass' && !state.season.premium && seasonDays() > 0
+  function canBuy(id) {
+    if (globalThis.farmCloud) return false
+    if (id === 'gift') return !state.gift
+    if (id === 'member') return !active()
+    return id === 'pass' && !state.season.premium && seasonDays() > 0
+  }
   function setOutfit(id) {
     const slot = items[id][2]
     state.wear[slot] = id
@@ -82,6 +87,7 @@ const farmClub = (() => {
   }
   function daily() {
     if (!actionAllowed() || !ready()) return false
+    globalThis.farmCloud?.record('memberGift')
     state.month.claimed = today()
     commit('club-day', 10)
     return true
@@ -126,13 +132,16 @@ const farmClub = (() => {
   }
   function claim(expectedSeason) {
     if (!actionAllowed() || expectedSeason !== state.season.number || !seasonDays() || !readyLoot().length) return
+    globalThis.farmCloud?.record('seasonLoot', expectedSeason)
     const haul = grantLoot()
     commit('club-loot', haul.gems || 0)
     return haul
   }
-  function tick() {
+  function tick(fromGain = false) {
     const now = day()
     if (now <= state.latest || !actionAllowed()) return false
+    // A harvest or production replay also calls gain, including any rollover.
+    if (!fromGain) globalThis.farmCloud?.record('calendar')
     state.latest = now
     if (state.month && !active()) {
       barn.autoFeed = false
@@ -150,7 +159,7 @@ const farmClub = (() => {
     return true
   }
   function gain(points) {
-    if (day() > state.latest) tick()
+    if (day() > state.latest) tick(true)
     state.season.xp = Math.min(4900, state.season.xp + points)
   }
   // The leaderboard keeps ten harvests. The private cabinet keeps one best harvest per album entry.

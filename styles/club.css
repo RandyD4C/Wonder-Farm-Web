@@ -3,7 +3,7 @@
 .cb-member { --start: #10505e; --end: #19a38e; --floor: #80efd3 }
 .cb-pass { --start: #342368; --end: #8251c9; --floor: #f6abf8 }
 .cbPromos,.cbPrizes,.cbCloset,.cbTabs,.cbTrack { display: grid; gap: 10px }
-.cbPromos { grid-template-columns: repeat(3,minmax(0,1fr)); margin: 1px 1px 9px }
+.cbPromos { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); margin: 1px 1px 9px }
 .mallHero+.cbPromos { margin-top: 12px }
 .cbPromo,.cbBanner {
   position: relative;
@@ -68,7 +68,7 @@
   line-height:1.2;
   font-weight:900;
 }
-.cbTabs { grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:9px }
+.cbTabs { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap:6px; margin-bottom:9px }
 .cbTabs button { padding-inline:2px }
 .cbTabs button[aria-pressed=true],.cbButton.accept {
   background:linear-gradient(#2bb492,#167366);

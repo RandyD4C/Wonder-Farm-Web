@@ -1,3 +1,9 @@
+function guardDraw() {
+  if (!globalThis.farmCloud) return Math.random()
+  T.guardSeed = nextSeed(T.guardSeed ?? globalThis.farmCloud.rolls.guard)
+  return T.guardSeed / 4294967296
+}
+
 const townCombat = (() => {
   const heroes = {
     villager: {
@@ -219,8 +225,8 @@ const townCombat = (() => {
   }
   const living = (unit) => unit.hp > 0
   const units = { ...heroes, ...foes }
-  const pick = (list) => list[Math.floor(Math.random() * list.length)]
-  const draw = (pool) => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]
+  const pick = (list) => list[Math.floor(guardDraw() * list.length)]
+  const draw = (pool) => pool.splice(Math.floor(guardDraw() * pool.length), 1)[0]
   function rollLineup(previous = []) {
     const crew = Object.keys(foes).filter((id) => !foes[id].leader)
     const leaders = Object.keys(foes).filter((id) => foes[id].leader)

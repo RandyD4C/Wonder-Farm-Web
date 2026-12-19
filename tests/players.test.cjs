@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { buildSync } = require('esbuild')
 const vm = require('node:vm')
-const { integration, register, start, project } = require('./firebase.cjs')
+const { integration, register, start, project, legacy } = require('./firebase.cjs')
 const script = new vm.Script(['town/heist-progress', 'social/visit', 'social/players'].map((name) =>
   readFileSync(join(__dirname, '../src/' + name + '.js'), 'utf8')).join('\n') + '\n;farmPlayers')
 
@@ -12,7 +12,7 @@ const script = new vm.Script(['town/heist-progress', 'social/visit', 'social/pla
 function browser({ mass = 0, album = 0, heist, storage = new Map(), cloud } = {}) {
   const records = mass ? [{ w: mass, n: 2, k: 1, region: 1, v: 100 }] : []
   const requests = []
-  const farm = cloud?.progress || { records, plots: [], cash: 12345678, heist, journal: { revision: 0 } }
+  const farm = cloud?.progress || { records, plots: [], cash: 160, heist, journal: { revision: 0 } }
   let time = Date.now()
   const players = script.runInNewContext({
     Date: class extends Date { static now() { return ++time } },
@@ -26,7 +26,7 @@ function browser({ mass = 0, album = 0, heist, storage = new Map(), cloud } = {}
     s: farm, owned: (i) => i < 6, bookState: { revision: 0 }, olderJournal: () => false,
     save: () => cloud.stage(farm, players.sharedProfile()),
     labelOf: (cn) => cn, $: () => ({}),
-    islandNames: [0, 1, 2, 3], regionCount: (n) => n === 0 ? album : 0,
+    islandNames: [0, 1, 2, 3], regionCount: n => n === 0 ? (cloud ? Object.keys(farm.book ?? {}).length : album) : 0,
     fetch: route => requests.push(route),
   })
   return { players, requests, storage, farm }
@@ -90,7 +90,7 @@ const sync = new vm.Script(buildSync({
 async function device(api, user, options = {}) {
   const { storage = new Map(), send = fetch } = options
   const open = sync.runInNewContext({
-    crypto, setTimeout, clearTimeout, AbortSignal, document: { hidden: false },
+    crypto, queueMicrotask, setTimeout, clearTimeout, AbortSignal, document: { hidden: false },
     window: { addEventListener() {} },
     fetch: (url, args) => send(api.base + url, args),
     localStorage: {
@@ -110,13 +110,20 @@ async function device(api, user, options = {}) {
   return { ...client, cloud, save }
 }
 
+async function rankedDevice(api, mass) {
+  const user = await register()
+  const best = { w: mass, n: 2, k: 1, r: 1 }
+  await legacy(user.idToken, { name: 'Daisy', avatar: 1, album: [0, 0, 0, 0], best }, { cash: 12345678 })
+  return device(api, user)
+}
+
 integration('a returning player recovers higher heist scores without losing local bests', async t => {
   const api = await start(t)
   const user = await register()
-  const first = await device(api, user, { heist: { bakery: 14, ranch: 3 } })
-  first.farm.heist.bakery = 7
-  first.farm.heist.ranch = 8
-  await first.save()
+  await legacy(user.idToken, {
+    name: 'Fern', avatar: 0, album: [0, 0, 0, 0], best: null, heist: { bakery: 14, ranch: 3 },
+  }, { heist: { bakery: 7, ranch: 8 } })
+  const first = await device(api, user)
   await first.players.request('read')
   await first.cloud.flush()
   const returning = await device(api, user)
@@ -128,8 +135,8 @@ integration('a returning player recovers higher heist scores without losing loca
 
 integration('online contacts supersede snapshots and offline copies stay disconnected', async t => {
   const api = await start(t)
-  const a = await device(api, await register(), { mass: 4 })
-  const b = await device(api, await register(), { mass: 3 })
+  const a = await rankedDevice(api, 3.2)
+  const b = await rankedDevice(api, 3)
   const p = a.players
   p.importCard(p.decode(b.players.card()))
   await p.request('request', b.players.me().id)
@@ -139,7 +146,10 @@ integration('online contacts supersede snapshots and offline copies stay disconn
   assert.equal(p.friends()[0].id, b.players.me().id)
   assert.ok(!Object.hasOwn(p.online.weight[0], 'cardId'))
   assert.equal(p.scores('weight', true).place, 1)
-  b.farm.records[0].w = 5.26
+  b.cloud.record('harvest', 5, false)
+  b.farm.cash += 1230
+  b.farm.book['0-1'] = 1
+  b.farm.records.unshift({ name: '日焰巨型西瓜', w: 3.28, v: 1230, n: 0, k: 1, region: 0, mutation: 0 })
   await b.save()
   await p.request('read')
   assert.equal(p.scores('weight').place, 2)
@@ -151,9 +161,9 @@ integration('online contacts supersede snapshots and offline copies stay disconn
 
 integration('only shared farms appear on scorecards and accepted friend lists', async t => {
   const api = await start(t)
-  const a = await device(api, await register(), { mass: 4.56 })
+  const a = await rankedDevice(api, 4.56)
   const owner = a.players
-  const friend = (await device(api, await register(), { mass: 3 })).players
+  const friend = (await rankedDevice(api, 3)).players
   assert.equal(owner.sharing(), false)
   const noVisit = owner.card()
   assert.ok(!friend.decode(noVisit).visit)
@@ -192,7 +202,8 @@ integration('a lost acknowledgement followed by another action recovers only on 
     async send(url, args) {
       const response = await fetch(url, args)
       if (loseResponse) {
-        client.farm.cash = 407
+        client.cloud.record('feedBag')
+        client.farm.cash -= 60
         client.cloud.stage(client.farm, client.players.sharedProfile())
         throw Error('connection dropped')
       }
@@ -200,15 +211,16 @@ integration('a lost acknowledgement followed by another action recovers only on 
     },
   })
   loseResponse = true
-  client.farm.cash = 310
+  client.cloud.record('reward', 'daily')
+  client.farm.cash += 120
   await assert.rejects(client.save(), /connection dropped/)
   client.cloud.close()
   const other = await device(api, await register(), { storage })
-  assert.equal(other.farm.cash, 12345678)
+  assert.equal(other.farm.cash, 160)
   const recovered = await device(api, user, { storage })
-  assert.equal(recovered.farm.cash, 407)
+  assert.equal(recovered.farm.cash, 220)
   const fresh = await device(api, user)
-  assert.equal(fresh.farm.cash, 407)
+  assert.equal(fresh.farm.cash, 220)
 })
 
 integration('offline changes survive a restart for export without replacing another device’s progress', async t => {
@@ -216,17 +228,19 @@ integration('offline changes survive a restart for export without replacing anot
   const user = await register()
   const storage = new Map()
   const first = await device(api, user, { storage })
-  first.farm.cash = 752
+  first.cloud.record('feedBag')
+  first.farm.cash -= 60
   first.cloud.stage(first.farm, first.players.sharedProfile())
   first.cloud.close()
 
   const second = await device(api, user)
-  second.farm.cash = 358
+  second.cloud.record('reward', 'daily')
+  second.farm.cash += 120
   await second.save()
 
   const reopened = await device(api, user, { storage })
-  assert.equal(reopened.farm.cash, 752)
+  assert.equal(reopened.farm.cash, 100)
   await assert.rejects(reopened.cloud.flush(), /changed/)
   const latest = await api.request(user.idToken, { action: 'load' })
-  assert.equal(latest.progress.cash, 358)
+  assert.equal(latest.progress.cash, 280)
 })

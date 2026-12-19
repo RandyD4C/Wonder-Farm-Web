@@ -179,6 +179,7 @@ const battleScene = (() => {
     const before = fighters.map((f) => f.unit.hp)
     const result = townCombat.act(battle, move, target)
     if (!result) return
+    globalThis.farmCloud?.record('turn', move ?? null, target ?? null)
     const source = fighters.find((f) => f.unit === actor)
     const hits = fighters.filter((f, i) => f.unit.hp < before[i])
     if (hits.length > 1 && heroes[actor.id]?.targeted) {

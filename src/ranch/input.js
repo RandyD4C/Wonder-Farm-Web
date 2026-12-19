@@ -5,6 +5,7 @@ $('animalExtra').onclick = () => tend(spot, $('animalExtra').dataset.mode, true)
 $('ranchHelp').onclick = ranchManual
 $('buyFeed').onclick = () => {
   if (s.cash < 60) return note('金币不足，收获作物也能得到饲料。')
+  globalThis.farmCloud?.record('feedBag')
   s.cash -= 60
   barn.feed += 5
   ding(524)

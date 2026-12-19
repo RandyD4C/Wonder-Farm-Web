@@ -1,14 +1,3 @@
-// All movement, hit testing, and the waterline use the original 480 × 380 scene coordinates.
-function oceanShoal(ocean, zone) {
-  const n = ocean.pools[zone].reduce((k,f)=>k+ocean.data.records[f.id].count,0)
-  const spots = [[76,275],[104,202],[54,229],[116,278]]
-  const [x,y] = spots[(n+zone)%spots.length]
-  return { x:x+160*zone, y }
-}
-function nearShoal(ocean) {
-  const p = oceanShoal(ocean,ocean.zone())
-  return Math.hypot(p.x-ocean.data.x,p.y-ocean.data.y)<36
-}
 function oceanScene(g,t,night,ocean,boat,weather) {
   const { data, line } = ocean
   const { x,y } = data

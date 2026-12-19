@@ -21,8 +21,6 @@ function drawIcon(el, id) {
   ghIcon(el.getContext('2d'), id)
 }
 const free = () => openGround()
-const cost = (i) => Math.floor(crops[i][1] * (stock() === i && s.bought < 3 ? 0.5 : 1))
-const canRescue = () => !s.plots.some(Boolean) && !s.bag.some(Boolean) && s.cash < crops[0][1]
 function purchaseSeed(i, shown) {
   if (i === 5) return false
   const pay = cost(i)
@@ -36,6 +34,7 @@ function purchaseSeed(i, shown) {
     note('购买' + speciesName(i) + '种子还差 ' + (pay - s.cash) + ' 金币。')
     return false
   }
+  globalThis.farmCloud?.record('seed', i)
   s.cash -= pay
   if (pay < crops[i][1]) s.bought++
   return true
@@ -47,12 +46,6 @@ $('buySeed').onclick = () => {
   refresh()
   ding(659)
   note(speciesName(seed) + '种子已放入种子袋，现有 ' + s.bag[seed] + ' 粒。')
-}
-function nameOf(p) {
-  return (
-    plantMutations.name(p.mutation, false) + p.mods.map((i) => mods[i]).join('') +
-    (p.kind > 0 ? kinds[p.kind] : '') + speciesName(p.n, p.region || 0)
-  )
 }
 function buttons() {
   let offer = stock()
@@ -128,10 +121,11 @@ balancePopup.onbeforetoggle = ({ newState }) => {
 }
 function showCoins() {
   const amount = $('money')
-  const full = num(s.cash)
+  const cash = globalThis.farmCloud?.wallet.cash ?? s.cash
+  const full = num(cash)
   const label = full + labelOf(' 金币', ' coins')
-  amount.textContent = narrowHeader.matches ? compactCoins.format(s.cash) : full
-  amount.classList.toggle('long', !narrowHeader.matches && s.cash >= 100000)
+  amount.textContent = narrowHeader.matches ? compactCoins.format(cash) : full
+  amount.classList.toggle('long', !narrowHeader.matches && cash >= 100000)
   if (balancePopup.textContent !== label) {
     balancePopup.textContent = label
     balanceButton.setAttribute('aria-label', label)
@@ -143,7 +137,7 @@ let lastImg = '',
 function ui() {
   penUI()
   townUI()
-  let t = Date.now(),
+  let t = gameTime(),
     p = s.plots[selected],
     w = weather(t),
     a = $('action'),
