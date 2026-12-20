@@ -75,7 +75,10 @@ function openLedger(db, paymentFarm, live) {
       if (!initial && (!current.recurring || current.status === 'cancelled' || result.status === 'cancelled')) {
         return current
       }
-      if (current.capturing && !order.capturing && result.status === 'cancelled') {
+      // A later approval lookup may omit the payer's country while a
+      // capture is in flight. Neither that nor a stale cancel can release it.
+      if (current.capturing && (result.status === 'ineligible' ||
+          (!order.capturing && result.status === 'cancelled'))) {
         return { ...current, status: 'pending' }
       }
       if (current.external !== order.external) throw new ApiError('conflict', 409)
@@ -86,6 +89,7 @@ function openLedger(db, paymentFarm, live) {
       const changes = {}
       if (initial) {
         update.status = result.status
+        if (current.capturing) update.capturing = false
         update.finished = Date.now()
         update.url = null
         changes.id = null

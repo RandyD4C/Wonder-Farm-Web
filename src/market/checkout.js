@@ -4,6 +4,8 @@ const farmCheckout = (() => {
   const checkout = globalThis.farmCloud?.checkout
   const t = labelOf
   const sandbox = checkout?.sandbox !== false
+  const finished = ['paid', 'cancelled', 'declined', 'review', 'ineligible', 'not_found', 'season_ending']
+  let pendingButton
   const providers = {
     stripe: 'https://checkout.stripe.com',
     paypal: sandbox ? 'https://www.sandbox.paypal.com' : 'https://www.paypal.com',
@@ -136,11 +138,73 @@ const farmCheckout = (() => {
     action(t('保留自动续费', 'Keep renewal'), null, true)
   }
 
+  function waiting() {
+    return Boolean(pendingButton?.isConnected && $('modal').open)
+  }
+
+  // A webhook can finish the order and clear the account's checkout lock.
+  // Keep checking this specific order, even when Club management is available.
+  function watchPayment(id, button, reload) {
+    const dialog = $('modal')
+    const status = $('body').querySelector('[role="status"]')
+    const delays = [2, 3, 5, 5, 5, 10, 15, 15]
+    let timer
+    pendingButton = button
+    const current = () => pendingButton === button && waiting()
+
+    function stop() {
+      clearTimeout(timer)
+      dialog.removeEventListener('close', onClose)
+      if (pendingButton === button) pendingButton = null
+    }
+    function onClose() {
+      // A queued close event can belong to an earlier use of this dialog.
+      if (!current()) stop()
+    }
+    function schedule() {
+      if (!delays.length) {
+        status.textContent = t('暂未确认到账，请稍后点击「查看支付状态」。无需重复付款。',
+          'Still waiting for confirmation. Use “Check payment” again later. Don’t pay again.')
+        return
+      }
+      timer = setTimeout(check, delays.shift() * 1000)
+    }
+    async function check() {
+      if (!current() || checkout.busy || !canStore || olderJournal()) return stop()
+      button.disabled = true
+      let result
+      try {
+        await cloudFarm.flush()
+        if (!current()) return stop()
+        result = await checkout.request({ action: 'check', id })
+      } catch {
+        // A lost response is not a failed payment. Keep the manual check.
+      } finally {
+        button.disabled = false
+      }
+      if (!current() || checkout.busy || !canStore || olderJournal()) return stop()
+      if (result?.id !== id || !finished.includes(result.status)) return schedule()
+
+      // Reopen the authoritative save and its receipt together. The polling
+      // response alone must never change a player's wallet or membership.
+      return navigate(() => {
+        if (current()) reload()
+        else checkout.busy = false
+      })
+    }
+
+    dialog.addEventListener('close', onClose)
+    status.textContent = t('正在自动查询，到账后会更新庄园。请勿重复付款。',
+      'Checking automatically. Your farm will refresh once confirmed. Don’t pay again.')
+    schedule()
+  }
+
   function receipt(order) {
     const { status, product, id } = order
     const messages = {
       paid: sandbox ? t('测试购买成功', 'Test purchase complete') : t('购买成功', 'Purchase complete'),
       cancelled: sandbox ? t('测试支付已取消', 'Test payment cancelled') : t('已取消支付', 'Payment cancelled'),
+      declined: t('PayPal 拒绝了此次付款', 'PayPal declined this payment'),
       open: sandbox ? t('测试支付未完成', 'Unfinished test payment') : t('支付未完成', 'Unfinished payment'),
       pending: sandbox ? t('正在确认测试支付', 'Test payment pending') : t('正在确认支付', 'Payment pending'),
       unavailable: sandbox ? t('无法连接测试支付平台', 'Test checkout unavailable') : t('暂时无法支付', 'Checkout unavailable'),
@@ -154,25 +218,30 @@ const farmCheckout = (() => {
     const bonus = order.first ? t('赠送金冠小鸡', 'Royal Chick added') : ''
     const terms = order.recurring && status === 'open' ? renewalTerms((order.sen / 100).toFixed(2)) : ''
     let extra = status === 'review' ? t('订单 ', 'Order ') + id : ''
+    if (status === 'declined') {
+      extra = t('请回到商城重新下单，在 PayPal 选择其他付款方式。', 'Return to the shop and choose another payment method in PayPal.')
+    }
     if (status === 'season_ending') {
       extra = t('本赛季最后 30 分钟无法使用银行卡购买。', 'Card checkout closes 30 minutes before the season ends.')
     }
     show(messages[status], `<div data-receipt>${detail}</div>${bonus}${terms}<div>${extra}</div>`)
-    if (['paid', 'cancelled', 'review', 'ineligible', 'not_found', 'season_ending'].includes(status)) {
+    if (finished.includes(status)) {
       checkout.result = null
       return
     }
 
     checkout.result = order
-    const path = id ? '/?checkout=' + encodeURIComponent(id) : '/'
+    const checkId = id || order.retryId
+    const path = checkId ? '/?checkout=' + encodeURIComponent(checkId) : '/'
     if (status === 'open' && !checkout.onHold) {
       const resume = action(t('继续支付', 'Resume checkout'), () => redirect(order))
       resume.dataset.provider = order.provider
       confirmRenewal()
     }
-    const check = () => id ? location.replace(path) : location.reload()
-    action(t('查看支付状态', 'Check payment'), check, status === 'open')
-    if (status === 'pending' && checkout.club?.id === id && checkout.club.renewal !== 'stopped') {
+    const check = () => checkId ? location.replace(path) : location.reload()
+    const button = action(t('查看支付状态', 'Check payment'), check, status === 'open')
+    if (status === 'pending' && id) watchPayment(id, button, check)
+    if (status === 'pending' && id && checkout.club?.id === id && checkout.club.renewal !== 'stopped') {
       checkout.result = null
       const manage = action(t('管理庄园月卡', 'Manage Farm Club'), null, true)
       manage.onclick = () => {
@@ -196,5 +265,5 @@ const farmCheckout = (() => {
     receipt(checkout.result)
   }
 
-  return { open, landing, ledger, date, stopRenewal }
+  return { open, landing, ledger, date, stopRenewal, waiting }
 })()

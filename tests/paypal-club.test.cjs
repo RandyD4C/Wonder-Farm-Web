@@ -111,6 +111,8 @@ test('PayPal rejects a plan with a different interval, fee, trial, tax, quantity
     plan => { plan.billing_cycles[0].tenure_type = 'TRIAL' },
     plan => { plan.payment_preferences.setup_fee = amount },
     plan => { plan.payment_preferences.auto_bill_outstanding = true },
+    plan => { plan.payment_preferences.payment_failure_threshold = 5 },
+    plan => { delete plan.payment_preferences.payment_failure_threshold },
     plan => { plan.taxes = { percentage: '6', inclusive: false } },
     plan => { plan.quantity_supported = true },
     plan => { plan.billing_cycles[0].pricing_scheme.fixed_price = { ...amount, currency_code: 'USD' } },

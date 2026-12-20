@@ -514,7 +514,7 @@
       if (panel.open && !page) update()
     }, 10000)
     setInterval(() => {
-      if (!panel.open && !document.hidden && !staleBook) players.request('status').catch(() => {})
+      if (!panel.open && !document.hidden && !staleBook && !farmCheckout.waiting()) players.request('status').catch(() => {})
     }, 30000)
   }
 })()

@@ -31,6 +31,9 @@ async function restoreCheckout(options, request) {
     checkout.result = result
   } catch (error) {
     checkout.result = { status: error.message === 'not_found' ? 'not_found' : 'unavailable' }
+    // The webhook may have cleared the farm's order lock already. Retry the
+    // exact receipt without retaining provider parameters or offering cancel.
+    if (checkout.result.status === 'unavailable' && /^[0-9a-f]{32}$/.test(id)) checkout.result.retryId = id
   }
 
   window.addEventListener('pageshow', event => {

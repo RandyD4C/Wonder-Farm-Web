@@ -23,10 +23,12 @@ function identify({ id, event_type: type, resource }) {
   if (type === 'CHECKOUT.ORDER.APPROVED') return { external: resource.id }
   if (type === 'CHECKOUT.PAYMENT-APPROVAL.REVERSED') return { external: resource.id, cancel: true }
 
-  if (type === 'PAYMENT.CAPTURE.COMPLETED' || type === 'PAYMENT.CAPTURE.DENIED') {
+  const declined = type === 'PAYMENT.CAPTURE.DECLINED' || type === 'PAYMENT.CAPTURE.DENIED'
+  if (type === 'PAYMENT.CAPTURE.COMPLETED' || declined) {
     const external = resource.supplementary_data?.related_ids?.order_id
     const notice = external ? { external } : { id: resource.custom_id }
-    if (type === 'PAYMENT.CAPTURE.DENIED') notice.cancel = true
+    // Inspect the matching order without initiating another capture.
+    if (declined) notice.cancel = true
     return notice
   }
 

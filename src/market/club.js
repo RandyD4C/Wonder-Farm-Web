@@ -33,7 +33,9 @@ const farmClub = (() => {
   const today = () => Math.max(state.latest, day())
   function remaining() {
     if (state.month?.paidUntil) {
-      return Math.max(0, Math.ceil((state.month.paidUntil - gameTime()) / 86400000))
+      // The provider's billing hour can add a few hours to the first 30 days.
+      const days = Math.ceil((state.month.paidUntil - gameTime()) / 86400000)
+      return Math.max(0, Math.min(30, days))
     }
     return Math.max(0, (state.month?.end ?? 0) - today())
   }

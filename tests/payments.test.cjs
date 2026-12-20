@@ -608,6 +608,137 @@ test('a cancellation cannot discard an in-flight PayPal capture or its verified 
   assert.equal((await api.request(key, { action: 'load' })).wallet.gems, 60)
 })
 
+function paypalCaptureFailure(error = Object.assign(Error('UNPROCESSABLE_ENTITY'), {
+  statusCode: 422,
+  result: { name: 'UNPROCESSABLE_ENTITY', details: [{ issue: 'INSTRUMENT_DECLINED' }] },
+})) {
+  const { paypalProvider } = require('../server/payments/paypal.cjs')
+  const state = { captures: 0, reads: 0, afterCapture: 'APPROVED' }
+  state.provider = paypalProvider({
+    async createOrder({ body }) {
+      const id = 'ORDER-' + body.purchaseUnits[0].customId
+      state.order = { ...body, id, status: 'APPROVED', payer: { address: { countryCode: 'MY' } } }
+      state.order.purchaseUnits[0].payee = { merchantId: 'merchant' }
+      return { result: {
+        id, links: [{ rel: 'approve', href: 'https://www.paypal.com/checkoutnow?token=' + id }],
+      } }
+    },
+    async getOrder({ id }) {
+      assert.equal(id, state.order.id)
+      state.reads++
+      if (state.reads === state.failReadAt) throw Error('order temporarily unavailable')
+      return { result: structuredClone(state.order) }
+    },
+    async captureOrder({ id }) {
+      assert.equal(id, state.order.id)
+      state.captures++
+      state.order.status = state.afterCapture
+      throw error
+    },
+  }, { live: true, merchantId: 'merchant' })
+  return state
+}
+
+test('a confirmed PayPal instrument decline releases the checkout without crediting the farm', async t => {
+  const paypal = paypalCaptureFailure()
+  const api = await start(t, { paypal: paypal.provider })
+  const buy = { action: 'start', provider: 'paypal', product: 'gems60' }
+  for (const status of ['APPROVED', 'PAYER_ACTION_REQUIRED']) {
+    paypal.afterCapture = status
+    const key = await player(api)
+    const { id } = await payment(api, key, buy)
+    const check = { action: 'check', id }
+    const reads = paypal.reads
+    assert.equal((await payment(api, key, check)).status, 'declined')
+    assert.ok(paypal.reads >= reads + 2, 'recheck the PayPal order after the decline')
+    assert.equal((await payment(api, key, check)).status, 'declined')
+    assert.equal((await payment(api, key, { action: 'check' })).status, 'none')
+    assert.equal((await api.request(key, { action: 'load' })).wallet.gems, 0)
+    const retry = await payment(api, key, buy)
+    assert.equal(retry.status, 'open')
+    assert.notEqual(retry.id, id)
+  }
+  assert.equal(paypal.captures, 2)
+})
+
+test('a PayPal decline survives a failed order lookup without attempting a second capture', async t => {
+  const paypal = paypalCaptureFailure()
+  paypal.failReadAt = 2
+  const api = await start(t, { paypal: paypal.provider })
+  const key = await player(api)
+  const buy = { action: 'start', provider: 'paypal', product: 'gems60' }
+  const { id } = await payment(api, key, buy)
+  const check = { action: 'check', id }
+  assert.equal((await payment(api, key, check, 503)).error, 'unavailable')
+  delete paypal.order.payer
+  const retry = await payment(api, key, buy)
+  assert.equal(retry.status, 'pending')
+  assert.equal(retry.url, undefined)
+  assert.equal((await payment(api, key, check)).status, 'declined')
+  assert.equal(paypal.captures, 1)
+  assert.equal((await payment(api, key, { action: 'check' })).status, 'none')
+  assert.equal((await api.request(key, { action: 'load' })).wallet.gems, 0)
+  assert.notEqual((await payment(api, key, buy)).id, id)
+})
+
+test('a PayPal capture timeout keeps the checkout reserved until a late payment is credited once', async t => {
+  const paypal = paypalCaptureFailure(Object.assign(Error('capture timed out'), { code: 'ETIMEDOUT' }))
+  const api = await start(t, { paypal: paypal.provider })
+  const key = await player(api)
+  const buy = { action: 'start', provider: 'paypal', product: 'gems60' }
+  const { id } = await payment(api, key, buy)
+  const check = { action: 'check', id }
+  assert.equal((await payment(api, key, check, 503)).error, 'unavailable')
+  assert.equal((await payment(api, key, { action: 'cancel', id })).status, 'pending')
+  delete paypal.order.payer
+  assert.equal((await payment(api, key, check)).status, 'pending')
+  const retry = await payment(api, key, buy)
+  assert.equal(retry.status, 'pending')
+  assert.equal(retry.url, undefined)
+  assert.equal((await payment(api, key, { ...buy, product: 'gems200' }, 409)).error, 'in_progress')
+  const before = await api.request(key, { action: 'load' })
+  assert.equal(before.wallet.gems, 0)
+
+  const unit = paypal.order.purchaseUnits[0]
+  paypal.order.status = 'COMPLETED'
+  unit.payments = { captures: [{ id: 'LATE-CAPTURE', status: 'COMPLETED', amount: unit.amount }] }
+  assert.equal((await payment(api, key, { action: 'check' })).status, 'paid')
+  assert.equal((await payment(api, key, check)).status, 'paid')
+  assert.equal(paypal.captures, 1)
+  const after = await api.request(key, { action: 'load' })
+  assert.equal(after.wallet.gems, 60)
+  assert.equal(after.version, before.version + 1)
+  assert.equal(after.progress.market.records.length, 1)
+})
+
+test('a PayPal decline with only a custom ID waits for the capture status and never recaptures', async t => {
+  const paypal = paypalCaptureFailure(Object.assign(Error('capture timed out'), { code: 'ETIMEDOUT' }))
+  paypal.provider.notification = body => JSON.parse(body)
+  const api = await start(t, { paypal: paypal.provider })
+  const key = await player(api)
+  const buy = { action: 'start', provider: 'paypal', product: 'gems60' }
+  const { id } = await payment(api, key, buy)
+  const check = { action: 'check', id }
+  await payment(api, key, check, 503)
+  const notify = async expected => {
+    const response = await fetch(api.base + '/api/webhooks/paypal', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, cancel: true }),
+    })
+    assert.equal(response.status, expected, await response.text())
+  }
+  await notify(503)
+  const unit = paypal.order.purchaseUnits[0]
+  paypal.order.status = 'COMPLETED'
+  unit.payments = { captures: [{ id: 'DECLINED-CAPTURE', status: 'DECLINED', amount: unit.amount }] }
+  await notify(200)
+  await notify(200)
+  assert.equal((await payment(api, key, check)).status, 'declined')
+  assert.equal((await payment(api, key, { action: 'check' })).status, 'none')
+  assert.equal(paypal.captures, 1)
+  assert.equal((await api.request(key, { action: 'load' })).wallet.gems, 0)
+})
+
 test('a paid invoice is retried if the gateway is still reporting the previous period', async t => {
   const stripe = clubProvider()
   const api = await start(t, { stripe: stripe.provider })

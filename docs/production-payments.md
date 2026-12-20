@@ -55,6 +55,7 @@ charge.dispute.created
 CHECKOUT.ORDER.APPROVED
 CHECKOUT.PAYMENT-APPROVAL.REVERSED
 PAYMENT.CAPTURE.COMPLETED
+PAYMENT.CAPTURE.DECLINED
 PAYMENT.CAPTURE.DENIED
 PAYMENT.CAPTURE.REFUNDED
 PAYMENT.CAPTURE.REVERSED
@@ -69,6 +70,8 @@ BILLING.SUBSCRIPTION.SUSPENDED
 BILLING.SUBSCRIPTION.EXPIRED
 CUSTOMER.DISPUTE.CREATED
 ```
+
+For PayPal, subscribe to the v2 `PAYMENT.CAPTURE.DECLINED` event and keep the legacy `PAYMENT.CAPTURE.DENIED` event when available. If the dashboard omits a required event, verify the app's subscriptions before launch. The Farm Club plan must pause after one missed billing cycle and automatic collection of outstanding payments must be off.
 
 Both endpoints use the existing Firebase Hosting `/api/**` rewrite. Customer commands require a Firebase ID token. Webhooks authenticate with the provider's signature instead. Browser return parameters and webhook amounts cannot award gems or extend membership by themselves.
 

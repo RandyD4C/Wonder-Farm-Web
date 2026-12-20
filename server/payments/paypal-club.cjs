@@ -14,7 +14,7 @@ function validatePlan(plan, planId, order) {
       plan.billingCycles?.length !== 1 || cycle.tenureType !== 'REGULAR' || cycle.totalCycles !== 0 ||
       cycle.frequency?.intervalUnit !== 'DAY' || cycle.frequency.intervalCount !== 30 ||
       !matchesAmount(cycle.pricingScheme?.fixedPrice, order.sen) ||
-      preferences?.autoBillOutstanding !== false ||
+      preferences?.autoBillOutstanding !== false || preferences.paymentFailureThreshold !== 1 ||
       (preferences.setupFee && !matchesAmount(preferences.setupFee, 0)) ||
       (plan.taxes && Number(plan.taxes.percentage) !== 0)) {
     throw new ApiError('payment_mismatch', 409)

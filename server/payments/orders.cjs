@@ -95,10 +95,23 @@ function openPayments(db, paymentFarm, providers, live = false) {
     return db.runTransaction(async tx => {
       const current = (await tx.get(ref)).data()
       if (current.status !== 'open') return false
+      if (current.captureDeclined) throw new ApiError('pending', 503)
       if (current.capturing) return true
       if (current.expires && Date.now() >= current.expires) return false
       tx.update(ref, { capturing: true })
       return true
+    })
+  }
+
+  // Keep evidence of a definitive processor rejection if the follow-up
+  // order read fails. A later check must only inspect that payment.
+  async function recordDecline(order) {
+    const ref = orders.doc(order.id)
+    await db.runTransaction(async tx => {
+      const current = (await tx.get(ref)).data()
+      if (current.status === 'open' && current.capturing && current.external === order.external) {
+        tx.update(ref, { captureDeclined: true })
+      }
     })
   }
 
@@ -110,14 +123,14 @@ function openPayments(db, paymentFarm, providers, live = false) {
 
     const provider = providers[order.provider]
     if (!provider) throw new ApiError('unavailable', 503)
-    const result = await provider.inspect(order, cancel, () => beginCapture(order))
+    const result = await provider.inspect(order, cancel, () => beginCapture(order), () => recordDecline(order))
     if (result.status === 'pending' && order.recurring && result.subscription) {
       // A billing agreement may already be active before its first receipt.
       // Allow cancellation immediately, without granting any access.
       return settle(order, result)
     }
     if (['open', 'pending', 'unavailable'].includes(result.status)) return { ...order, status: result.status }
-    if (!['paid', 'reversed', 'cancelled', 'ineligible'].includes(result.status)) throw new ApiError('unavailable', 503)
+    if (!['paid', 'reversed', 'cancelled', 'ineligible', 'declined'].includes(result.status)) throw new ApiError('unavailable', 503)
     return settle(order, result)
   }
 
@@ -147,6 +160,8 @@ function openPayments(db, paymentFarm, providers, live = false) {
     if (Object.keys(command).some(key => !fields.includes(key))) throw new ApiError()
     if (starting) {
       const order = await reserve(uid, command, origin)
+      // The original PayPal approval link is no longer a safe retry path.
+      if (order.capturing) return summary({ ...order, status: 'pending' })
       return summary(order.external ? order : await connect(order))
     }
 
@@ -199,7 +214,9 @@ function openPayments(db, paymentFarm, providers, live = false) {
 
     if (order.status === 'open' || order.status === 'pending') {
       const result = await reconcile(order, event.cancel)
-      if (event.external && ['open', 'pending', 'unavailable'].includes(result.status)) {
+      // PayPal may only send our custom_id on a capture notification.
+      const checkoutEvent = event.external || (provider === 'paypal' && !order.recurring && event.id)
+      if (checkoutEvent && ['open', 'pending', 'unavailable'].includes(result.status)) {
         throw new ApiError('pending', 503)
       }
     } else if (order.recurring && order.subscription && event.subscription) {

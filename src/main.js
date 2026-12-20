@@ -1,4 +1,7 @@
-if (cloudFarm) cloudFarm.onStatus = showCloudStatus
+// During a pending return even the startup saves from wake() and journey.init()
+// could race the payment webhook. Defer them until the player resumes play.
+const confirmingPayment = cloudFarm?.checkout?.result?.status === 'pending'
+if (cloudFarm && !confirmingPayment) cloudFarm.onStatus = showCloudStatus
 setInterval(tTick, 300)
 soundUI()
 ranchSwitch(grazing, false, inTown, location.hash === '#ocean')
@@ -6,8 +9,9 @@ wake()
 farmClub.tick()
 journey.init()
 if (cloudFarm?.state === 'conflict') showCloudStatus('conflict')
-else if (cloudFarm) farmPlayers.request('status').catch(() => {})
+else if (cloudFarm && !confirmingPayment) farmPlayers.request('status').catch(() => {})
 farmAssistant.tick()
+if (confirmingPayment) cloudFarm.onStatus = showCloudStatus
 queueMicrotask(market.landing)
 queueMicrotask(clubPanel.landing)
 queueMicrotask(oceanGame.landAtHub)
@@ -20,7 +24,9 @@ queueMicrotask(manorPanel.land)
 queueMicrotask(farmCheckout.landing)
 if (transferred) note('庄园已接回，点击「小镇」开启第一趟运输。', 3700)
 setInterval(() => {
-  if (cloudFarm?.paused) return
+  // A receipt advances the same cloud version as a save. Let checkout
+  // reload it before background growth stages a save against the old farm.
+  if (cloudFarm?.paused || farmCheckout.waiting()) return
   let ready = s.plots.map((p) => p?.g === 1),
     old = s.stock
   advance(gameTime())
@@ -53,6 +59,7 @@ function saveBeforeLeaving() {
 }
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden) return saveBeforeLeaving()
+  if (farmCheckout.waiting()) return
   if (cloudFarm) await farmPlayers.request('status').catch(() => {})
   if (!staleBook) wake()
 })

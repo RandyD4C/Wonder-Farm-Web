@@ -5,12 +5,12 @@ const { join } = require('node:path')
 const vm = require('node:vm')
 const script = new vm.Script(readFileSync(join(__dirname, '../src/market/club.js'), 'utf8') + '\n;farmClub')
 
-function farm(s = { records: [], cash: 0, market: { owned: [], wear: {}, gems: 0 } }) {
+function farm(s = { records: [], cash: 0, market: { owned: [], wear: {}, gems: 0 } }, gameTime) {
   let offset = 0
   const barn = { feed: 0, autoFeed: false }
   const club = script.runInNewContext({
     Date: class extends Date { constructor() { super(2026, 11, 16 + offset, 12) } },
-    s, barn, T: { wood: 0, brick: 0 }, bookState: { revision: 0 },
+    s, barn, gameTime, T: { wood: 0, brick: 0 }, bookState: { revision: 0 },
     bookKey: (r, n, k) => (r ? r + ':' : '') + n + '-' + k,
     market: { earn(amount) { s.market.gems += amount } },
     staleBook: false, olderJournal: () => false, save() {}, refresh() {},
@@ -55,6 +55,23 @@ test('club daily gems follow local calendar days and membership perks expire bef
   assert.equal(club.remaining(), 30)
   assert.equal(club.worn('pet'), 'bunny')
   assert.equal(club.daily(), true)
+})
+
+test('a paid Club period displays at most 30 days and lasts until the exact provider expiry', () => {
+  let now = Date.UTC(2026, 11, 20, 7)
+  const { club } = farm(undefined, () => now)
+  const paidUntil = Date.UTC(2027, 0, 19, 10) // 30 days and 3 hours after payment
+  club.subscribe(paidUntil, true)
+  assert.equal(club.remaining(), 30)
+  assert.equal(club.state.month.paidUntil, paidUntil)
+  now = paidUntil - 29 * 86400000
+  assert.equal(club.remaining(), 29)
+  now = paidUntil - 1
+  assert.equal(club.remaining(), 1)
+  assert.equal(club.active(), true)
+  now = paidUntil
+  assert.equal(club.remaining(), 0)
+  assert.equal(club.active(), false)
 })
 
 test('premium unlocks past levels without repeating free rewards or advancing XP', () => {

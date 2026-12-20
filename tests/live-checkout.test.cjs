@@ -103,6 +103,14 @@ test('PayPal live orders require the intended merchant and a single final MYR ca
   assert.equal(captures, 1)
   unit.payments.captures[0].status = 'REFUNDED'
   assert.equal((await provider.inspect(order)).status, 'reversed')
+  for (const status of ['DECLINED', 'DENIED', 'FAILED']) {
+    unit.payments.captures[0].status = status
+    assert.equal((await provider.inspect(order)).status, 'declined')
+  }
+  for (const status of ['PENDING', 'UNKNOWN']) {
+    unit.payments.captures[0].status = status
+    assert.equal((await provider.inspect(order)).status, 'pending')
+  }
   unit.payments.captures[0].finalCapture = false
   await assert.rejects(provider.inspect(order), /payment_mismatch/)
   result.links[0].href = 'https://www.sandbox.paypal.com/checkoutnow?token=ORDER'

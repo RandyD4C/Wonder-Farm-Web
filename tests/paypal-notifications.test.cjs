@@ -65,6 +65,10 @@ test('PayPal links captures, club renewals, refunds and disputes to their origin
   const event = (type, resource) => verify(payload(type, resource), headers)
   const related = { supplementary_data: { related_ids: { order_id: 'ORDER-ID' } } }
   assert.deepEqual(await event('PAYMENT.CAPTURE.COMPLETED', { ...related, id: 'CAPTURE' }), { external: 'ORDER-ID' })
+  for (const type of ['PAYMENT.CAPTURE.DECLINED', 'PAYMENT.CAPTURE.DENIED']) {
+    assert.deepEqual(await event(type, { ...related, id: 'CAPTURE' }), { external: 'ORDER-ID', cancel: true })
+    assert.deepEqual(await event(type, { custom_id: 'LOCAL-ID' }), { id: 'LOCAL-ID', cancel: true })
+  }
   assert.deepEqual(await event('PAYMENT.SALE.COMPLETED', {
     id: 'SALE', billing_agreement_id: 'I-1234',
   }), { subscription: 'I-1234', sale: 'SALE' })
