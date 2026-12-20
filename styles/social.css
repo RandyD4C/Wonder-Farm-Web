@@ -192,6 +192,9 @@
 .sfPair button { flex: 1 }
 .sfCode { padding: 7px 10px; background: #f9dda6; font-weight: 750; margin-bottom: 10px; border-radius: 10px }
 .sfCode b { font: bold 20px Consolas,monospace; letter-spacing: 2px; color: #106356; flex: 1; text-align: center; user-select: all }
+.sfCopy { display: grid; white-space: nowrap }
+.sfCopy span { grid-area: 1 / 1 }
+.sfCopy:not(.copied) span:last-child, .sfCopy.copied span:first-child { visibility: hidden }
 .sfGroup { margin: 17px 0 7px }
 .sfContact>button:first-child { flex: 1; min-width: 0; text-align: left }
 .sfContact>.sfBtn { font-size: 13px; padding: 4px 8px 6px }

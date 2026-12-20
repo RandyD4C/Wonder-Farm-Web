@@ -5,6 +5,7 @@
   const t = labelOf
   let tab = 'weight', scope = 'friends', page = '', subject = null, avatar = 0
   let sharing = '', message = '', busy = false, revision = 0
+  let copyTimer
   let query = '', matches = []
   let visiting = null, region = 0, choices = []
   const safe = (text) => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -25,6 +26,8 @@
   const cropIcon = (p) => p.best ? plotIcon(p.best.n, p.best.k, p.best.r) : ''
   const btn = (action, label, cls = '', disabled = false) =>
     `<button type="button" class="sfBtn ${cls}" data-s="${action}" ${disabled?'disabled':''}>${label}</button>`
+  const copyLabel = (label) =>
+    `<span class="sfCopy" aria-live="polite"><span>${label}</span><span>✓ ${t('已复制。','Copied.')}</span></span>`
   const hint = (str) => `<p class="sfHint">${str}</p>`
   const rankIcon = (n) => n <= 3 ? badge('medal', n - 1) : `<b>${n}</b>`
   const tag = (str) => `<span class="sfTag">${str}</span>`
@@ -143,7 +146,7 @@
     const data = players.online
     const members = players.friends()
     const code = data ? `<div class="sfCode"><span>${t('我的好友码','My code')}</span>
-      <b>${data.me.id}</b>${btn('copyid', t('复制','Copy'))}</div>` : ''
+      <b>${data.me.id}</b>${btn('copyid', copyLabel(t('复制','Copy')))}</div>` : ''
     const group = (list, state, title) => list?.length
       ? `<h3 class="sfGroup">${title} · ${list.length}</h3>` + list.map((p) => contact(p, state)).join('') : ''
     const intro = !members.length && !data?.incoming.length && !data?.outgoing.length
@@ -249,7 +252,7 @@
           ${hint(players.sharing() ? t('这张名片含庄园与展示柜快照，发出后无法撤回。','This card includes your farm and trophy case. Sent cards cannot be revoked.')
             : t('当前未分享庄园，可在「我的庄园与展示柜」开放参观。','Enable visits in My farm & trophy case to include your farm.'))}
           <textarea id="sfShare" rows="3" readonly aria-label="${t('我的名片','My card')}">${sharing}</textarea>
-          ${btn('copy',t('复制名片','Copy card'),'green')}`
+          ${btn('copy',copyLabel(t('复制名片','Copy card')),'green')}`
     }
   }
   function title() {
@@ -299,17 +302,25 @@
     })[error.message] || t('无法连接排行榜服务。可先交换成绩名片。','Server unavailable. You can still exchange scorecards.')
   }
   async function clipboard(text) {
+    const label = panel.querySelector('.sfCopy')
+    const manual = t('已选中，请手动复制。','Selected. Please copy manually.')
     try {
       await navigator.clipboard.writeText(text)
-      flash(t('已复制。','Copied.'))
     } catch {
+      if (!label.isConnected) return
+      label.classList.remove('copied')
       if ($('sfShare')) $('sfShare').select()
       else {
         const selection = window.getSelection()
         selection.selectAllChildren(panel.querySelector('.sfCode b'))
       }
-      flash(t('已选中，请手动复制。','Selected. Please copy manually.'))
+      return flash(manual)
     }
+    if (!label.isConnected) return
+    if ($('sfMessage').textContent === manual) flash('')
+    clearTimeout(copyTimer)
+    label.classList.add('copied')
+    copyTimer = setTimeout(() => label.classList.remove('copied'), 2550)
   }
   function openTab(next) {
     page = ''
