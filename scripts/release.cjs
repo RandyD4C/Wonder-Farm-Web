@@ -15,7 +15,9 @@ function copy(file, directory, name = file) {
 function prepareWeb(directory) {
   const files = [
     'index.html',
+    'admin.html',
     'dist/account.js',
+    'dist/admin.js',
     'src/art/battle.webp',
     'src/art/battle-portrait.webp',
     ...fs.globSync(['src/**/*.js', 'styles/*.css']),
@@ -28,9 +30,11 @@ function prepareWeb(directory) {
     }
   }
 
-  const page = fs.readFileSync(path.join(directory, 'index.html'), 'utf8')
-  for (const [, file] of page.matchAll(/(?:src|href)=["']((?:src|styles|dist)\/[^"'?#]+)/g)) {
-    if (!fs.existsSync(path.join(directory, file))) throw Error('Missing game asset: ' + file)
+  for (const entry of ['index.html', 'admin.html']) {
+    const page = fs.readFileSync(path.join(directory, entry), 'utf8')
+    for (const [, file] of page.matchAll(/(?:src|href)=["']((?:src|styles|dist)\/[^"'?#]+)/g)) {
+      if (!fs.existsSync(path.join(directory, file))) throw Error('Missing game asset: ' + file)
+    }
   }
 }
 

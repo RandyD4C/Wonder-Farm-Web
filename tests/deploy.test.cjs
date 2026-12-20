@@ -25,6 +25,9 @@ test('a web update ships the playable game without server files, saves or creden
   assert.equal(fs.existsSync(path.join(dir, 'api')), false)
   assert.ok(fs.existsSync(path.join(site, 'index.html')), 'Missing game page')
   assert.deepEqual(read('index.html'), fs.readFileSync('index.html'))
+  assert.deepEqual(read('admin.html'), fs.readFileSync('admin.html'))
+  assert.ok(read('dist/admin.js').length > 0)
+  assert.deepEqual(read('src/admin/dashboard.js'), fs.readFileSync('src/admin/dashboard.js'))
   assert.ok(read('dist/account.js').length > 0)
   assert.deepEqual(read('src/art/battle-portrait.webp'), fs.readFileSync('src/art/battle-portrait.webp'))
 

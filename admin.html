@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#153e35">
+  <title>营收管理后台 · Wonder Farm</title>
+  <link rel="stylesheet" href="styles/admin.css">
+  <script defer src="src/admin/art.js"></script>
+  <script defer src="src/admin/report.js"></script>
+  <script defer src="src/admin/demo.js"></script>
+  <script defer src="src/admin/dashboard.js"></script>
+  <script defer src="dist/admin.js"></script>
+</head>
+<body>
+  <section id="gate">
+    <div class="account">
+      <canvas data-art="logo" aria-hidden="true"></canvas>
+      <b>Wonder Farm</b>
+      <h1>营收管理后台</h1>
+      <p id="message" role="status">正在验证管理员权限…</p>
+      <form id="login" hidden>
+        <label>管理员邮箱<input type="email" name="email" autocomplete="email" required></label>
+        <label>密码<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="primary">登录后台</button>
+        <button type="button" id="google">使用 Google 登录</button>
+      </form>
+      <button type="button" id="retry" hidden>重新加载</button>
+      <button type="button" id="switch" hidden>退出当前账号</button>
+      <a href="/">返回游戏</a>
+    </div>
+  </section>
+  <div id="app" hidden></div>
+  <dialog id="detail" aria-labelledby="detailTitle"></dialog>
+  <div id="toast" role="status"></div>
+  <noscript>请启用 JavaScript 查看管理后台。</noscript>
+</body>
+</html>
