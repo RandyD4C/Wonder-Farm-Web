@@ -3,7 +3,7 @@
     "site": "wonder-farm",
     "headers": [
       {
-        "regex": "^/(index\\.html|src/.*|styles/.*|dist/.*)?$",
+        "regex": "^/(index\\.html|admin\\.html|src/.*|styles/.*|dist/.*)?$",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       }
     ],

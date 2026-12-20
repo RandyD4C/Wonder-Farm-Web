@@ -4,6 +4,8 @@ Wonder Farm is a pixel-art farming game with four personal farms and a fifth isl
 
 ## Features
 
+The [read-only revenue dashboard](docs/revenue.md) is available separately at `/admin.html`. Real data requires an explicitly authorized Firebase user.
+
 - Tend up to 16 plots per island. Crops keep growing while you're away and stay fresh once ripe.
 - Combine pollen from two different crops to breed a hybrid. Special weather can give crops valuable traits.
 - Sell your harvest or store it for recipes and orders. Spend stamps on decorations and permanent upgrades.

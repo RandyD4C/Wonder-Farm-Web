@@ -6,7 +6,7 @@
   },
   "scripts": {
     "postinstall": "node scripts/firebase.cjs install",
-    "build": "esbuild client/account.js --bundle --minify --loader:.png=dataurl --outfile=dist/account.js",
+    "build": "esbuild client/account.js client/admin.js --bundle --minify --loader:.png=dataurl --outdir=dist",
     "deploy": "npm run build && node scripts/deploy.cjs all",
     "deploy:web": "npm run build && node scripts/deploy.cjs web",
     "deploy:server": "node scripts/deploy.cjs server",

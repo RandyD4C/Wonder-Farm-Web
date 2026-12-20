@@ -4,6 +4,7 @@ const path = require('node:path')
 const { firebase } = require('./server/firebase.cjs')
 const { ApiError } = require('./server/profile.cjs')
 const { openStore } = require('./server/store.cjs')
+const { readRevenue } = require('./server/revenue.cjs')
 const { openPayments } = require('./server/payments/orders.cjs')
 const { productionProviders, paymentOptions } = require('./server/payments/config.cjs')
 
@@ -41,7 +42,7 @@ async function readCommand(req, maxBody) {
 
 async function serveGame(req, res, route) {
   const file = route === '/' ? 'index.html' : route.slice(1)
-  const match = /^(?:index\.html|dist\/account\.js|src\/art\/battle(?:-portrait)?\.webp|src\/(?:[\w-]+\/)*[\w-]+\.js|styles\/[\w-]+\.css)$/.test(file)
+  const match = /^(?:(?:index|admin)\.html|dist\/(?:account|admin)\.js|src\/art\/battle(?:-portrait)?\.webp|src\/(?:[\w-]+\/)*[\w-]+\.js|styles\/[\w-]+\.css)$/.test(file)
   if (!match || !['GET', 'HEAD'].includes(req.method)) throw new ApiError('not_found', 404)
   const full = path.join(root, file)
   const canonical = await fs.promises.realpath(full).catch(() => null)
@@ -75,6 +76,7 @@ function createFarmServer(localProviders) {
     else if (process.argv.includes('--dev')) providers = require('./server/sandbox/providers.cjs').localProviders()
   }
   const payments = Object.keys(providers).length ? openPayments(db, store.paymentFarm, providers, !sandbox) : null
+  const revenueAdmins = new Set((process.env.REVENUE_ADMIN_UIDS || '').split(',').map(id => id.trim()).filter(Boolean))
 
   const requests = new Map()
   let reset = Date.now() + 60000
@@ -103,7 +105,8 @@ function createFarmServer(localProviders) {
         return json(res, 200, enabled ? { ...config, payments: paymentOptions(providers, !sandbox) } : config)
       }
       const island = route === '/api/island'
-      if (route !== '/api/farm' && route !== '/api/save' && !island && !checkout) {
+      const revenue = route === '/api/admin/revenue'
+      if (route !== '/api/farm' && route !== '/api/save' && !island && !checkout && !revenue) {
         return await serveGame(req, res, route)
       }
 
@@ -118,13 +121,16 @@ function createFarmServer(localProviders) {
       if (req.method !== 'POST') throw new ApiError('invalid', 405)
       const token = /^Bearer (\S+)$/.exec(authorization || '')
       if (!token) throw new ApiError('unauthorized', 401)
+      if (revenue && config.emulator && !(sandbox && localCheckout(req))) throw new ApiError('forbidden', 403)
 
       let user
       try {
-        user = await auth.verifyIdToken(token[1])
+        // For financial reports also reject revoked tokens and disabled accounts.
+        user = await auth.verifyIdToken(token[1], revenue)
       } catch {
         throw new ApiError('unauthorized', 401)
       }
+      if (revenue && !revenueAdmins.has(user.uid)) throw new ApiError('forbidden', 403)
 
       // Four players' movements can wake a watch several times a second.
       // Keep those requests out of the player's private save allowance.
@@ -132,15 +138,20 @@ function createFarmServer(localProviders) {
         requests.clear()
         reset = Date.now() + 60000
       }
-      const key = (island ? 'island:' : 'farm:') + user.uid
+      const key = (revenue ? 'revenue:' : island ? 'island:' : 'farm:') + user.uid
       const used = (requests.get(key) || 0) + 1
       requests.set(key, used)
-      if (used > (island ? 1800 : 600)) throw new ApiError('limit', 429)
+      if (used > (revenue ? 6 : island ? 1800 : 600)) throw new ApiError('limit', 429)
 
       const saving = route === '/api/save'
       const maxBody = saving ? 4 * 1024 * 1024 : island ? 96 * 1024 : 2048
       const command = await readCommand(req, maxBody)
       if ((command.action === 'save') !== saving) throw new ApiError()
+
+      if (revenue) {
+        if (command.action !== 'overview' || Object.keys(command).length !== 1) throw new ApiError()
+        return json(res, 200, await readRevenue(db, sandbox))
+      }
 
       if (island) {
         if (res.destroyed) return
