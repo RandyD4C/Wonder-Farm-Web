@@ -68,7 +68,7 @@ const greenhouse = (() => {
           <canvas width="168" height="90" aria-hidden="true"></canvas>
           <div><small>${t('成熟预览', 'Preview')} · ${progress}</small>
             <strong>${preview}</strong>
-            <b>${t('售价', 'Value')} ×${num(m.comboFactor(k ?? 0, choice))}</b>
+            <b>${t('估值', 'Raw value')} ×${num(m.comboFactor(k ?? 0, choice))}</b>
           </div>
         </div>
         <div class="mtPick">
@@ -84,8 +84,8 @@ const greenhouse = (() => {
           <p role="status">${warning || hint}</p></div>
           <button class="mainbtn" data-mt="${go ? 'view' : 'apply ' + price}" ${!go && s.mat[n] < price ? 'disabled' : ''}>${action}</button>
         </div>
-        <p class="mtTip">${t(`自然变异看成熟时的天气，概率为 ${m.chance({})}%，浇水后为 ${m.chance({wet:true})}%。可与品质和天气属性叠加。`,
-          `Weather mutation at ripening · ${m.chance({})}% dry, ${m.chance({wet:true})}% watered. Stacks with quality and weather traits.`)}</p>
+        <p class="mtTip">${t(`自然变异看成熟时的天气，概率为 ${m.chance({})}%，浇水后为 ${m.chance({wet:true, region:r})}%。可与品质和天气属性叠加。`,
+          `Weather mutation at ripening · ${m.chance({})}% dry, ${m.chance({wet:true, region:r})}% watered. Stacks with quality and weather traits.`)}</p>
       </div>`, '', isleName(r))
     room.querySelector('.iskBody').scrollTop = top
     tick()

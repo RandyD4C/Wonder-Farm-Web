@@ -91,7 +91,11 @@ if (cloudFarm) {
     if (!cloudFarm.paused) return
     event.preventDefault()
     event.stopImmediatePropagation()
-    if (event.type === 'click') note(labelOf('正在同步…', 'Saving…'))
+    // A sweep already committed on pointerup. Its follow-up click must not
+    // replace the harvest or planting summary with a saving notice.
+    if (event.type === 'click' && !(event.target.closest?.('#mapViewport') && farmSweep.active())) {
+      note(labelOf('正在同步…', 'Saving…'))
+    }
   }
 
   for (const type of ['pointerdown', 'click', 'keydown']) {

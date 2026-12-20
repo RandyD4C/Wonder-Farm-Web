@@ -6,8 +6,23 @@ const isNight = (t) => Math.floor((t - s.start) / 90000) % 2 === 1 || [4, 5].inc
 function plant(n) {
   return { n, region: s.isle, g: 0, wet: s.pet, kind: -1, mods: [], w: 1 }
 }
+function growthBonus(p, i, t) {
+  const r = p.region
+  if (r === 0 && p.wet && p.n < 3) return islandPerk(r)
+  if (r === 3 && isNight(t)) return islandPerk(r)
+  if (r !== 1) return 0
+  // Only shared edges count. A ripe neighbour still helps its partner.
+  for (const j of [i - 4, i + 4, i - 1, i + 1]) {
+    if (isleOf(j) !== r || Math.abs(i % 4 - j % 4) > 1) continue
+    if (s.plots[j] && s.plots[j].n !== p.n) return islandPerk(r)
+  }
+  return 0
+}
+function growthRate(p, w, bonus) {
+  return travel() * (p.wet ? 1.65 : 1) * (w === 1 ? 2 : 1) * (1 + bonus / 100)
+}
 function sale(p) {
-  return Math.round(crops[p.n][3] * mult[p.kind] * p.w * (1 + p.mods.length * 0.5) * plantMutations.factor(p.mutation))
+  return harvestCoins(cropValue(p.n, mult[p.kind], p.w, p.mods.length, plantMutations.factor(p.mutation)))
 }
 function cropDraw(p, index) {
   const cloud = globalThis.farmCloud
@@ -49,7 +64,7 @@ function advance(t) {
           p.seen = zone(a)
           if (w >= 2 && cropDraw(p, 3 + w) < 0.32 && !p.mods.includes(w)) p.mods.push(w)
         }
-        p.g += ((travel() * (end - from)) / 1000 / crops[p.n][2]) * (p.wet ? 1.65 : 1) * (w === 1 ? 2 : 1)
+        p.g += growthRate(p, w, growthBonus(p, i, from)) * (end - from) / 1000 / crops[p.n][2]
         if (p.g >= 1) ripe(p, w)
       }
     a = end

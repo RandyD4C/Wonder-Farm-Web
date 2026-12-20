@@ -6,11 +6,11 @@ const { compileFunction } = require('node:vm')
 // once at startup. Only checked-in sources enter the compiler. Each call gets
 // its own game state, clock and random draws.
 const rules = [
-  'core/initial', 'islands/progression', 'farm/mutations', 'core/manor', 'farm/growth', 'farm/fields',
-  'port/orders', 'ranch/pens', 'town/state', 'market/club', 'farm/garden',
+  'core/initial', 'islands/progression', 'farm/mutations', 'core/adventures', 'core/manor', 'farm/growth', 'farm/fields',
+  'port/orders', 'port/contracts', 'ranch/pens', 'town/state', 'market/club', 'farm/garden',
   'market/catalog', 'welcome/rewards', 'port/workshop', 'social/exchange',
   'town/production', 'town/deliveries', 'ranch/fair', 'ranch/care',
-  'town/combat', 'town/invasion', 'ocean/fishing', 'ocean/expedition',
+  'town/combat', 'town/invasion', 'ocean/fishing', 'ocean/expedition', 'port/sling',
 ]
 const games = [
   'town/heist-grid', 'town/heist-levels', 'town/heist-ranch', 'town/heist',
@@ -40,8 +40,8 @@ const simulate = compileFunction(`
   return {
     crops, plantMutations, manor, adoptionFee, advance, weather, ripe, plant, cost, canRescue, collectCrop,
     owned, isleOf, annex, nextLand, readyZone, costLand, recipeFor, fieldsIn,
-    P, T, barn, farmClub, createGarden, journeyRewards, outfits, gemPacks, recordGems,
-    useGoods, findGoods, acceptOrder, charms, recipes, jamPrice, clockHand, works,
+    P, T, barn, farmClub, createGarden, journeyRewards, adventureLoot, slingGame, outfits, gemPacks, recordGems,
+    useGoods, findGoods, storage, contracts, acceptOrder, charms, recipes, jamPrice, startBatch, clockHand, works,
     invasion, townCombat, createFishery, createExpedition, nearShoal, roundRandom,
     stateOf, seconds, animalType, ranchPrice, newResident, barnTake, barnFeed, pastureFair,
     tName, tPlan, tRequest, tEmpty, isRail, isWater, townKinds, exchangeGood, exchangeName,

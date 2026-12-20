@@ -175,7 +175,7 @@ test('mutation zero survives harvest, listing, buyer storage and resale without 
   await buyer.exchange.trade(me, 'buy', { id: 12, price: 100 })
   const received = buyer.farm.port.store.at(-1)
   assert.deepEqual(copy(received), { ...good, id: 7, name })
-  assert.equal(buyer.api.exchangeName(received, true), 'Sunflare Storm Giant Melon')
+  assert.equal(buyer.api.exchangeName(received, true), 'Sunflare Electric Giant Melon')
   assert.equal(buyer.farm.port.harvests, 1)
   assert.deepEqual(buyer.farm.book, initial().book)
   assert.deepEqual(buyer.farm.mutations, initial().mutations)

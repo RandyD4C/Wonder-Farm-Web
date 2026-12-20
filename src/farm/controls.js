@@ -21,9 +21,9 @@ function drawIcon(el, id) {
   ghIcon(el.getContext('2d'), id)
 }
 const free = () => openGround()
-function purchaseSeed(i, shown) {
+function purchaseSeed(i, shown, count = 1) {
   if (i === 5) return false
-  const pay = cost(i)
+  const pay = cost(i, count)
   if (pay !== Number(shown)) {
     refresh()
     note('种子价格已刷新，请确认新价格。')
@@ -34,18 +34,30 @@ function purchaseSeed(i, shown) {
     note('购买' + speciesName(i) + '种子还差 ' + (pay - s.cash) + ' 金币。')
     return false
   }
-  globalThis.farmCloud?.record('seed', i)
+  for (let n = 0; n < count; n++) globalThis.farmCloud?.record('seed', i)
   s.cash -= pay
-  if (pay < crops[i][1]) s.bought++
+  if (pay < count * crops[i][1]) s.bought = Math.min(3, s.bought + count)
   return true
 }
-$('buySeed').onclick = () => {
+function seedShortfall(n, replant) {
+  return fieldsIn().filter(i => !s.plots[i] && (!replant || lastHarvest[i] === n)).length - s.bag[n]
+}
+function stockUp(button, count) {
   if (seed === 5) return mix()
-  if (!purchaseSeed(seed, $('buySeed').dataset.fee)) return
-  s.bag[seed]++
+  if (count < 1 || !purchaseSeed(seed, button.dataset.fee, count)) return
+  s.bag[seed] += count
   refresh()
   ding(659)
   note(speciesName(seed) + '种子已放入种子袋，现有 ' + s.bag[seed] + ' 粒。')
+}
+$('buySeed').onclick = () => stockUp($('buySeed'), 1)
+$('buyStock').onclick = () => stockUp($('buyStock'), seedShortfall(seed, farmSweep.active('replant')))
+function seedBadge(i) {
+  if (farmSweep.active('replant')) {
+    const missing = seedShortfall(i, true)
+    if (missing > 0) return '<i class="seedNeed">' + labelOf('缺 ', 'Need ') + missing + '</i>'
+  }
+  return s.bag[i] ? '<i>×' + s.bag[i] + '</i>' : ''
 }
 function buttons() {
   let offer = stock()
@@ -60,7 +72,7 @@ function buttons() {
         i +
         ')">' +
         plotIcon(i) +
-        (s.bag[i] ? '<i>×' + s.bag[i] + '</i>' : '') +
+        seedBadge(i) +
         speciesName(i) +
         (i === 5
           ? '<small>杂交限定</small>'
@@ -97,6 +109,7 @@ function pickSeed(i) {
   else if (open == null) note('田里种满啦。可以先买入种子袋，等有空地再种。')
   buttons()
   ui()
+  if (!farmSweep.active()) sceneDetails.reveal($('take'))
   ding(390 + i * 44)
 }
 const narrowHeader = matchMedia('(max-width: 580px)')
@@ -135,6 +148,8 @@ narrowHeader.addEventListener('change', showCoins)
 let lastImg = '',
   lastClimate = ''
 function ui() {
+  sceneDetails.shortcuts()
+  farmSweep.update()
   penUI()
   townUI()
   let t = gameTime(),
@@ -168,6 +183,14 @@ function ui() {
     seed === 5
       ? '用两种花粉培育' + speciesName(5) + '种子'
       : '买入一粒' + speciesName(seed) + '种子，放入种子袋'
+  const count = seedShortfall(seed, farmSweep.active('replant')), refill = $('buyStock')
+  refill.hidden = seed === 5 || count < 2
+  if (!refill.hidden) {
+    const total = cost(seed, count)
+    refill.dataset.fee = total
+    refill.disabled = total > s.cash
+    refill.textContent = labelOf('买入 ' + count + ' 粒 · ' + num(total) + ' 金币', 'Buy ' + count + ' · ' + num(total) + ' coins')
+  }
   $('restock').textContent =
     '半价余 ' + (3 - s.bought) + ' 粒 · ' + (90 - (Math.floor((t - s.start) / 1000) % 90)) + ' 秒刷新'
   $('fields').textContent = '田块 ' + fieldsIn().length + '/16 ›'
@@ -177,8 +200,12 @@ function ui() {
   $('mutate').hidden = !plantMutations.eligible(p)
   a.disabled = false
   a.className = 'mainbtn' + (ready ? ' ripe' : '')
-  if (s.charge === 5)
-    $('charge').textContent = p?.aim != null && p.g < 1 ? '定向培育中，许愿只催熟' : '选一株催熟提质'
+  if (s.charge === 5) {
+    const target = labelOf('田块 ', 'Plot ') + fieldNumber(selected) + ' · ' + fruitLabel(s.isle, n)
+    $('charge').textContent = p && !ready
+      ? target + (p.aim != null ? labelOf(' · 仅催熟', ' · Ripen only') : '')
+      : '选一株催熟提质'
+  }
   let title, desc
   if (!open) {
     title = '草甸 · 待开垦'
@@ -214,18 +241,21 @@ function ui() {
     desc = kinds[p.kind] + ' · ' + p.w + ' kg · 已成熟' + bonus
     a.textContent = '收获出售　+' + num(p.value) + ' 金币'
   } else {
+    const bonus = growthBonus(p, selected, t)
     title =
       plantMutations.name(p.infusion, false) + (p.aim != null ? kinds[p.aim] : '') +
       speciesName(n, p.region) + ' · ' + Math.floor(p.g * 100) + '%'
     desc =
       (p.wet ? '已浇水' : '生长中') +
       ' · 约 ' +
-      Math.ceil(((1 - p.g) * crops[n][2]) / travel() / (p.wet ? 1.65 : 1) / (w === 1 ? 2 : 1)) +
+      Math.ceil(((1 - p.g) * crops[n][2]) / growthRate(p, w, bonus)) +
       ' 秒成熟 · ' + (plantMutations.valid(p.infusion) ? '变异已锁定' : '自然变异 ' + plantMutations.chance(p) + '%')
+    if (bonus) desc += labelOf(' · 岛屿加速 +', ' · Island growth +') + bonus + '%'
     a.textContent = p.wet ? '等待成熟' : '浇水加速'
     a.disabled = p.wet
   }
-  $('plotName').textContent = title
+  $('chooseSeed').textContent = title
+  $('chooseSeed').disabled = !open
   $('detail').textContent = desc
   $('detail').classList.toggle('short', desc.includes('还差'))
   $('progress').style.display = p && !ready ? 'flex' : 'none'

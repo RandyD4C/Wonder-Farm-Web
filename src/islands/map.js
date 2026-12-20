@@ -58,14 +58,14 @@ function paintIsles(ms) {
     }
   }
 }
-function sheet(title, body, back = '', stat = '') {
+function sheet(title, body, back = '', stat = '', action = '') {
   islandSheet.innerHTML =
     '<div class="iskHead">' +
     (back ? '<button data-a="' + back + '" aria-label="' + L('返回', 'Back') + '">‹</button>' : '') +
     '<h2 id="isleTitle">' +
     title +
     '</h2>' +
-    (stat ? '<span>' + stat + '</span>' : '') +
+    (stat ? '<span>' + stat + '</span>' : action) +
     '<button data-a="close" aria-label="' +
     L('关闭', 'Close') +
     '">×</button></div><div class="iskBody">' +
@@ -107,6 +107,7 @@ function islandMap() {
       return `<button data-a="${unlocked ? 'visit' : 'gate'} ${r}" class="iskCard zone${r} ${now || ready ? 'now' : ''}">
    <div class="iskScene"><canvas width="480" height="380" data-island="${r}"></canvas><b>${state} ›</b></div>
    <div class="iskName"><strong>${regionCount(r) === 36 ? '★ ' : ''}${isleName(r)}</strong><span>${desc}</span></div>
+   <div class="iskTrait">${islandTrait(r)}</div>
    <div class="iskDesc">${L('土地', 'Fields')} ${fieldsIn(r).length}/16<span>${L('图鉴', 'Found')} ${regionCount(r)}/36</span></div></button>`
     })
     .join('')
@@ -125,7 +126,8 @@ function islandMap() {
       L('图鉴', 'Album') +
       ' ›</button></div>',
     '',
-    s.land + '/64 ' + L('块田', 'fields'),
+    '',
+    `<button data-a="contracts">${L('岛屿合约', 'Contracts')}${contracts.offer(s.isle).ready ? ' ✓' : ' ›'}</button>`,
   )
 }
 function listNeeds(rows) {
@@ -308,6 +310,10 @@ islandSheet.onclick = (e) => {
   const [a, ...params] = target.dataset.a.split(' '),
     [r, n, k, value, mutation] = params.map(Number)
   if (a === 'close') islandSheet.close()
+  if (a === 'contracts') {
+    islandSheet.close()
+    return contractBoard()
+  }
   if (a === 'fifth') {
     islandSheet.close()
     return fifthIsland.open()

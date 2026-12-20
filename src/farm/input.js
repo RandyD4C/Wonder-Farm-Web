@@ -1,11 +1,14 @@
+function plotAt(x, y, radius = 1) {
+  return ix.find((i) => {
+    let [u, v] = plotPoint(i)
+    return abs(x - u) / 40 + abs(y - v) / 20 <= radius
+  })
+}
 function pointer(e) {
   let b = C.getBoundingClientRect(),
     x = ((e.clientX - b.left) * 480) / b.width,
     y = ((e.clientY - b.top) * 380) / b.height
-  let hit = ix.find((i) => {
-    let [u, v] = plotPoint(i)
-    return abs(x - u) / 40 + abs(y - v) / 20 <= 1
-  })
+  let hit = plotAt(x, y)
   {
     let front = ix
       .slice()
@@ -36,6 +39,14 @@ function farmTap(e) {
   let again = selected === i && sceneDetails.canRepeat()
   selected = i
   let p = s.plots[i]
+  if (p?.g === 1 && protectedHarvest(p)) {
+    ui()
+    sceneDetails.select()
+    if (again || !sceneDetails.card()) {
+      note(labelOf('珍稀作物请点「收获出售」或「收进仓库」。', 'Use Sell or Store for this protected crop.'))
+    }
+    return
+  }
   if (again && owned(i) && (p || s.bag[seed])) return action()
   ui()
   ding(395 + i * 13, 0.025)

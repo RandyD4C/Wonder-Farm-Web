@@ -5,7 +5,7 @@ const slingGame = (() => {
   const value = [150, 100, 200]
   const powers = ['magnet', 'feather', 'double', 'wide']
 
-  function route() {
+  function route(random = Math.random) {
     // Two lines through each course, with a different mix of low and high fruit on each run.
     return [
       {
@@ -30,14 +30,14 @@ const slingGame = (() => {
           [163, 192, 2], [226, 157, 1], [312, 136, 2], [376, 186, 1], [406, 99, 0]],
       },
     ].map((board, i) => {
-      const shift = Math.round(Math.random() * 28) - 14
+      const shift = Math.round(random() * 28) - 14
       board.baskets[0].x += shift
       board.baskets[1].y += shift
       board.wind.x -= Math.round(shift / 2)
       board.mushroom.x += shift
       board.fruit = board.fruit.map(([x, y, kind], j) => ({
-        x, y: y + Math.round(Math.random() * 16) - 8,
-        kind: i + j > 1 && Math.random() < .4 ? Math.floor(Math.random() * 3) : kind,
+        x, y: y + Math.round(random() * 16) - 8,
+        kind: i + j > 1 && random() < .4 ? Math.floor(random() * 3) : kind,
       }))
       return board
     })
@@ -45,7 +45,7 @@ const slingGame = (() => {
 
   function flight(board, upgrades, vx, vy) {
     return {
-      board, x: 52, y: 196, vx, vy, down: false, done: false,
+      board, x: 52, y: 196, vx, vy, down: false, done: false, frame: 0, inputs: [vx, vy],
       fruit: board.fruit.slice(), cargo: [], falling: [], delivered: [], points: 0,
       drops: upgrades.includes('double') ? 2 : 1, radius: upgrades.includes('magnet') ? 40 : 23,
       load: upgrades.includes('feather') ? .45 : 1,
@@ -54,6 +54,7 @@ const slingGame = (() => {
 
   function drop(f) {
     if (f.down || !f.drops || !f.cargo.length) return false
+    f.inputs.push(f.frame)
     const fruit = f.cargo.shift()
     f.falling.push({ x: f.x, y: f.y, vy: 45, fruit })
     f.vy -= 18 + weight[fruit.kind]
@@ -67,6 +68,7 @@ const slingGame = (() => {
 
   function step(f) {
     if (f.done) return
+    f.frame++
     if (!f.down) {
       const { wind, mushroom } = f.board
       const before = f.y
@@ -114,9 +116,14 @@ const slingGame = (() => {
     }
   }
 
-  function start(courses = route()) {
+  function start(courses = route(), random = Math.random) {
     return { route: courses, board: { ...courses[0] }, phase: 'aim', score: 0, delivered: 0,
-      course: 0, shot: 0, powers: [] }
+      course: 0, shot: 0, powers: [], flights: [], random }
+  }
+
+  function seeded(seed = Math.floor(Math.random() * 2 ** 32)) {
+    const random = roundRandom(seed)
+    return { ...start(route(random), random), seed }
   }
 
   function launch(run, vx, vy) {
@@ -128,6 +135,7 @@ const slingGame = (() => {
   function bank(run) {
     const f = run.flight
     if (run.phase !== 'fly' || !f.done) return
+    run.flights.push(f.inputs)
     run.score += f.points
     run.delivered += f.delivered.length
     run.board.fruit = run.board.fruit.filter(item => !f.delivered.includes(item))
@@ -139,7 +147,7 @@ const slingGame = (() => {
       run.phase = 'choose'
       const pool = powers.filter(id => !run.powers.includes(id))
       run.choices = []
-      while (run.choices.length < 3) run.choices.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0])
+      while (run.choices.length < 3) run.choices.push(pool.splice(Math.floor(run.random() * pool.length), 1)[0])
     }
   }
 
@@ -154,5 +162,5 @@ const slingGame = (() => {
     run.phase = 'aim'
   }
 
-  return { dt, start, launch, flight, drop, step, bank, choose }
+  return { dt, start, seeded, launch, flight, drop, step, bank, choose }
 })()

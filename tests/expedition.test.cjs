@@ -4,21 +4,23 @@ const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const vm = require('node:vm')
 
-const source = ['fishing', 'expedition']
-  .map(file => readFileSync(join(__dirname, '../src/ocean', file + '.js'), 'utf8'))
+const source = ['core/adventures', 'ocean/fishing', 'ocean/expedition']
+  .map(file => readFileSync(join(__dirname, '../src', file + '.js'), 'utf8'))
   .join('\n')
-const { createFishery, createExpedition } = vm.runInNewContext(source + '\n;({ createFishery, createExpedition })')
+const { createFishery, createExpedition } = vm.runInNewContext(source + '\n;({ createFishery, createExpedition })',
+  { journeyRewards: { today: () => 20261220 } })
 
 // Fixed rolls put pickups in the center lane, with jellyfish in lanes 4 and 0.
 function play(input = { cash: 0 }) {
   const save = JSON.parse(JSON.stringify(input))
+  save.bag ??= Array(6).fill(0)
   const fishery = createFishery(save)
   const game = createExpedition(save, () => .4)
   return { save, fishery, game, log: game.log }
 }
 
 function legacyOcean() {
-  const save = { cash: 40, barn: { feed: 5 } }
+  const save = { cash: 40, barn: { feed: 5 }, bag: Array(6).fill(0) }
   const { data } = createFishery(save)
   data.catches = 5
   data.records[0] = { count: 3, best: 38, kept: 3, value: 91 }
@@ -124,6 +126,8 @@ test('a saved dive resumes without duplicating pickups and awards its first clea
   assert.equal(next.log.report.first, true)
   assert.equal(next.log.report.cleared, true)
   assert.equal(next.log.best, 240)
+  assert.equal(next.log.report.depthXP, 240)
+  assert.equal(next.save.bag[5], 1)
   assert.equal(next.log.pearls, 16)
   assert.equal(next.save.cash, 135)
   assert.equal(next.game.decorate(2), true)
@@ -134,6 +138,9 @@ test('a saved dive resumes without duplicating pickups and awards its first clea
   done.game.launch()
   descend(done.game, 250)
   assert.equal(done.log.report.first, false)
+  assert.equal(done.log.report.depthXP, 0)
+  assert.equal(done.save.bag[5], 1)
+  assert.equal(done.save.bag[3], 1)
 })
 
 test('surfacing voluntarily keeps all loot and an air bailout keeps half the pearls only', () => {
@@ -201,6 +208,7 @@ test('oxygen upgrades require enough pearls, persist and stop at level three', (
 test('skill air stacks with relics, stays fixed in a dive and Lv.30 pays extra only at full depth', () => {
   let rank = 3, level = 29
   const create = vm.runInNewContext(source + '\n;createExpedition', {
+    journeyRewards: { today: () => 20261220 },
     manor:{ level:()=>level, rank(id) { assert.equal(id,'explore'); return rank } },
   })
   const save = legacyOcean(), game = create(save,()=>.4)

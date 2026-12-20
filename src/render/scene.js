@@ -93,7 +93,8 @@ function baseRender(ms) {
   decorate(Infinity)
   if (s.pet) cat(t)
   let [x, y] = plotPoint(selected)
-  if (!printing && !editing && owned(selected)) {
+  if (!printing && !editing && farmSweep.active()) farmSweep.paint()
+  else if (!printing && !editing && owned(selected)) {
     let y1 = y - (s.plots[selected]?.kind === 1 ? 62 : s.plots[selected] ? 43 : 15) + round(sin(t * 4) * 2)
     for (let j = 0; j <= 6; j++) {
       px(x - 7 + j, y1 + j, 15 - 2 * j, 1, '#5a302b')

@@ -19,6 +19,8 @@ $('expand').onclick = () => {
   ui()
   note('选中想开的草地，确认后花费 ' + price() + ' 金币。')
 }
+// A replant preference only. The server still verifies each sow and seed.
+const lastHarvest = bookState.lastSeeds ??= {}
 // Shared single-plot operations. The caller handles inventory, feedback and saving once per batch.
 function sowField(i, aim = null, crop = plant(seed)) {
   globalThis.farmCloud?.record('sow', i, crop.n, aim)
@@ -33,9 +35,92 @@ function harvestField(i, store) {
   const p = s.plots[i]
   globalThis.farmCloud?.record('harvest', i, store)
   const result = collectCrop(i, store)
+  lastHarvest[i] = p.n
   if (result.complete) flashStart = performance.now()
   burst(i, store ? 'stock' : 'gold', p)
   return result
+}
+function protectedHarvest(p) {
+  return p.kind >= 2 || p.n === 5 || p.aim != null || plantMutations.valid(p.mutation)
+}
+// Plan without consuming seeds. The preview and release use the same order.
+function sweepPlan(mode, path) {
+  const plots = [], missing = []
+  const left = s.bag.slice()
+  let protectedCount = 0
+  for (const i of new Set(path)) {
+    if (!owned(i) || isleOf(i) !== s.isle) continue
+    const p = s.plots[i]
+    if (mode === 'plant' || mode === 'replant') {
+      if (p) continue
+      const n = mode === 'plant' ? seed : lastHarvest[i]
+      if (!Number.isInteger(n) || !crops[n]) continue
+      if (!left[n]) {
+        missing.push(n)
+        continue
+      }
+      left[n]--
+    } else {
+      if (p?.g !== 1) continue
+      if (mode === 'sell' && protectedHarvest(p)) {
+        protectedCount++
+        continue
+      }
+    }
+    plots.push(i)
+  }
+  return { plots, protectedCount, missing }
+}
+function harvestBatch(ready, store, protectedCount = 0) {
+  const t = labelOf
+  // Settle growth beside mixed crops before a neighbour disappears.
+  advance(gameTime())
+  const before = s.cash
+  let complete = false, mutations = 0, combos = 0, rewards = 0, extras = 0
+  for (const i of ready) {
+    const result = harvestField(i, store)
+    if (result.extra) extras++
+    if (result.complete) complete = true
+    if (result.mutation?.fresh) mutations++
+    if (result.mutation?.comboFresh) combos++
+    if (result.mutation?.complete) rewards++
+  }
+  selected = ready.includes(selected) ? selected : ready[0]
+  bookState.revision++
+  refresh()
+  chime([523, 659, 784, 1047])
+  const n = ready.length, coins = num(s.cash - before)
+  const cropsLabel = n === 1 ? '1 crop' : n + ' crops'
+  const message = store ? t(`${n} 株已入库`, `Stored ${cropsLabel}`) :
+    t(`已出售 ${n} 株 · 金币 +${coins}`, `Sold ${cropsLabel} · +${coins} coins`)
+  note(message + (protectedCount ? t(' · 已保护 ', ' · Protected ') + protectedCount : '') +
+    (extras ? t(' · 增产入库 +', ' · Extra stored +') + extras : '') +
+    (mutations ? t(' · 新变异 ', ' · New mutations ') + mutations : '') +
+    (combos ? t(' · 新组合 ', ' · New combos ') + combos : '') +
+    (rewards ? t(' · 杂交种子 +', ' · Hybrid seeds +') + rewards : '') +
+    (complete ? t(' · 本岛图鉴集齐！', ' · Island album complete!') : ''))
+}
+function seedNeeds(missing) {
+  const names = [...new Set(missing)].map(n => fruitLabel(s.isle, n) + ' ×' + missing.filter(id => id === n).length)
+  return labelOf('还需种子 · ', 'Seeds needed · ') + names.join(labelOf('、', ', '))
+}
+function plantBatch({ plots, missing }, repeat = false) {
+  const t = labelOf
+  advance(gameTime())
+  for (const i of plots) {
+    const n = repeat ? lastHarvest[i] : seed
+    s.bag[n]--
+    sowField(i, null, plant(n))
+  }
+  selected = plots[0]
+  bookState.revision++
+  refresh()
+  chime([392, 523, 659])
+  const count = plots.length
+  const fruit = fruitLabel(s.isle, seed)
+  const message = repeat ? t(`已补种 ${count} 块田`, `Replanted ${count} ${count === 1 ? 'plot' : 'plots'}`) :
+    t(`已种下 ${count} 株${fruit}，仅用库存`, `Planted ${count} × ${fruit} from stock`)
+  note(message + (missing.length ? ' · ' + seedNeeds(missing) : ''))
 }
 function action(store = false, aim = null, materials = null) {
   let p = s.plots[selected],
@@ -150,5 +235,7 @@ $('wish').onclick = () => {
   burst(selected, 'wish', p)
   chime([392, 494, 587, 784, 988, 1175, 1568])
   note('风铃回应了！长出了' + nameOf(p) + '。', 3500)
+  if (farmSweep.active()) farmSweep.exit()
   refresh()
+  if (sceneDetails.open()) sceneDetails.select()
 }

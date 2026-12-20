@@ -12,6 +12,12 @@ function goods(state, rules, time) {
       useGoods([item])
       s.cash += item.v
     },
+    sellBatch(ids, shown) {
+      check(rules.storage.sell(ids, shown))
+    },
+    contract(route, turn, ids) {
+      check(rules.contracts.deliver(route, turn, ids))
+    },
     order(i) {
       index(i, 5)
       const deal = rules.acceptOrder(i)
@@ -38,18 +44,10 @@ function goods(state, rules, time) {
       if (i) s.charge = 5
       else s.bag[5]++
     },
-    brew(i) {
+    brew(i, route) {
       index(i, rules.recipes.length)
-      const [name, a, b, sec] = rules.recipes[i]
-      const items = rules.findGoods([a, b])
-      check(!P.pot && items.every(Boolean))
+      check(rules.startBatch(i, route, state.last))
       time.begin('pot')
-      const start = state.last
-      P.pot = {
-        id: P.serial++, name, n: i + 6, v: rules.jamPrice(items),
-        start, end: start + sec * 1000, tried: false,
-      }
-      useGoods(items)
     },
     heat() {
       check(P.pot && !P.pot.tried && !rules.works())

@@ -197,6 +197,7 @@ const townGuard = (() => {
       }</div>
       <h2 id="guardTitle">${titles[result]}</h2>
       ${practice ? '' : won ? `<p class="guardReward">${coin} +${num(invasion.reward)}</p>` : `<p>${message}</p>`}
+      ${won && !practice ? `<p>${adventureLoot.describe(state.report.farmReward)}</p>` : ''}
       <button class="mainbtn" data-guard="close">${damage.length ? tr('查看废墟', 'View ruins') : tr('返回小镇', 'Back to town')}</button>`,
     )
     if (!won) drawUfo($('guardShip').getContext('2d'), 42, 27, 0)

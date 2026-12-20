@@ -146,7 +146,9 @@ const heistUI = (() => {
         t('草莓派安然无恙。看门狗将获加餐。', 'The pie is safe. The guard dog gets a second breakfast.')
     }
     return `${won ? heistView.stars(h.stars) : ''}
-      <article><b>${t('风铃日报', 'The Windbell Times')}</b><h3>${headline}</h3><p>${story}</p></article>
+      <article><b>${t('风铃日报', 'The Windbell Times')}</b><h3>${headline}</h3><p>${story}</p>
+        ${won ? `<strong>${adventureLoot.describe(h.farmReward)}</strong>` : ''}
+        ${won && h.farmReward?.first ? `<p>${adventureLoot.repeatStatus()}</p>` : ''}</article>
       <footer>
         ${won ? (canPlay(h.place, h.map.level + 1) ? button('advance', '下一关', 'Next level') : '') : undo}
         ${button('retry', '再来一次', 'Rematch')}${won ? button('watch', '观看回放', 'Watch replay') : ''}${button('levels', '关卡', 'Levels')}
@@ -168,7 +170,7 @@ const heistUI = (() => {
     if (box.open) (panel.querySelector('button') || (replay != null ? $('heistStop') : field)).focus({ preventScroll: true })
   }
   function command(id) {
-    if (id === 'audio') return $('audio').onclick()
+    if (id === 'audio') return toggleSound()
     if (id === 'jobs') return picker()
     if (id === 'levels') return roadmap(h.place, h.map.level)
     if (id === 'close') return box.close()

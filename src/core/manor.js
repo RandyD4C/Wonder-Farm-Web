@@ -3,7 +3,7 @@
 // item that already counted at harvest cannot award the same XP twice.
 const manor = (() => {
   const branches = ['plant', 'research', 'ranch', 'trade', 'explore']
-  const cap = 100, maxRank = 20
+  const cap = 100, maxRank = 20, relicXP = 60
   const count = n => Number.isSafeInteger(n) && n > 0 ? n : 0
   const sum = values => (values || []).reduce((total, n) => total + count(n), 0)
   const state = s.manor ??= { initialLand: s.initialized ? 6 : 4 }
@@ -32,10 +32,14 @@ const manor = (() => {
       ['鸡蛋与牛奶', 'Eggs and milk', sum(s.barn?.counts), 6],
       ['小镇生产', 'Town products', count(town?.collected), 6],
       ['云港与居民订单', 'Port and town orders', sum(port?.jobs) + sum(town?.jobs), 16],
+      ['岛屿合约', 'Island contracts', sum(port?.contracts?.slice(0, 4)), contractXP.local],
+      ['环岛远航', 'Grand Tours', count(port?.contracts?.[4]), contractXP.tour],
+      ['冒险首次通关', 'Adventure first clears', count(s.adventures?.clears), adventureLoot.firstXP],
+      ['冒险重复通关', 'Adventure rematches', count(s.adventures?.repeats), adventureLoot.repeatXP],
       ['火车卸货', 'Trains unloaded', count(town?.trips), 24],
       ['钓到鱼', 'Fish caught', count(sea?.catches), 10],
       ['鱼类图鉴', 'Fish species', sea?.records?.filter(f => f.count > 0).length || 0, 20],
-      ['岛屿遗物', 'Island relics', dive?.relics?.filter(Boolean).length || 0, 60],
+      ['岛屿遗物', 'Island relics', dive?.relics?.filter(Boolean).length || 0, relicXP],
       ['最深下潜（米）', 'Deepest dive (m)', count(Math.floor(dive?.best)), 1],
     ]
   }
@@ -109,7 +113,7 @@ const manor = (() => {
   const freight = () => 65 + 3 * rank('trade')
   const pollen = () => Math.floor(rank('research') / 10)
   return {
-    state, branches, maxRank, milestones, sources, threshold, level, rank, points, title, progress,
+    state, branches, maxRank, relicXP, milestones, sources, threshold, level, rank, points, title, progress,
     sync, listen(fn) { notify = fn }, upgrade, resetFee, reset, pending, claim, extraFruit, bonus, freight, pollen,
   }
 })()

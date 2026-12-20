@@ -7,10 +7,13 @@ const vm = require('node:vm')
 const sources = ['state', 'scene', 'animation', 'construction', 'combat', 'invasion'].map((name) =>
   readFileSync(join(__dirname, '../src/town', name + '.js'), 'utf8'),
 )
-const script = new vm.Script([...sources, '({ invasion, tReady, townParade })'].join('\n;'))
+const rewards = readFileSync(join(__dirname, '../src/core/adventures.js'), 'utf8')
+const script = new vm.Script([rewards, ...sources, '({ invasion, tReady, townParade })'].join('\n;'))
 
 function town(s, clock = Date, farmClub, random = Math.random) {
+  s.bag ??= Array(6).fill(0)
   return script.runInNewContext({
+    journeyRewards: { today: () => 20261220 },
     s,
     farmClub,
     Date: clock,
@@ -223,6 +226,7 @@ test('a practice win across a save preserves the original squad, wait and reward
   resumed.finish()
   assert.equal(state.report.result, 'win')
   assert.equal(copy.cash, 45)
+  assert.equal(copy.bag[5], 0)
   assert.equal(xp, 0)
   assert.deepEqual(state.squad, ['cow', 'chicken'])
 
@@ -236,6 +240,7 @@ test('a practice win across a save preserves the original squad, wait and reward
   for (const enemy of state.battle.enemies) enemy.hp = 0
   resumed.finish()
   assert.equal(copy.cash, 495)
+  assert.equal(copy.bag[5], 1)
   assert.equal(xp, 60)
 })
 

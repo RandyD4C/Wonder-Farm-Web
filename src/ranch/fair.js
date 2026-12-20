@@ -58,8 +58,9 @@ const pastureFair = (() => {
     const snacks = won ? spec.snacks : 0
     state.clovers += clovers
     state.snacks += snacks
-    state.stars[r.course] = Math.max(stars, state.stars[r.course])
     state.result = { won, stars, clovers, snacks, unlockedNext, course:r.course, pairs:r.matched.length }
+    if (won) state.result.farmReward = adventureLoot.grant(s, 'fair', !state.stars[r.course])
+    state.stars[r.course] = Math.max(stars, state.stars[r.course])
     state.round = null
   }
   function flip(index) {

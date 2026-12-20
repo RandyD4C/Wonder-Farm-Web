@@ -60,6 +60,9 @@
 #airship .mark[hidden] {
   display: none;
 }
+#modal:has(#tabsPort) {
+  margin-block: 6dvh auto;
+}
 #porthead {
   display: flex;
   align-items: center;
@@ -280,3 +283,152 @@
 #body .label-port {
   margin-top: 12px;
 }
+#bulkSale {
+  line-height: 1.35;
+}
+#bulkSale .saleChoices, #bulkSale .saleActions {
+  display: flex;
+  gap: 6px;
+}
+#bulkSale button, #saleReserve summary {
+  min-height: 36px;
+  font-weight: bold;
+}
+#bulkSale .saleChoices button {
+  flex: 1;
+  background: #f6dfa8;
+}
+#bulkSale .saleChoices button:active {
+  background: #e4c589;
+}
+#saleReserve summary {
+  cursor: pointer;
+  padding: 9px 0;
+  color: var(--teal);
+}
+#saleReserve .reserveList {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  max-height: min(46dvh, 480px);
+  overflow-y: auto;
+  font-size: 13px;
+}
+#saleReserve .reserveList > small {
+  grid-column: 1 / -1;
+  margin-bottom: 5px;
+}
+#saleReserve[open] ~ #saleItems, #saleReserve[open] ~ #salePages {
+  display: none;
+}
+#bulkSale small {
+  display: block;
+  color: #795333;
+  font-weight: normal;
+}
+#saleReserve summary small {
+  display: inline;
+}
+#bulkSale input, #bulkSale canvas {
+  flex: none;
+}
+#saleItems, #saleSummary {
+  max-height: min(43dvh, 440px);
+  overflow-y: auto;
+  background: #fff9e6;
+  border-block: 1px solid #d8ad6e;
+}
+#saleItems label, #saleSummary .row {
+  min-height: 42px;
+  padding: 5px;
+  border-bottom: 1px dashed #dfc18a;
+}
+#saleItems canvas { width: 33px }
+#saleItems b {
+  display: none;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--teal);
+}
+#saleItems input:disabled ~ b { display: block }
+#bulkSale .saleActions {
+  margin-top: 10px;
+}
+#bulkSale .saleActions button {
+  margin-top: 0;
+  padding: 6px 9px;
+}
+#bulkSale .saleActions .mainbtn {
+  flex: 1;
+  font-size: 14px;
+}
+#saleSummary .special {
+  color: #a13e23;
+}
+#bulkSale .saleWarning {
+  display: block;
+  color: #a13e23;
+  margin: 8px 0;
+}
+#contractDoor {
+  width: 100%;
+}
+#contractRoute {
+  background: #fffae6;
+  border: 2px solid #d9ae60;
+  border-radius: 9px;
+  color: inherit;
+  font: inherit;
+  padding: 6px;
+  max-width: 64%;
+}
+#body #contracts .item {
+  padding: 5px 0;
+  min-height: 44px;
+}
+#contracts .item canvas {
+  width: 34px;
+  height: 34px;
+}
+#contracts .item span {
+  flex: 1;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#contracts .item small, #contracts .contractPrize span {
+  display: block;
+  color: #835433;
+}
+#contracts .item b, #contracts .earned, #contracts .contractPrize {
+  color: var(--teal);
+}
+#contracts .contractPrize {
+  margin-top: 9px;
+  text-align: center;
+}
+#contracts #shipContract {
+  margin-top: 5px;
+  font-size: 16px;
+}
+#contracts #shipContract:disabled {
+  background: #edd9af;
+  border-color: #d1ad71;
+  color: #715338;
+  box-shadow: none;
+}
+#contracts .contractNote {
+  background: #dbefba;
+  padding: 6px;
+  margin: 8px 0;
+  color: #22573d;
+  border-radius: 8px;
+}
+#contracts .nextContract, #contracts details {
+  font-size: 13px;
+  margin: 10px 0;
+  line-height: 1.5;
+}
+#contracts summary { cursor: pointer }
+#contracts ol { padding: 0; line-height: 1.4 }
+#contracts li { list-style: none; margin-top: 6px }
+#contracts li b { display: block }
+#contracts .row button { padding: 5px 0; color: var(--teal); font-weight: bold }

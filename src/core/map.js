@@ -137,6 +137,7 @@ const gameMap = (() => {
   }
   viewport.addEventListener('wheel', e => {
     e.preventDefault()
+    farmSweep.cancel()
     zoom(e.deltaY < 0 ? 1.14 : 1 / 1.14, e.clientX, e.clientY)
   }, { passive: false })
 
@@ -147,6 +148,7 @@ const gameMap = (() => {
   }
   viewport.oncontextmenu = e => {
     e.preventDefault()
+    farmSweep.cancel()
     dragged = true
   }
   viewport.ondragstart = e => e.preventDefault()
@@ -154,8 +156,11 @@ const gameMap = (() => {
     if (e.button !== 0) return
     if (!pressed.size) {
       start = e
-      dragged = false
-    } else dragged = true
+      dragged = farmSweep.begin(e)
+    } else {
+      farmSweep.cancel()
+      dragged = true
+    }
     pressed.set(e.pointerId, e)
     viewport.setPointerCapture(e.pointerId)
   }
@@ -167,6 +172,7 @@ const gameMap = (() => {
       else if (!grazing) hover = pointer(e)[0] ?? -1
       return
     }
+    if (farmSweep.tracing()) return farmSweep.move(e)
     if (!dragged && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 5) return
     dragged = true
     clearHover()
@@ -192,13 +198,14 @@ const gameMap = (() => {
   function release(e) {
     if (!pressed.delete(e.pointerId) || pressed.size) return
     C.classList.remove('panning')
+    if (farmSweep.tracing()) return farmSweep.finish(e)
     if (dragged) remember()
     const held = e.pointerType === 'touch' && e.timeStamp - start.timeStamp >= 550
     if (e.type !== 'pointerup' || held) dragged = true
   }
   // Wait for the browser's click before shifting the toolbar under a lifted finger.
   viewport.onclick = e => {
-    if (dragged || pressed.size) return
+    if (dragged || pressed.size || farmSweep.active()) return
     if (start?.target !== C && e.target !== C) return sceneDetails.close()
     if (inTown) tTap(tHit(...toTownXY(e)))
     else farmTap(e)

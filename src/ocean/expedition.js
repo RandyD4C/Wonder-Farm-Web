@@ -67,7 +67,7 @@ function createExpedition(save, random = Math.random, cloud) {
       log.relics[id] = true
       save.cash += coins
       log.pearls += pearls
-      game.result = { won:true, first, coins, pearls }
+      game.result = { won:true, first, coins, pearls, farmReward: adventureLoot.grant(save, 'ocean', first) }
     } else if (game.clues.length >= turns[id]) {
       game.result = { won:false }
     }
@@ -126,10 +126,12 @@ function createExpedition(save, random = Math.random, cloud) {
     const pearls = empty ? Math.floor(d.pearls/2) : d.pearls+(cleared ? clearBonus() : 0)
     const coins = empty ? 0 : 45*d.chests
     const first = cleared && log.best<240
-    log.best = Math.max(log.best,Math.floor(d.depth))
+    const depth = Math.floor(d.depth), depthXP = Math.max(0, depth - log.best)
+    log.best = Math.max(log.best,depth)
     log.pearls += pearls
     save.cash += coins
-    log.report = { cleared, empty, pearls, coins, first, depth:Math.floor(d.depth), chests:d.chests }
+    log.report = { cleared, empty, pearls, coins, first, depth, depthXP, chests:d.chests }
+    if (cleared) log.report.farmReward = adventureLoot.grant(save, 'ocean', first)
     log.dive = null
     return true
   }

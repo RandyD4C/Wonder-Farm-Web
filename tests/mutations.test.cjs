@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 // Load the game's real save, growth, harvest and warehouse paths in one browser-like scope.
 const source = [
-  'core/initial', 'core/state', 'islands/progression', 'farm/mutations', 'core/manor', 'farm/growth',
+  'core/initial', 'core/state', 'islands/progression', 'farm/mutations', 'core/adventures', 'core/manor', 'farm/growth',
   'farm/fields', 'farm/controls', 'farm/actions', 'port/orders', 'farm/setup',
 ].map(file => readFileSync(join(__dirname, '../src', file + '.js'), 'utf8')).join('\n')
 const script = new vm.Script(source + '\n;({s, plant, ripe, sale, advance, sowField, harvestField, totalCount, m: plantMutations})')
@@ -107,7 +107,7 @@ test('an infused crop still gets weather traits and respects another island’s 
   assert.equal(orange.kind, 3) // Cosmic cannot roll before its recipe is unlocked.
   assert.deepEqual([...orange.mods], [2])
   assert.equal(orange.mutation, 5)
-  assert.equal(orange.value, Math.round(100 * 15 * 0.65 * 1.5 * 2.5))
+  assert.equal(orange.value, 1541) // Rainbow, storm and Starfall together yield 3,656.25 before scaling.
 })
 
 test('infusion ID zero survives saves, a different climate and a wish without changing the quality target', () => {
@@ -164,8 +164,9 @@ test('mutation price stacks with quality, mass and weather before the final roun
   const p = { n: 0, kind: 0, w: 0.77, mods: [3] }
   assert.equal(sale(p), 116)
   assert.equal(sale({ ...p, mutation: 0 }), 144)
-  for (const [mutation, factor] of [1.25, 1.4, 1.6, 1.8, 2, 2.5].entries()) {
-    assert.equal(sale({ ...p, kind: 2, mods: [3, 4], mutation }), Math.round(100 * 5 * 0.77 * 2 * factor))
+  // A 770-point Crystal crop crosses the full-price threshold with Dewdrop.
+  for (const [mutation, coins] of [963, 1025, 1072, 1115, 1155, 1244].entries()) {
+    assert.equal(sale({ ...p, kind: 2, mods: [3, 4], mutation }), coins)
   }
 })
 
@@ -225,7 +226,7 @@ test('all 864 harvested combinations survive the top ten cutoff and earn no extr
   const restored = farm(s)
   assert.equal(restored.m.comboCount(), 864)
   assert.deepEqual({ ...restored.m.combo(0, 0, 0, 0) }, { w: 1, v: 125 })
-  assert.deepEqual({ ...restored.m.combo(3, 5, 5, 5) }, { w: 1, v: 440000 })
+  assert.deepEqual({ ...restored.m.combo(3, 5, 5, 5) }, { w: 1, v: 7606 })
 })
 
 test('repeated combinations keep the best weight and value independently', () => {

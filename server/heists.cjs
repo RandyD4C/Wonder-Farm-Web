@@ -1,7 +1,7 @@
 const { heistGame: game } = require('./game.cjs')
 const { check } = require('./check.cjs')
 
-function replay(state, now, place, level, attempts) {
+function replay(state, now, place, level, attempts, loot) {
   const { heist, heistStars } = state.farm
   check(place === 'bakery' || place === 'ranch')
   check(Number.isSafeInteger(level) && level >= 1 && level <= heist[place] + 1)
@@ -34,7 +34,8 @@ function replay(state, now, place, level, attempts) {
   const frames = run.records.reduce((total, bird) => total + bird.frames.length, run.frames.length)
   check(now - state.lastWin + 1000 >= frames * 1000 / game.hz)
   const stars = heistStars[place]
-  check(level > heist[place] || run.stars > (stars[level] || 0))
+  const earned = loot.grant(state.farm, place, level > heist[place])
+  check(earned || run.stars > (stars[level] || 0))
   heist[place] = Math.max(heist[place], level)
   stars[level] = Math.max(stars[level] || 0, run.stars)
   state.lastWin = now

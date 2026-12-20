@@ -26,7 +26,7 @@ function exchangeGood(q) {
 
 function exchangeName(q, english=false) {
   if (q.n<6) {
-    const effects = english ? ['', '', 'Storm ', 'Frost ', 'Moon ', 'Star '] : mods
+    const effects = english ? ['', '', 'Electric ', 'Frost ', 'Moonlit ', 'Stardust '] : mods
     const mutation = q.mutation==null ? '' : plantMutations.name(q.mutation,english)+(english?' ':'')
     return mutation + (q.mods||[]).map(i=>effects[i]).join('') +
       (q.k ? (english ? qualityEN[q.k]+' ' : kinds[q.k]) : '') +

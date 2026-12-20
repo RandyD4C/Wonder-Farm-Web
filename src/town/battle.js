@@ -241,7 +241,7 @@ const battleScene = (() => {
 
   function click(btn) {
     if (btn.hasAttribute('data-skip')) return open(true)
-    if (btn.id === 'guardAudio') return $('audio').onclick().then(showSound)
+    if (btn.id === 'guardAudio') return toggleSound().then(showSound)
     if (btn.hasAttribute('data-pause')) return togglePause()
     if (pausedAt !== null) return
     if (entrance) {

@@ -65,8 +65,11 @@ const manorPanel = (() => {
     switch (skill) {
       case 'plant': return t(`每次收获累积增产进度，满 100% 送一份同种普通果实入库。当前 ${m.state.fruit}%。`,
         `Each harvest fills the yield meter. At 100%, store an extra normal fruit. Now ${m.state.fruit}%.`)
-      case 'research': return t(`浇水后自然变异率 ${16+r/2}%。每 10 级温室少用 1 份花粉，首次免费，之后最低 1 份。`,
-        `Watered mutation chance ${16+r/2}%. Save 1 pollen per 10 ranks in the Lab. First use free, then at least 1.`)
+      case 'research': {
+        const chance = plantMutations.chance({ wet: true, region: s.isle })
+        return t(`${isleName(s.isle)}浇水后自然变异率 ${chance}%。每 10 级温室少用 1 份花粉，首次免费，之后最低 1 份。`,
+          `Watered mutation chance on ${isleName(s.isle)} · ${chance}%. Save 1 pollen per 10 ranks in the Lab. First use free, then at least 1.`)
+      }
       case 'ranch': return t('每份蛋、奶和饲料分别累积进度，满 100% 多得 1 份。可在养殖手册查看进度。',
         'Eggs, milk and feed have separate meters. Each pays one extra unit at 100%. See the ranch guide.')
       case 'trade': return t('提高云港基础奖金与居民订单奖金，每级每件货运多得 3 金币。货值不变。',
@@ -127,6 +130,7 @@ const manorPanel = (() => {
     return `<div class="mnTotal">${t('累计经验','Total experience')} <b>${num(m.state.xp)} XP</b></div>
       <p class="mnIntro">${t('按存档中的累计记录计算，四座岛共享，换季保留。每升一级获得 1 点技能点，最高 100 级。',
         'Earn XP from lifetime records across all four islands. Gain one point per level up to level 100. Progress lasts across seasons.')}</p>
+      <p class="mnIntro">${adventureLoot.repeatStatus()}</p>
       ${m.sources().map(([zh,en,n,value]) => `<div class="mnSource"><b>${t(zh,en)}</b>
       <span>${num(n)} × ${value}</span><strong>${num(n*value)} XP</strong></div>`).join('')}`
   }

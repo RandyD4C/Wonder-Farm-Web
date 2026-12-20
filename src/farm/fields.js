@@ -18,7 +18,11 @@ function initializePlots() {
   }
 }
 
-const cost = (i) => Math.floor(crops[i][1] * (stock() === i && s.bought < 3 ? 0.5 : 1))
+function cost(i, count = 1) {
+  const base = crops[i][1]
+  const discounted = stock() === i ? Math.min(count, 3 - s.bought) : 0
+  return discounted * Math.floor(base / 2) + (count - discounted) * base
+}
 const canRescue = () => !s.plots.some(Boolean) && !s.bag.some(Boolean) && s.cash < crops[0][1]
 
 function nameOf(p) {

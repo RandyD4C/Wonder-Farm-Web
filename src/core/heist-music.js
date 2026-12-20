@@ -164,7 +164,7 @@ const heistMusic = (() => {
       kit ??= instruments()
       bus = sound.createGain()
       bus.gain.value = .74
-      bus.connect(sound.destination)
+      bus.connect(audioChannel('music'))
       next = sound.currentTime + .01
     }
     const now = sound.currentTime

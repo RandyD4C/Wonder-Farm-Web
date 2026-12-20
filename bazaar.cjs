@@ -2,10 +2,8 @@
 const { createHash, randomInt } = require('node:crypto')
 const { FieldValue } = require('firebase-admin/firestore')
 
-const bases = [100, 150, 260, 450, 620, 880]
-// Stored crops keep the value they had when they ripened. A jar can combine
-// ingredients harvested on opposite sides of the manor economy update.
-const quality = [1, 2, 5, 15, 50, 200]
+const { mult: quality, cropValue, harvestCoins, jarCoins, maxCookingBonus } = require('./src/core/initial.js')
+// Ripe and stored crops keep their prices across both economy updates.
 const legacyQuality = [1, 3, 10, 50, 200, 1000]
 const weatherCounts = [0, 1, 2, 3, 4]
 const mutations = [1.25, 1.4, 1.6, 1.8, 2, 2.5]
@@ -13,8 +11,10 @@ const recipe = [[0, 2], [1, 4], [3, 5], [10, 11]]
 const integer = (v, min, max) => Number.isSafeInteger(v) && v >= min && v <= max
 const priceOK = v => integer(v, 1, 99999999)
 const only = (obj, keys) => Object.keys(obj).every(key => keys.includes(key))
-const cropValue = (n, multiplier, mass, count, factor = 1) =>
-  Math.round(bases[n] * multiplier * mass * (1 + count * 0.5) * factor)
+function cropPrices(n, k, mass, count, factor) {
+  const raw = cropValue(n, quality[k], mass, count, factor)
+  return [harvestCoins(raw), Math.round(raw), Math.round(cropValue(n, legacyQuality[k], mass, count, factor))]
+}
 
 // Use the same rounding steps as growth, ranch yields and the workshop. Old
 // and new jars lack ingredient metadata, so allow both ordinary and mutated fruit.
@@ -33,11 +33,10 @@ function ingredientValues(n) {
     const costs = new Set()
     for (let k = 0; k < quality.length; k++) {
       const size = k === 1 ? 4 : 1
-      for (const mult of new Set([quality[k], legacyQuality[k]])) {
-        for (let w = 65 * size; w <= 155 * size; w++) {
-          for (const count of weatherCounts) {
-            costs.add(cropValue(n, mult, w / 100, count))
-            for (const factor of mutations) costs.add(cropValue(n, mult, w / 100, count, factor))
+      for (let w = 65 * size; w <= 155 * size; w++) {
+        for (const count of weatherCounts) {
+          for (const factor of [1, ...mutations]) {
+            for (const price of cropPrices(n, k, w / 100, count, factor)) costs.add(price)
           }
         }
       }
@@ -50,9 +49,17 @@ function possibleJar(n, v, special) {
   const [a, b] = recipe[n - 6].map(ingredientValues)
   for (const heated of special === undefined ? [false, true] : [special]) {
     const factor = heated ? 1.2 : 1
-    const total = Math.round(Math.round(v / factor) / 1.5)
-    if (Math.round(Math.round(total * 1.5) * factor) !== v) continue
-    for (const first of a) if (b.has(total - first)) return true
+    const jar = Math.round(v / factor)
+    if (Math.round(jar * factor) !== v) continue
+    // Older batches added 50% without a ceiling. New batches can mix vintages.
+    const original = Math.round(jar / 1.5)
+    const capped = jar - maxCookingBonus
+    if (Math.round(original * 1.5) === jar) {
+      for (const first of a) if (b.has(original - first)) return true
+    }
+    if (jarCoins(capped) === jar) {
+      for (const first of a) if (b.has(capped - first)) return true
+    }
   }
   return false
 }
@@ -82,14 +89,13 @@ function cleanGood(good) {
     crop.mutation = mutation
   }
   if (mods === undefined) {
-    if (v === cropValue(n, quality[k], mass, 0)) return crop
+    if (cropPrices(n, k, mass, 0).includes(v)) return crop
     // Legacy warehouse saves only kept weather prefixes in a display name.
-    return weatherCounts.some(count => v === cropValue(n, legacyQuality[k], mass, count)) ? crop : null
+    return weatherCounts.some(count => v === Math.round(cropValue(n, legacyQuality[k], mass, count))) ? crop : null
   }
   if (!Array.isArray(mods) || mods.length > 4 || !mods.every(m => integer(m, 2, 5)) ||
       new Set(mods).size !== mods.length) return null
-  if (![quality[k], legacyQuality[k]].some(mult =>
-    v === cropValue(n, mult, mass, mods.length, mutations[mutation]))) return null
+  if (!cropPrices(n, k, mass, mods.length, mutations[mutation]).includes(v)) return null
   return { ...crop, mods }
 }
 

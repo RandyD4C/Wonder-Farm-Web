@@ -40,7 +40,7 @@ const journey = (() => {
     let el = $('entrySound')
     el.innerHTML = $('audio').innerHTML
     el.setAttribute('aria-pressed', String(enabled))
-    el.title = enabled ? tr('关闭音乐', 'Mute music') : tr('开启音乐', 'Play music')
+    el.title = enabled ? tr('静音', 'Mute sound') : tr('开启声音', 'Unmute sound')
     el.setAttribute('aria-label', el.title)
   }
   function renderHome() {
@@ -81,6 +81,7 @@ const journey = (() => {
     paintTiles(x)
   }
   function syncLang() {
+    farmSweep.labels()
     document.documentElement.lang = lang ? 'en' : 'zh-CN'
     document.title = tr('奇迹庄园 · 云海小镇', 'Wonder Farm · Cloud Town')
     if (typeof gameEnglish === 'function') gameEnglish(lang)
@@ -97,6 +98,7 @@ const journey = (() => {
     for (let el of document.querySelectorAll('dialog[open]')) el.close()
   }
   function showHome() {
+    farmSweep.exit()
     dismissAll()
     try {
       history.replaceState(null, '', '#home')
@@ -299,7 +301,7 @@ const journey = (() => {
     const mode = b.dataset.nav
     if (mode === 'account') return $('save').click()
     if (mode === 'sound') {
-      Promise.resolve($('audio').onclick()).then(sound)
+      toggleSound().then(sound)
       return
     }
     if (mode === 'zh' || mode === 'en') {
@@ -311,6 +313,8 @@ const journey = (() => {
       return
     }
     if (mode === 'play') return play()
+    // Completed starter quests remain on the title screen and in Daily gifts.
+    if (mode === 'quests' && !home() && j.claims.grad) return contractBoard(s.land === 64 ? 4 : s.isle)
     panel(mode)
   }
   function route() {

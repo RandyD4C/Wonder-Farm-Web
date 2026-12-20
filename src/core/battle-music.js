@@ -89,7 +89,7 @@ const battleMusic = (() => {
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
     }
     bus = sound.createGain()
-    bus.connect(sound.destination)
+    bus.connect(audioChannel('music'))
     next = sound.currentTime
     schedule()
     timer = setInterval(schedule, 50)

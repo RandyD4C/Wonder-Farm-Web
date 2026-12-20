@@ -15,8 +15,24 @@ const fruitEN = [
 const qualityEN = ['Normal', 'Giant', 'Crystal', 'Rainbow', 'Golden', 'Cosmic']
 const labelOf = (zh, en) => (bookState.language === 'en' ? en : zh)
 const isleName = (r) => labelOf(islandNames[r], isleEN[r])
+const farmMapLabel = () => isleName(s.isle) + labelOf(
+  '，点击田块选中，再点一次播种或出售普通作物。珍稀作物须点出售按钮。',
+  ' · Select a plot. Tap again to plant or sell ordinary crops. Use Sell for protected crops.',
+)
 const fruitLabel = (r, n) => labelOf(fruitRows[r][n], fruitEN[r][n])
 const speciesName = (n, r = s.isle) => fruitRows[r][n]
+// The first four Grand Tour deliveries improve one island each, in map order.
+const contractXP = { local: 40, tour: 120 }
+const islandPerks = [[25, 50], [50, 75], [20, 30], [100, 150]]
+const islandMastered = r => (s.port?.contracts?.[4] ?? 0) > r
+const islandPerk = (r, earned = islandMastered(r)) => islandPerks[r][Number(earned)]
+function islandTrait(r, earned) {
+  const n = islandPerk(r, earned)
+  if (r === 0) return labelOf('浇水后，西瓜、草莓、南瓜生长 +' + n + '%', 'Watered melons, berries and pumpkins grow ' + n + '% faster')
+  if (r === 1) return labelOf('与不同作物相邻，生长 +' + n + '%', 'Grow ' + n + '% faster beside a different crop')
+  if (r === 2) return labelOf('浇水后变异概率 +' + n + ' 个百分点', 'Watering adds ' + n + ' extra points to mutation chance')
+  return labelOf('夜间生长速度 +' + n + '%', 'Crops grow ' + n + '% faster at night')
+}
 const beforeOrder = order.slice()
 const order64 = Array.from({ length: 4 }, (_, r) => beforeOrder.map((i) => i + r * 16)).flat()
 const validPlot = (i) => Number.isInteger(i) && i >= 0 && i < 64
@@ -91,11 +107,7 @@ function enterFields(r, id) {
   hover = -1
   fx.length = 0
   lastImg = ''
-  C.setAttribute(
-    'aria-label',
-    isleName(r) +
-      labelOf('，点击田块选中，再点一次播种或出售', ' · Select a plot. Tap again to plant or sell the crop.'),
-  )
+  C.setAttribute('aria-label', farmMapLabel())
   selected =
     validPlot(id) && isleOf(id) === r
       ? id

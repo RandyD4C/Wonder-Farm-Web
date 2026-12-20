@@ -13,18 +13,23 @@ const heistProgress = (() => {
   const canPlay = (place, level) => places.includes(place) && valid(level) && level > 0 && level <= latest(place)
 
   function win(h) {
-    if (h.phase !== 'won' || !canPlay(h.place, h.map.level)) return false
+    // The same victory panel is rendered again after watching the recording.
+    if (h.phase !== 'won' || Object.hasOwn(h, 'farmReward') || !canPlay(h.place, h.map.level)) return false
     const improved = h.stars > bestStars(h.place, h.map.level)
     return update({ [h.place]: h.map.level }, improved ? h : null, h)
   }
 
   function update(scores, award, run) {
     const higher = places.filter(place => valid(scores?.[place]) && scores[place] > best[place])
-    if (!higher.length && !award) return false
+    if (!higher.length && !award && !run) return false
     if (staleBook || olderJournal()) {
       staleBook = true
       note(labelOf('其他页面已更新存档，请刷新。', 'Another tab saved progress. Refresh to sync.'))
       return false
+    }
+    if (run) {
+      run.farmReward = adventureLoot.grant(s, run.place, higher.length > 0)
+      if (!run.farmReward && !award) return false
     }
     if (run && globalThis.farmCloud) {
       const attempts = [...run.records.map(record => record.inputs), run.inputs]

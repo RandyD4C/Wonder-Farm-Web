@@ -126,7 +126,8 @@
     <link rel="stylesheet" href="styles/pasture.css" />
     <link rel="stylesheet" href="styles/ocean.css" />
     <link rel="stylesheet" href="styles/expedition.css" />
-    <link rel="stylesheet" href="styles/details.css?v=map-3" />
+    <link rel="stylesheet" href="styles/details.css?v=shortcuts-1" />
+    <link rel="stylesheet" href="styles/sweep.css" />
     <link rel="stylesheet" href="styles/heist.css" />
     <link rel="stylesheet" href="styles/garden.css" />
     <link rel="stylesheet" href="styles/bazaar.css" />
@@ -156,7 +157,12 @@
         </div><div class="tools">
           <button id="climate" class="pill"><canvas data-icon="cloud"></canvas><span id="weather"></span></button>
           <button id="coinBalance" class="pill" type="button" popovertarget="coinPopup"><canvas data-icon="coin"></canvas><b id="money"></b></button><span id="coinPopup" popover role="status"></span>
-          <button class="sq" id="audio" title="音乐与音效" aria-label="音乐与音效"></button>
+          <button class="sq" id="audio" title="音乐与音效" aria-label="音乐与音效" popovertarget="audioPanel"></button>
+          <div id="audioPanel" class="panel" popover data-intl-ignore>
+            <label><span></span><input type="range" id="musicVolume" min="0" max="100" /></label>
+            <label><span></span><input type="range" id="effectsVolume" min="0" max="100" /></label>
+            <button id="muteSound" class="secondary"></button>
+          </div>
           <button class="sq" id="photo" title="保存庄园明信片" aria-label="保存庄园明信片"><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
           <button class="sq" id="full" title="全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
           <button class="sq" id="help" aria-label="庄园手册">?</button></div>
@@ -206,6 +212,7 @@
               <button id="fairDoor" data-intl-ignore aria-haspopup="dialog"><canvas width="48" height="48"></canvas><span>游园会</span></button>
               <button id="toDairy"><canvas data-ranch="pudding"></canvas>工坊</button><button id="ware"><canvas data-icon="chest"></canvas>仓库</button>
             </div></nav><nav class="dock"><div class="tray" id="farmTray">
+              <button id="quickFarm" type="button" aria-controls="sweepTools" data-intl-ignore><canvas data-icon="chest" aria-hidden="true"></canvas><span></span></button>
               <button id="water"><canvas data-icon="water"></canvas>浇水</button>
               <button id="expand"><canvas data-icon="spade"></canvas>开垦</button>
               <button id="pet"><canvas data-icon="cat"></canvas>橘猫</button>
@@ -214,12 +221,22 @@
               <button id="book"><canvas data-icon="book"></canvas>图鉴<small id="atlasNo" data-intl-ignore></small></button>
               <button id="rank" aria-haspopup="dialog"><canvas width="64" height="64" data-badge="cup"></canvas>排行</button>
               <button id="friends" aria-haspopup="dialog"><canvas width="64" height="64" data-badge="pals"></canvas>好友<small id="friendAlert" hidden></small></button>
+            </div>
+            <div class="tray" id="sweepTools" role="group" data-intl-ignore hidden>
+              <button data-sweep="sell"><canvas data-icon="coin" aria-hidden="true"></canvas><span></span></button>
+              <button data-sweep="store"><canvas data-icon="chest" aria-hidden="true"></canvas><span></span></button>
+              <button data-sweep="plant"><canvas width="46" height="46" aria-hidden="true"></canvas><span></span></button>
+              <button data-sweep="replant"><canvas data-icon="spade" aria-hidden="true"></canvas><span></span></button>
+              <button id="endSweep"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16l7 7L27 8"/></svg><span></span></button>
             </div></nav>
         </div>
         <div id="detailSheet">
-          <button id="detailHandle" type="button" aria-controls="detailPanels" aria-expanded="false" data-intl-ignore>
-            <svg viewBox="0 0 24 12" aria-hidden="true"><path d="m3 10 9-7 9 7"/></svg>
-          </button>
+          <div id="detailBar" data-intl-ignore>
+            <button id="detailHandle" type="button" aria-controls="detailPanels" aria-expanded="false">
+              <span></span><svg viewBox="0 0 24 12" aria-hidden="true"><path d="m3 10 9-7 9 7"/></svg>
+            </button>
+            <button id="wishShortcut" type="button" aria-controls="magic" hidden></button>
+          </div>
           <div class="side" id="detailPanels">
           <nav id="seaRoutes" class="seaOnly" data-intl-ignore></nav>
           <section id="seaLog" class="panel seaOnly" data-intl-ignore></section>
@@ -257,12 +274,17 @@
 
           <section class="panel selection">
             <div id="focus"><canvas width="54" height="54" id="preview"></canvas>
-              <div><div class="row"><h2 id="plotName"></h2><button id="fields" class="muted"></button></div><div id="detail"></div><div id="progress" class="bar"><span></span></div></div></div>
+              <div><div class="row"><h2 id="plotName"><button id="chooseSeed" type="button" title="种子袋" aria-controls="seeds"></button></h2><button id="fields" class="muted"></button></div><div id="detail"></div><div id="progress" class="bar"><span></span></div></div></div>
             <div id="take"><button class="mainbtn" id="action"></button><button id="mutate" class="secondary" aria-haspopup="dialog" hidden>定向变异</button><button id="keep" class="secondary" hidden>收进仓库</button></div>
           </section>
           <section class="panel">
             <div class="row rackHead"><div class="flex"><canvas data-icon="chest"></canvas><h2>种子袋</h2></div><small id="restock"></small></div>
-            <div class="tiles" id="seeds"></div><div class="seedBar"><div id="seedHint"></div><button class="secondary" id="buySeed" title="只买入种子袋，不会自动播种"></button></div></section>
+            <div class="tiles" id="seeds"></div><div class="seedBar"><div id="seedHint"></div>
+              <div class="seedBuys">
+                <button class="secondary" id="buySeed" title="只买入种子袋，不会自动播种"></button>
+                <button class="secondary" id="buyStock" data-intl-ignore hidden></button>
+              </div>
+            </div></section>
           <section id="magic"><canvas data-icon="bell"></canvas><div><h3>风铃许愿</h3><div id="dots"></div><small id="charge"></small></div><button class="secondary" id="wish">许愿</button></section>
           <button id="save"></button>
           </div>
@@ -360,8 +382,9 @@
 
     <script defer src="src/islands/progression.js"></script>
     <script defer src="src/farm/mutations.js"></script>
+    <script defer src="src/core/adventures.js"></script>
     <script defer src="src/core/manor.js"></script>
-    <script defer src="src/core/details.js?v=map-2"></script>
+    <script defer src="src/core/details.js?v=shortcuts-1"></script>
     <script defer src="src/farm/growth.js"></script>
     <script defer src="src/farm/controls.js?v=mutations-1"></script>
     <script defer src="src/farm/fields.js"></script>
@@ -374,8 +397,11 @@
     <script defer src="src/farm/ultimate.js"></script>
 
     <script defer src="src/port/orders.js"></script>
+    <script defer src="src/port/contracts.js"></script>
+    <script defer src="src/port/contract-board.js"></script>
     <script defer src="src/port/workshop.js"></script>
     <script defer src="src/port/trading.js"></script>
+    <script defer src="src/port/bulk-sale.js"></script>
     <script defer src="src/port/sling.js"></script>
     <script defer src="src/port/sling-view.js"></script>
     <script defer src="src/port/sling-ui.js"></script>
@@ -393,7 +419,8 @@
     <script defer src="src/town/scene.js?v=mobile-1"></script>
     <script defer src="src/town/construction.js?v=map-3"></script>
     <script defer src="src/town/input.js?v=map-2"></script>
-    <script defer src="src/core/map.js?v=map-3"></script>
+    <script defer src="src/farm/sweep.js"></script>
+    <script defer src="src/core/map.js?v=sweep-1"></script>
     <script defer src="src/town/combat.js?v=guard-3"></script>
     <script defer src="src/town/invasion.js?v=guard-5"></script>
     <script defer src="src/town/battle.js?v=guard-5"></script>

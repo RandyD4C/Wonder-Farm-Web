@@ -3,13 +3,15 @@ const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const vm = require('node:vm')
-const script = new vm.Script(readFileSync(join(__dirname, '../src/ranch/fair.js'), 'utf8') + '\n;pastureFair')
+const script = new vm.Script(['core/adventures', 'ranch/fair'].map(name =>
+  readFileSync(join(__dirname, '../src/' + name + '.js'), 'utf8')).join('\n') + '\n;pastureFair')
 
 function ranch(save = { feed: 0 }) {
   const barn = JSON.parse(JSON.stringify(save))
   const income = []
   const fair = script.runInNewContext({
-    barn, s: { cash: 0 }, T: { wood: 0, brick: 0 }, farmClub: { gain() {} },
+    barn, s: { cash: 0, barn, bag: Array(6).fill(0) }, T: { wood: 0, brick: 0 }, farmClub: { gain() {} },
+    journeyRewards: { today: () => 20261220 },
     market: { earn(count, source) { income.push([count, source]) } },
   })
   return { barn, fair, income }

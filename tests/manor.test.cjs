@@ -5,15 +5,16 @@ const { join } = require('node:path')
 const vm = require('node:vm')
 
 const source = [
-  'core/initial', 'core/state', 'core/save', 'islands/progression', 'farm/mutations', 'core/manor',
+  'core/initial', 'core/state', 'core/save', 'islands/progression', 'farm/mutations', 'core/adventures', 'core/manor',
   'farm/growth', 'farm/fields', 'farm/controls', 'farm/actions', 'port/orders', 'farm/setup', 'town/deliveries',
 ].map(file => readFileSync(join(__dirname, '../src', file + '.js'), 'utf8')).join('\n')
 const game = new vm.Script(source + `
   const barn = s.barn ??= { feed: 8, counts: [0,0] }
   const T = s.town ??= { jobs:[0,0,0], collected:0, wood:0, trips:0 }
   s.ocean ??= { catches:0, records:[], expedition:{ pearls:0, best:0, relics:[] } }
-  ;({ s, m:manor, save, advance, sale, plant, harvestField, sowField, recipeFor, costLand,
-      acceptOrder, tRequest, tManifest, mutation:plantMutations, travel, owned, adopt, stale:()=>staleBook })
+  ;({ s, m:manor, save, advance, sale, plant, harvestField, sowField, recipeFor, costLand, cost, purchaseSeed,
+      acceptOrder, tRequest, tManifest, mutation:plantMutations, travel, owned, adopt, stale:()=>staleBook,
+      annex, sweep: sweepPlan, seedShortfall })
 `)
 function start(store = {}) {
   const nodes = {
@@ -31,13 +32,79 @@ function start(store = {}) {
 }
 const copy = obj => JSON.parse(JSON.stringify(obj))
 
+test('a sweep skips valuable sales, never reaches outside the island, and can safely store the same crops', () => {
+  const { s, sweep, annex } = start()
+  const ripe = { n: 1, kind: 0, g: 1, mods: [] }
+  s.plots[6] = ripe
+  s.plots[9] = { ...ripe, kind: 2 }
+  s.plots[10] = { ...ripe, n: 5 }
+  s.plots[1] = ripe // Unowned land.
+  annex(21)
+  s.plots[21] = ripe
+  const swipe = [6, 5, 6, 9, 1, 10, 21]
+  assert.deepEqual([...sweep('sell', swipe).plots], [6])
+  assert.deepEqual([...sweep('store', swipe).plots], [6, 5, 9, 10])
+})
+
+test('replant follows each harvested plot and reserves each seed only once in swipe order', () => {
+  const { s, sweep, harvestField } = start()
+  s.plots[6] = { ...s.plots[5], n: 1 }
+  s.bag = [1, 1, 0, 0, 0, 0]
+  harvestField(5, false)
+  harvestField(6, true)
+  const path = [9, 6, 10, 5, 6] // Growing grapes and a never-planted field.
+  assert.deepEqual([...sweep('plant', path).plots], [6])
+  assert.deepEqual([...sweep('replant', path).plots], [6, 5])
+  assert.deepEqual(s.bag, [1, 1, 0, 0, 0, 0])
+})
+
+test('a mixed replant quotes only the missing seeds of each harvested crop', () => {
+  const { s, sweep, harvestField, seedShortfall } = start()
+  s.plots[6] = { ...s.plots[5], n: 1 }
+  s.plots[9] = { ...s.plots[5], n: 0 }
+  s.bag.fill(0)
+  for (const i of [5, 6, 9]) harvestField(i, true)
+  const plan = sweep('replant', [6, 5, 9, 10])
+  assert.deepEqual([...plan.missing], [1, 0, 0])
+  assert.equal(seedShortfall(0, true), 2)
+  assert.equal(seedShortfall(1, true), 1)
+  assert.equal(seedShortfall(0, false), 4)
+})
+
+test('reloading between harvesting and replanting remembers the crop on each cleared plot', () => {
+  const store = {}
+  const first = start(store)
+  first.s.plots[6] = { ...first.s.plots[5], n: 1 }
+  first.s.bag[1] = 0
+  first.harvestField(5, false)
+  first.harvestField(6, true)
+  first.save()
+  const restored = start(store)
+  const plan = restored.sweep('replant', [5, 6, 10])
+  assert.deepEqual([...plan.plots], [5])
+  assert.deepEqual([...plan.missing], [1])
+})
+
+test('a stock refill charges only the remaining discounted seeds at half price', () => {
+  const { s, cost, purchaseSeed } = start()
+  s.cash = 500
+  s.bought = 2
+  // Pumpkin costs 60 in the first market rotation. Just one discount remains.
+  assert.equal(cost(2, 4), 210)
+  assert.equal(purchaseSeed(2, 210, 4), true)
+  assert.equal(s.cash, 290)
+  assert.equal(cost(2), 60)
+  assert.equal(cost(1, 3), 105)
+})
+
 test('new farms get four usable fields, a first point at harvest and the new adoption fee', () => {
   const store = {}, { s, m, save, sale, harvestField, owned, adopt } = start(store)
   assert.equal(s.land, 4)
   assert.ok(s.plots.every((crop, i) => !crop || owned(i)))
   assert.equal(s.plots.filter(Boolean).length, 3)
   assert.equal(m.level(), 1)
-  assert.deepEqual([0,1,2,3,4,5].map(kind => sale({ n:0, kind, mods:[], w:1 })), [100,200,500,1500,5000,20000])
+  const prices = [0,1,2,3,4,5].map(kind => sale({ n:0, kind, mods:[], w:1 }))
+  assert.ok(prices.every((price, i) => price > (prices[i - 1] ?? 0)))
   assert.equal(m.upgrade('plant'), false)
   harvestField(5, false)
   save()

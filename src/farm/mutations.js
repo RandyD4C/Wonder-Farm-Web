@@ -79,7 +79,8 @@ const plantMutations = (() => {
     return { fresh, complete, comboFresh }
   }
 
-  const chance = p => (p.wet ? 16 : 8) + manor.rank('research') * .5
+  const chance = p => (p.wet ? 16 : 8) + manor.rank('research') * .5 +
+    (p.wet && p.region === 2 ? islandPerk(2) : 0)
   function ripen(p, climate, draw = Math.random) {
     if (valid(p.infusion)) p.mutation = p.infusion
     else if (draw() * 100 < chance(p)) p.mutation = climate

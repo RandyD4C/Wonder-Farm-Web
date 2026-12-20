@@ -124,6 +124,7 @@ const pastureUI = (() => {
     return `<div class="pfResult">
       ${stars(r.stars)}<h3>${r.won?t('全部配对成功！','Perfect team!'):t('找到 '+r.pairs+' 对伙伴','Found '+r.pairs+' pairs')}</h3>
       <div class="pfPrizes">${icon()} ${t('四叶草','Clovers')} +${r.clovers} ${icon(true)} ${t('点心','Treats')} +${r.snacks}</div>
+      ${r.won ? `<b>${adventureLoot.describe(r.farmReward)}</b>` : ''}
       <div class="pfTip">${r.unlockedNext ? t('已解锁','Unlocked · ')+stage(r.course+1) :
         r.won?t('喂饱鸡牛后选择「点心翻倍」，一次收两份。','Choose Treat ×2 after feeding to double your harvest.') :
         t('先记住四角，翻错的牌也能变成线索。','Try remembering the corners first.')}</div></div>

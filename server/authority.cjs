@@ -11,6 +11,7 @@ const { defense } = require('./defense.cjs')
 const { ocean } = require('./ocean.cjs')
 const { ranch } = require('./ranch.cjs')
 const { replay } = require('./heists.cjs')
+const { replaySling } = require('./sling.cjs')
 const { game, initial } = require('./game.cjs')
 const { fields, draws } = require('./fields.cjs')
 
@@ -54,7 +55,7 @@ function baseline(progress, profile, now, offset = 0) {
   if (progress) {
     for (const key of [
       'initialized', 'start', 'last', 'land', 'order', 'zones', 'pet', 'bag', 'plots',
-      'mat', 'stock', 'bought', 'charge', 'mutations', 'port', 'town', 'barn', 'garden', 'pendingTrade', 'ocean',
+      'mat', 'stock', 'bought', 'charge', 'mutations', 'port', 'town', 'barn', 'garden', 'pendingTrade', 'ocean', 'adventures',
     ]) {
       if (progress[key] !== undefined) farm[key] = progress[key]
     }
@@ -137,7 +138,8 @@ function verify(state, { progress, profile, actions = [] }, now, receipt) {
       rules.recordGems(wallet, -cost, 'buy', id)
       wallet.owned.push(id)
     },
-    heist: (place, level, attempts) => replay(state, now, place, level, attempts),
+    heist: (place, level, attempts) => replay(state, now, place, level, attempts, rules.adventureLoot),
+    sling: (seed, powers, flights) => replaySling(state, rules, now, seed, powers, flights),
   }
 
   for (const event of actions) {

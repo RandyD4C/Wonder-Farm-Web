@@ -250,7 +250,7 @@ function defineEnglishPhrases(define) {
 选择成熟作物，点击「收进仓库」保留货物，仍能获得花粉、图鉴与风铃能量。点击白兔热气球打开商行。交付或加工会优先消耗同类中价值最低的货物。用邮票解锁装饰和永久加成。熬酱时可挑战精准关火，离线也能自然出锅。=Tap Store on a ripe crop to keep it and gain pollen, album entries and bell energy. The rabbit balloon opens Sky Port. Orders and recipes use your cheapest matching goods first. Stamps buy permanent upgrades. Time your cooking for a bonus or let the pot simmer offline.
 天气与品质=Weather and quality
 每 45 秒换天气，每 90 秒切换昼夜与商店特价。=Weather changes every 45 seconds. Daylight and seed deals change every 90 seconds.
-特殊天气中每株生长中的作物每阶段有 32% 机会附加属性，每种加价 50%。流星雨中成熟还会额外判定 6% 星空品质。=Each growing crop has a 32% chance per special weather phase of gaining a trait worth +50%. Ripening during meteors adds a 6% chance of a Cosmic crop.
+特殊天气中每株生长中的作物每阶段有 32% 机会附加属性，每种加价 50%。流星雨中成熟还会额外判定 6% 星空品质。=Each special weather phase gives growing crops a 32% chance of a trait worth +50% raw value. Ripening during meteors adds a 6% chance of a Cosmic crop.
 售价由基础售价、重量、品质、天气属性和变异决定。巨型的重量是普通的 4 倍。=Value depends on base price, weight, quality, weather traits and mutations. Giant crops weigh four times as much.
 售价=Price
 每次收获获得 1 份牧场饲料，风铃充能一格，最多五格。许愿能让选中的幼苗立刻成熟，获得水晶 43%、彩虹 42%、黄金 12% 或星空 3% 品质。=Each harvest gives 1 feed and 1 bell charge, up to 5 charges. A wish instantly ripens a crop into Crystal (43%), Rainbow (42%), Golden (12%) or Cosmic (3%).

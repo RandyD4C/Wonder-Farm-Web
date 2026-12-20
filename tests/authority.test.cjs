@@ -222,7 +222,9 @@ test('island relics pay only on first discovery and a dive cannot skip to treasu
   const goal = state.farm.ocean.expedition.digs[0].goal
   find.actions = [[now, 'dig', goal]]
   find.progress.cash += 120
+  find.progress.adventures = { clears: 1, repeats: 0, day: 20261101, paid: 0 }
   verify(state, find, now)
+  assert.equal(state.farm.bag[5], 1)
   assert.throws(() => verify(structuredClone(state), find, now), /unverified/)
   const start = structuredClone(find)
   start.actions = [[now, 'launch']]

@@ -72,11 +72,7 @@ function ranchSwitch(show, change = true, town = false, ocean = false) {
     'aria-label',
     show
       ? '云朵牧场，点击动物选中，再点一次喂食、摸摸或收进仓库'
-      : isleName(s.isle) +
-          labelOf(
-            '，点击田块选中，再点一次播种或出售',
-            ' · Select a plot. Tap again to plant or sell the crop.',
-          ),
+      : farmMapLabel(),
   )
   $('toast').className = ''
   hoverPen = -1
@@ -136,6 +132,7 @@ function penSelect(i) {
   spot = i
   cycle = -1
   penUI()
+  sceneDetails.reveal($('animalActions'))
   ding(i >= 3 ? 294 : 622, 0.025)
 }
 function penUI() {

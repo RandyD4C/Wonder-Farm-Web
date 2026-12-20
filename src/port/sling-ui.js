@@ -35,8 +35,8 @@ const slingUI = (() => {
     effects = []
     aim()
   }
-  function start(route) {
-    run = game.start(route)
+  function start(seed) {
+    run = game.seeded(seed)
     settle = elapsed = 0
     course()
     refresh()
@@ -90,6 +90,7 @@ const slingUI = (() => {
         <p>${t('向右上方拖动瞄准，松开起飞。滑过水果即可收集，越重的水果下坠越快。', 'Drag up and right, then release. Fly through fruit to collect it. Heavier cargo pulls you down.')}</p>
         <p>${t('利用气流和蘑菇弹起。飞到果篮上方，点击投下最重的水果。带着剩余水果降落在果篮里，得分翻倍！', 'Ride updrafts and bounce off mushrooms. Tap above a basket to drop your heaviest fruit. Land the rest in a basket for double points!')}</p>
         <p>${t('草莓 100 分 · 西瓜 150 分 · 南瓜 200 分', 'Berry 100 · Melon 150 · Pumpkin 200')}</p>
+        <p>${t('完成三条航线并送达至少 3 颗水果，获得庄园奖励。', 'Deliver 3 fruit across the full run for a farm reward.')}</p>
         <button data-do="back">${t('继续', 'Continue')}</button>`
     }
     if (run.phase === 'choose') {
@@ -102,6 +103,8 @@ const slingUI = (() => {
       return `<canvas width="56" height="38" id="slingPilot"></canvas>
         <h3>${t('航程结束', 'Run complete')}</h3><strong>${num(run.score)} ${t('分', 'points')}</strong>
         <p>${t('送达 ' + run.delivered + ' 颗水果', run.delivered + ' delivered')} · ${t('最佳', 'Best')} ${num(P.slingBest || 0)}</p>
+        <b>${run.delivered >= 3 ? adventureLoot.describe(run.farmReward) :
+          t('送达 3 颗水果可获庄园奖励。', 'Deliver 3 fruit to earn a farm reward.')}</b>
         <button data-do="new">${t('新航线', 'New run')}</button>
         <button data-do="retry">${t('再飞一次', 'Retry same route')}</button>`
     }
@@ -165,7 +168,7 @@ const slingUI = (() => {
     } else if (btn.dataset.do === 'back') {
       help = false
       refresh()
-    } else start(btn.dataset.do === 'retry' ? run.route : undefined)
+    } else start(btn.dataset.do === 'retry' ? run.seed : undefined)
     canvas.focus({ preventScroll: true })
   }
   function act() {
@@ -265,10 +268,16 @@ const slingUI = (() => {
         if (!settle) {
           game.bank(run)
           if (run.phase === 'aim') aim()
-          if (run.phase === 'result' && run.score > (P.slingBest || 0) && !staleBook && !olderJournal()) {
-            P.slingBest = run.score
-            bookState.revision++
-            save()
+          if (run.phase === 'result' && !staleBook && !olderJournal()) {
+            if (run.delivered >= 3) {
+              run.farmReward = adventureLoot.grant(s, 'sling')
+              if (run.farmReward) globalThis.farmCloud?.record('sling', run.seed, run.powers, run.flights)
+            }
+            if (run.farmReward || run.score > (P.slingBest || 0)) {
+              P.slingBest = Math.max(P.slingBest || 0, run.score)
+              bookState.revision++
+              save()
+            }
           }
           refresh()
         }

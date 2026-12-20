@@ -7,9 +7,9 @@ function listWare() {
   portPage = Math.min(portPage, pages - 1)
   let sort = P.store.slice().reverse()
   return (
-    '<div class="row"><b>仓库共有 ' +
-    P.store.length +
-    ' 件货品</b><small>总值 ' +
+    '<div class="row"><b>' +
+    labelOf('仓库共有 ' + P.store.length + ' 件货品', P.store.length + (P.store.length === 1 ? ' item' : ' items')) +
+    '</b><small>总值 ' +
     num(P.store.reduce((sum, q) => sum + q.v, 0)) +
     '</small></div>' +
     sort
@@ -93,7 +93,7 @@ function build(i) {
   closeModal()
   note(charms[i][0] + (P.show[i] ? '已放上岛屿！' : '已收起，效果仍生效。'))
 }
-function port(i = 0, msg = '') {
+function port(i = 0, msg = '', route = null) {
   if (i !== tab) portPage = 0
   tab = i
   let copy = [
@@ -109,7 +109,6 @@ function port(i = 0, msg = '') {
       ' 单</small></div><b>邮票 ' +
       P.stamps +
       '</b></div>' +
-      (s.isle === 0 && !grazing && !inTown ? slingUI.entry() : '') +
       '<div id="tabsPort">' +
       ['订单', '工坊', '仓库', '布置']
         .map(
@@ -117,21 +116,30 @@ function port(i = 0, msg = '') {
             '<button class="' + (j === i ? 'active' : '') + '" onclick="port(' + j + ')">' + l + '</button>',
         )
         .join('') +
-      '</div><p id="report" class="' +
+      '</div>' +
+      (i === 0 && s.isle === 0 && !grazing && !inTown ? slingUI.entry() : '') +
+      '<p id="report" class="' +
       (msg ? 'notice' : '') +
       '">' +
       (msg || copy[i]) +
       '</p>' +
-      (i===2 ? '<button id="warehouseMarket" class="secondary" data-intl-ignore>'+labelOf('玩家集市 · 买卖货品 ›','Player market · Trade goods ›')+'</button>' : '') +
-      [requestList, factory, listWare, decorate][i]() +
+      (i === 0 ? '<button id="contractDoor" class="secondary" onclick="contractBoard()" data-intl-ignore>' +
+        labelOf('岛屿合约', 'Island contracts') + (contracts.offer(s.isle).ready ? ' ✓' : '') + ' ›</button>' : '') +
+      (i === 2 ? '<div id="storageActions" data-intl-ignore>' +
+        (P.store.length ? '<button class="secondary" onclick="bulkSale()">' + labelOf('批量出售', 'Bulk sell') + '</button>' : '') +
+        '<button id="warehouseMarket" class="secondary">' + labelOf('玩家集市 ›', 'Player market ›') + '</button></div>' : '') +
+      [requestList, factory, listWare, decorate][i](route) +
       (i === 3 ? repeatMarket() : ''),
   )
-  $('body').querySelectorAll('[data-jar]').forEach(jarPic)
+  drawGoods($('body'))
   if ($('slingDoor')) slingUI.drawEntry()
   if (i===2) $('warehouseMarket').onclick = () => { closeModal(); playerBazaar.open() }
-  ranchDrawIcons($('body'))
-  tIcons($('body'))
   portTick()
+}
+function drawGoods(container) {
+  container.querySelectorAll('[data-jar]').forEach(jarPic)
+  ranchDrawIcons(container)
+  tIcons(container)
 }
 function portTick() {
   if (!$('modal').open || !$('heatLeft') || !P.pot) return
@@ -177,7 +185,7 @@ function exchange(gift) {
 function repeatMarket() {
   return (
     '<div class="label-port"><b>商队补给</b> · 可重复兑换</div>' +
-    [speciesName(5) + '种子 × 1', '风铃能量补满']
+    [fruitLabel(s.isle, 5) + labelOf('种子 × 1', ' seed × 1'), '风铃能量补满']
       .map(
         (name, i) =>
           '<div class="item"><div class="flex">' +

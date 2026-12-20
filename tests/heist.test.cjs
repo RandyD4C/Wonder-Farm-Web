@@ -7,22 +7,32 @@ const vm = require('node:vm')
 const scripts = ['heist-grid', 'heist-levels', 'heist-ranch', 'heist'].map(name =>
   readFileSync(join(__dirname, '../src/town/' + name + '.js'), 'utf8'))
 const game = vm.runInNewContext(scripts.join('\n') + '\n;heistGame')
-const progress = new vm.Script(readFileSync(join(__dirname, '../src/town/heist-progress.js'), 'utf8') + '\n;heistProgress')
+const progress = new vm.Script(['core/adventures', 'town/heist-progress'].map(name =>
+  readFileSync(join(__dirname, '../src/' + name + '.js'), 'utf8')).join('\n') + '\n;heistProgress')
 const { baseline, verify } = require('../server/authority.cjs')
 
 function verifyWin(h) {
   const now = Date.now()
   const actions = []
-  const s = { cash: 160, records: [], plots: [] }
+  const s = { cash: 160, records: [], plots: [], bag: [3, 2, 1, 0, 0, 0] }
   const ranks = progress.runInNewContext({
     s, staleBook: false, olderJournal: () => false, bookState: { revision: 0 }, save() {},
     farmCloud: { record: (...args) => actions.push([now, ...args]) },
+    journeyRewards: { today: () => {
+      const d = new Date(now)
+      return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate()
+    } },
   })
   assert.ok(ranks.win(h))
   const profile = { name: 'Robin', avatar: 0, album: [0, 0, 0, 0], best: null, heist: s.heist }
   const command = structuredClone({ progress: s, profile, actions })
   const start = () => baseline(null, null, now - 180000)
-  assert.deepEqual(verify(start(), command, now).heist, command.profile.heist)
+  const actual = start()
+  assert.deepEqual(verify(actual, command, now).heist, command.profile.heist)
+  assert.equal(actual.farm.manor.xp, 60)
+  assert.equal(actual.farm.bag[5], 1)
+  assert.equal(ranks.win(h), false, 'reopening the same victory is not a rematch')
+  assert.equal(s.bag[5], 1)
   assert.throws(() => verify(baseline(null, null, now), command, now), /unverified/)
   const skipped = structuredClone(command)
   skipped.actions[0][3] = 3
@@ -247,11 +257,12 @@ test('a helper, a decoy and spilled milk let the thief take the pie past the bak
   assert.ok(!h.frames[0].player.pie, 'the replay starts empty-handed')
 })
 
-test('the winning chicken counts toward stars and only better clears change the farm save', () => {
-  const s = { heist: { bakery: 12, ranch: 1 } }
+test('the winning chicken counts toward stars, but a rematch cannot lower a best rating', () => {
+  const s = { heist: { bakery: 12, ranch: 1 }, bag: [0,0,0,0,0,0] }
   let saved, writes = 0
   const book = () => progress.runInNewContext({
     s: saved || s, staleBook: false, olderJournal: () => false, bookState: { revision: 0 },
+    journeyRewards: { today: () => 20261220 },
     save: () => { saved = structuredClone(s); writes++ },
   })
   const scores = book()

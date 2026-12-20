@@ -25,7 +25,8 @@ body:is(.atSea,.inTown,.ranchMode) #bazaarDoor { display:none }
     #bazaarDoor { left:133px; top:43px;bottom:auto }
   }
 }
-#warehouseMarket { margin:0 0 10px; width:100% }
+#storageActions { display:flex; gap:8px; margin-bottom:10px }
+#storageActions button { flex:1; padding:6px 3px }
 #bazaarRoom {
   width:min(540px,96vw); max-height:min(90dvh,850px); padding:14px;
   overflow:hidden; background:linear-gradient(#fffadd,#ffedbc); color:var(--ink);

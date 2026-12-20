@@ -410,6 +410,11 @@ body:has(#heist[open]) { overflow: hidden }
 }
 #heistSheet article h3 { margin: .7cqw auto .4cqw }
 #heistSheet article p { font-weight: 500 }
+/* Let the result grow with wrapped text while the board is no longer playable. */
+@media (orientation: portrait) {
+  #heist[open]:has(#heistSheet article) { grid-template-rows: auto auto auto }
+  #heistSheet:has(article) { contain: inline-size }
+}
 #heist #heistFilm {
   flex-direction: column;
   justify-content: center;

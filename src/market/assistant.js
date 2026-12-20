@@ -82,46 +82,19 @@ const farmAssistant = (() => {
     if (!canAct()) return
     const ready = localReady(s.isle)
     if (!ready.length) return
-    const before = s.cash
-    let complete = false, mutations = 0, combos = 0, rewards = 0, extras = 0
-    for (const i of ready) {
-      const result = harvestField(i, store)
-      if (result.extra) extras++
-      if (result.complete) complete = true
-      if (result.mutation?.fresh) mutations++
-      if (result.mutation?.comboFresh) combos++
-      if (result.mutation?.complete) rewards++
-    }
-    selected = ready.includes(selected) ? selected : ready[0]
-    commit()
-    chime([523, 659, 784, 1047])
-    const n = ready.length, coins = num(s.cash - before)
-    const message = store ? t(`${n} 株已入库`, `Stored ${n} crops`) :
-      t(`已出售 ${n} 株 · 金币 +${coins}`, `Sold ${n} crops · +${coins} coins`)
-    note(message + (extras ? t(' · 增产入库 +', ' · Extra stored +') + extras : '') +
-      (mutations ? t(' · 新变异 ', ' · New mutations ') + mutations : '') +
-      (combos ? t(' · 新组合 ', ' · New combos ') + combos : '') +
-      (rewards ? t(' · 杂交种子 +', ' · Hybrid seeds +') + rewards : '') +
-      (complete ? t(' · 本岛图鉴集齐！', ' · Island album complete!') : ''))
+    harvestBatch(ready, store)
+    paint()
   }
 
   $('clubSell').onclick = () => harvest(false)
   $('clubStore').onclick = () => harvest(true)
   $('clubSow').onclick = () => {
     if (!canAct()) return
-    advance(gameTime())
     const fields = fieldsIn().filter((i) => !s.plots[i])
     if (!fields.length || !s.bag[seed]) return paint()
     if (fields.includes(selected)) fields.unshift(...fields.splice(fields.indexOf(selected), 1))
-    const count = Math.min(fields.length, s.bag[seed])
-    s.bag[seed] -= count
-    for (const i of fields.slice(0, count)) sowField(i)
-    selected = fields[0]
-    commit()
-    chime([392, 523, 659])
-    const fruit = fruitLabel(s.isle, seed), rest = fields.length - count
-    note(t(`已种下 ${count} 株${fruit}，仅用库存。`, `Planted ${count} × ${fruit} from stock.`) +
-      (rest ? t(`还差 ${rest} 粒种子。`, ` Need ${rest} more seeds.`) : ''))
+    plantBatch(sweepPlan('plant', fields))
+    paint()
   }
 
   // Auto-feed never buys supplies or collects goods. A full pen waits for the player's next pickup.

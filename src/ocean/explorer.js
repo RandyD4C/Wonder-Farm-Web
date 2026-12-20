@@ -79,7 +79,8 @@ function createOceanHub(fishery, { name, commit, release }) {
     const clue = lastClue ? t('相距 '+lastClue.distance+' 步，继续挖绿色地块。','Distance '+lastClue.distance+'. Try a green tile.') :
       t('选一格开挖，找到藏在岛上的宝物。','Choose a tile to start digging.')
     const info = !result ? `<b>${clue}</b><p>${t('数字是到宝物的横向加纵向步数。暗色格已排除。','Numbers count steps across and down. Dark tiles are ruled out.')}</p>` :
-      result.won ? `<b>${relic(id)} · ${result.first?t('金币 +','Coins +')+result.coins:t('珍珠 +','Pearls +')+result.pearls}</b><p>${perk(id)} · ${t('已陈列在海洋馆','Displayed in your aquarium')}</p>` :
+      result.won ? `<b>${relic(id)} · ${result.first?t('金币 +','Coins +')+result.coins+' · +'+manor.relicXP+' XP':t('珍珠 +','Pearls +')+result.pearls}</b><p>${perk(id)} · ${t('已陈列在海洋馆','Displayed in your aquarium')}</p>
+        <b>${adventureLoot.describe(result.farmReward)}</b>` :
       `<b>${t('宝物就在这里！','Here it was!')}</b><p>${t('次数已用完，再试一次会刷新位置。','Out of digs. Retry for a new location.')}</p>`
     return `<div class="hubLine"><b>${island(id)} · ${relic(id)}</b>
       <small>${t('剩余 ','Digs left ')}${game.turns[id]-hunt.clues.length}${t(' 铲','')}</small></div>
@@ -111,9 +112,10 @@ function createOceanHub(fishery, { name, commit, release }) {
       <div class="hubLine"><small>${t('点击水域或用方向键移动','Tap a lane or use arrow keys')}</small>${button('surface',t('提前返航','Surface'))}</div>
       <small class="diveNote">${t('提前返航保留全部收获。缺氧只保留一半珍珠。','Surface early to keep all loot. No air means only half the pearls survive.')}</small>`
     const haul = report ? `<div class="hubInfo diveReport"><b>${report.empty?t('氧气耗尽','Out of air'):
-      report.cleared?t('抵达海底！','Seabed reached!'):t('安全返航','Back safely')} · ${report.depth} m</b>
+      report.cleared?t('抵达海底！','Seabed reached!'):t('安全返航','Back safely')} · ${report.depth} m${report.depthXP ? ' · +'+report.depthXP+' XP' : ''}</b>
       <p>${t('珍珠 +','Pearls +')}${report.pearls} · ${t('金币 +','Coins +')}${report.coins}
-      ${report.first?t(' · 已解锁极光洞窟',' · Grotto unlocked'):''}</p></div>` : ''
+      ${report.first?t(' · 已解锁极光洞窟',' · Grotto unlocked'):''}</p>
+      ${report.cleared ? `<b>${adventureLoot.describe(report.farmReward)}</b>` : ''}</div>` : ''
     return meta+pic+haul+`<div class="diveLegend">
       <span>${art('pearl',30)}${t('珍珠','Pearl')} +${log.relics[2]?2:1}</span><span>${art('chest',30)}${t('金币','Coins')} +45</span>
       <span>${art('air',30)}${t('氧气','Air')} +6s</span><span>${art('jelly',30)}${t('氧气','Air')} −${log.relics[1]?3:5}s</span>
@@ -127,7 +129,7 @@ function createOceanHub(fishery, { name, commit, release }) {
     if (!box.open) return
     if ($('tankView')) painter.aquarium($('tankView').getContext('2d'),time,log,food)
     if ($('islandView')) painter.map($('islandView').getContext('2d'),time,selected,
-      departure ? Math.min(1,(ms-departure)/1350) : 0)
+      departure ? Math.max(0,Math.min(1,(ms-departure)/1350)) : 0)
     if ($('diveView')) {
       const d = log.dive
       if (d) {

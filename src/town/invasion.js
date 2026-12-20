@@ -82,6 +82,7 @@ const invasion = (() => {
     } else {
       if (won) {
         s.cash += reward
+        state.report.farmReward = adventureLoot.grant(s, 'guard')
         if (typeof farmClub !== 'undefined') farmClub.gain(60)
       }
       state.remaining = 120000 + guardDraw() * 180000

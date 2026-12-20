@@ -32,7 +32,7 @@ let tab = -1,
   readyPort = false,
   friendVisit = 0
 const works = () => P.pot && gameTime() >= P.pot.end
-const stampTotal = () => P.jobs.reduce((a, b) => a + b, 0)
+const stampTotal = () => P.jobs.concat(P.contracts ?? []).reduce((a, b) => a + b, 0)
 const travel = () => (P.owned[0] ? 1.15 : 1) * (1 + manor.rank('plant') * .02)
 function stash(p) {
   P.store.push({
@@ -91,13 +91,14 @@ const requirements = (i) =>
         : i === 1
           ? tradePairs[P.jobs[1] % tradePairs.length]
           : [-2]
-function findGoods(ids) {
-  let used = new Set()
-  return ids.map((n) => {
+function findGoods(ids, used = new Set()) {
+  return ids.map((need) => {
+    const n = typeof need === 'number' ? need : need.n
     let q = null
     for (let a of P.store)
       if (
         !used.has(a.id) &&
+        (need.region == null || (a.region ?? 0) === need.region) &&
         (n === -1 ? a.n < 6 : n === -2 ? a.n >= 6 && a.n < 9 : a.n === n) &&
         (!q || a.v < q.v)
       )
@@ -106,12 +107,14 @@ function findGoods(ids) {
     return q
   })
 }
+const portBonus = base => manor.bonus(base) + (P.owned[1] ? 80 : 0)
+const portStamps = base => base + Number(manor.level() >= 15)
 function acceptOrder(i) {
   let need = requirements(i),
     items = findGoods(need),
     ready = items.every(Boolean),
-    reward = manor.bonus([25, 110, 210, 90, 180][i]) + (P.owned[1] ? 80 : 0),
-    marks = [1, 3, 5, 2, 4][i] + Number(manor.level() >= 15)
+    reward = portBonus([25, 110, 210, 90, 180][i]),
+    marks = portStamps([1, 3, 5, 2, 4][i])
   return { need, items, ready, reward, marks, total: items.reduce((sum, q) => sum + (q?.v || 0), reward) }
 }
 function portBadge() {
@@ -139,9 +142,9 @@ function inventoryLine(need, items) {
         if (!q)
           return (
             '<span class="ingredient need">' +
-            (n === -2 ? goodPic({ n: 6 }) : pic(Math.max(n, 0))) +
+            (n === -2 ? goodPic({ n: 6 }) : plotIcon(Math.max(n, 0))) +
             '缺' +
-            (n === -1 ? '任一鲜果' : n === -2 ? '任一果酱' : crops[n][0]) +
+            (n === -1 ? '任一鲜果' : n === -2 ? '任一果酱' : speciesName(n)) +
             '</span>'
           )
         return '<span class="ingredient ok">' + goodPic(q) + q.name + ' ✓</span>'
@@ -205,6 +208,39 @@ function seek(n) {
 function useGoods(items) {
   let ids = new Set(items.map((q) => q.id))
   P.store = P.store.filter((q) => !ids.has(q.id))
+}
+const storage = {
+  // Leave crafted goods and special fruit for an explicit choice. Older produce
+  // without weather metadata is also left out of an automatic selection.
+  ordinary(q) {
+    return (q.n >= 10 && q.n <= 12) || (q.n < 5 && q.k === 0 && q.mutation == null && q.mods?.length === 0)
+  },
+  quote(chosen, ingredients = []) {
+    // Reserve regional fruit before interchangeable kitchen ingredients.
+    const need = [...ingredients].sort((a, b) => Number(b.region != null) - Number(a.region != null))
+    const reserved = new Set()
+    // If a product isn't ready, work back through its recipe (bread → flour → wheat).
+    for (const ingredient of need) {
+      if (findGoods([ingredient], reserved)[0]) continue
+      const n = ingredient.n ?? ingredient
+      if (n >= 6 && n < 10) need.push(...recipes[n - 6].slice(1, 3))
+      if (n > 12) {
+        const input = Object.values(recipesTown).find(([, out]) => out === n)?.[0]
+        if (input != null) need.push(input)
+      }
+    }
+    const items = P.store.filter(q => chosen.has(q.id) && !reserved.has(q.id))
+    return { items, reserved, total: items.reduce((sum, q) => sum + q.v, 0) }
+  },
+  sell(ids, shown) {
+    if (!Array.isArray(ids) || !ids.length || ids.length > P.store.length) return false
+    const chosen = new Set(ids)
+    const { items, total } = storage.quote(chosen)
+    if (chosen.size !== ids.length || items.length !== ids.length || total !== shown) return false
+    useGoods(items)
+    s.cash += total
+    return true
+  },
 }
 function deliver(i) {
   let deal = acceptOrder(i)

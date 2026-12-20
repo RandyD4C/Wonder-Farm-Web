@@ -233,6 +233,30 @@ h1 {
   translate: -50% 0;
   font-weight: 700;
 }
+#audioPanel {
+  margin: 0;
+  inset: auto;
+  translate: -50% 0;
+  width: min(244px, 94vw);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+#audioPanel label {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  align-items: center;
+}
+#audioPanel input {
+  height: 38px;
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--teal);
+}
+#muteSound {
+  width: 100%;
+  margin-top: 4px;
+}
 #toast {
   position: absolute;
   left: 50%;
@@ -336,6 +360,16 @@ small {
 #plotName {
   font-size: 19px;
   line-height: 1.2;
+}
+#chooseSeed {
+  text-align: left;
+  font-weight: inherit;
+}
+#focus:has(#chooseSeed:enabled) #preview {
+  cursor: pointer;
+}
+#chooseSeed:enabled:hover {
+  text-decoration: underline;
 }
 #detail {
   font-size: 13px;
@@ -475,14 +509,21 @@ small {
 #seedHint b {
   color: #493139;
 }
-#buySeed {
+.seedBuys {
+  display: grid;
+  gap: 6px;
   flex: none;
+}
+#buyStock[hidden] {
+  display: none;
+}
+.seedBuys button {
   min-height: 34px;
   padding: 5px 9px;
   font-size: 12px;
   white-space: nowrap;
 }
-#buySeed:disabled {
+.seedBuys button:disabled {
   color: #846445;
   background: #efddb0;
   border-color: #cca870;

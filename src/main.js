@@ -4,6 +4,7 @@ const confirmingPayment = cloudFarm?.checkout?.result?.status === 'pending'
 if (cloudFarm && !confirmingPayment) cloudFarm.onStatus = showCloudStatus
 setInterval(tTick, 300)
 soundUI()
+farmSweep.place()
 ranchSwitch(grazing, false, inTown, location.hash === '#ocean')
 wake()
 farmClub.tick()

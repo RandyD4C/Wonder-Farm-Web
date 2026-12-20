@@ -15,9 +15,11 @@ The [read-only revenue dashboard](docs/revenue.md) is available separately at `/
 
 ## Farm level and skills
 
-Open the level badge at the top left of any map or go to `#manor`. The new farm starts with four plots. Selling or storing the starter Sunflare Giant Melon earns the first skill point. Its 820-coin value reflects the new quality multipliers of 1, 2, 5, 15, 50 and 200. Adopting Milo for automatic watering costs 3,500 coins.
+Open the level badge at the top left of any map or go to `#manor`. The new farm starts with four plots. Selling or storing the starter Sunflare Giant Melon earns the first skill point. The melon sells for 820 coins. Adopting Milo for automatic watering costs 3,500 coins.
 
-**XP guide** shows how much each activity has contributed. Planting, harvesting, clearing plots, finding new album entries, collecting animal and town products, completing deliveries and exploring the ocean all count. Existing saves receive credit from recorded progress. The original six plots on older farms, unlocked features, adopted cats, ripe crops, stored goods and previously mixed jars retain their state. Restart an existing Node server after updating to accept listings under both price schedules.
+Weight, quality, weather and mutations determine a crop's raw value. New crops pay full value up to 1,000 coins. Above that, each eightfold increase in raw value doubles the payout. Wishes keep their quality odds. Cooking adds 50% of the ingredient total, up to 500 extra coins. Perfect heat adds another 20% to the finished batch.
+
+**XP guide** shows how much each activity has contributed. Planting, harvesting, clearing plots, finding new album entries, collecting animal and town products, completing deliveries and exploring the ocean all count. Existing saves receive credit from recorded progress. The original six plots on older farms, unlocked features, adopted cats, ripe crops, stored goods and previously mixed jars retain their state. Restart an existing Node server and reload the game together after updating so the farm, kitchen and bazaar use the same prices. Existing goods and listings retain their original values.
 
 Farm levels last across seasons and are shared by your four personal islands. Level 100 allows 99 points across five branches with 20 ranks each. Preview the next rank before spending a point. The first full reset is free. Further resets cost 200 coins per spent point.
 
@@ -83,13 +85,42 @@ Island actions use the authenticated `/api/island` endpoint. The server checks m
 
 Drag to pan in Farm, Ranch, or Town. Pinch, scroll the mouse wheel, or use **+** and **−** to zoom. This browser remembers your zoom and position separately for each map. The diamond button resets the current view. On mobile, Farm and Ranch start zoomed in to fit all plots or pens.
 
-On mobile, tap a plot, animal, or building to see its actions. Swipe up on the card or tap the handle for all panels. Swipe down or tap empty space to close them. Tap the coin counter to see your exact balance.
+On mobile, tap a plot, animal, or building to see its actions. **Seeds**, **Wish**, **Pens & feed** and **Build** open the relevant panels on each map. Check the plot and crop shown before spending a Wish. Swipe down or tap empty space to close the panels. Tap the coin counter to see your exact balance.
+
+Choose **Sweep** and drag across plots. Checkmarks preview the selection until you lift your finger or release the mouse. **Store** keeps the harvest. **Sell** skips hybrids, mutations, targeted crops and Crystal or higher qualities. To sell a protected crop, leave Sweep and use its individual Sell button. Drag from the landscape to pan.
+
+**Plant** uses the selected seed. **Replant** remembers the last crop harvested on each plot, including after a reload. Both use only seeds in your bag. In Replant, **Need** shows the shortage for each crop across the current island. You can buy one seed or the displayed shortfall at the quoted price. Hybrid seeds still require breeding or rewards.
+
+Music starts on your first interaction unless you muted the game. The speaker opens separate music and effects sliders. This browser remembers the levels and mute setting.
+
+## Storage and bulk sales
+
+Choose **Sky Port → Storage → Bulk sell**. **Ordinary** selects plain fruit, eggs, milk and wheat across all pages. Hybrids, higher qualities, mutations, weather traits, kitchen batches and processed Town goods require an explicit selection. **All** includes them. Add or remove individual items before choosing **Review**.
+
+Open **Reserve for this sale** and select recipes or current contracts. Each selection protects one batch or delivery. Local fruit takes priority, then the least expensive matching goods are set aside. A missing product reserves its available ingredients, even if the recipe is incomplete. For example, a Bread order keeps Flour or, if none is stored, Wheat. The review lists special goods first and shows the exact total. **Edit** keeps your selection. Reservations apply only to this sale.
+
+## Island contracts and Grand Tours
+
+Open **Contracts** on the island map or **Island contracts** in **Sky Port → Orders**. After claiming the starter quest graduation gift, **Tasks** also opens your local contract or the Grand Tour at 64 plots. You can still review starter quests from the title screen. Each farm has its own four orders. Harvest the named fruit on that island and choose **Store**. The current order stays until delivered. **Up next** shows what to grow or make for the next one.
+
+Use the button beside a missing item to visit the farm, Kitchen or Town. Entering the Kitchen from a contract sets aside the fruit needed for that delivery. Check the remaining ingredients before cooking. Storing the finished batch takes you back to the contract. Opening the Kitchen directly uses the least expensive matching ingredients.
+
+A local delivery pays the value of the goods plus 150 coins and 2 stamps for a pair of crops, or 300 coins and 3 stamps when a product is also required. Each grants 40 farm XP. At **64 plots**, Grand Tours ask for one crop from each island plus two prepared products. Each pays the goods' value plus 500 coins, 5 stamps and 120 farm XP. All contracts also earn 25 season XP. Trade and Lantern Lights increase the coin bonus, and level 15 adds one stamp per delivery.
+
+The first four tours grant permanent upgrades in the order below. Further tours keep rotating and paying out.
+
+| Island | When the bonus applies | Starting bonus | After its tour |
+| --- | --- | --- | --- |
+| Windbell | Watered melons, berries and pumpkins | 25% faster growth | 50% faster |
+| Citrus | Beside a different crop, sharing an edge | 50% faster growth | 75% faster |
+| Frost | Watered crops | +20 percentage points to mutation chance | +30 points |
+| Starlight | Night, including time away | 100% faster growth | 150% faster |
 
 ## Plant mutations
 
 Open **Lab** in Farm or go to `#mutations`. Choose a growing crop or plant one seed from your bag in an empty plot. Preview all six mutations, then confirm to guarantee one when your crop ripens. Your first treatment costs no pollen. Later treatments use pollen from the same crop slot. Matching the current weather saves one pollen. A treatment cannot be changed once applied.
 
-Before Research bonuses, untreated crops have an 8% chance of mutating at ripening, increasing to 16% after watering. The weather at that moment determines the mutation, including while away. A wish ripens a crop immediately and respects both its quality recipe and its chosen mutation.
+Before Research and island bonuses, untreated crops have an 8% chance of mutating at ripening, increasing to 16% after watering. The weather at that moment determines the mutation, including while away. A wish ripens a crop immediately and respects both its quality recipe and its chosen mutation.
 
 | Weather | Mutation | Sale value | Pollen cost before discount |
 | --- | --- | --- | --- |
@@ -140,14 +171,27 @@ Developers can [test Stripe Checkout and PayPal Sandbox in MYR](docs/payments.md
 Downloaded offline games still include the following simulated RM offers. Offline copies never send payment requests or renew a purchase automatically.
 
 - **Starter gift** (RM 3.90) grants 100 gems and three permanent cosmetics once per save. Any first simulated purchase also grants the crowned chick.
-- **Farm Club** (RM 12.90) lasts 30 local calendar days including the purchase date. Claim 10 gems each day. Batch harvesting, sowing, optional auto-feed and the club outfits last until expiry. The helpers only use existing seeds or feed.
+- **Farm Club** (RM 12.90) lasts 30 local calendar days including the purchase date. Claim 10 gems each day. One-click whole-island harvesting and sowing, optional auto-feed and the club outfits last until expiry. The helpers only use existing seeds or feed.
 - **Harvest Pass** runs for 30 local calendar days per season, starting when a save first loads this version. Earn XP through farming, ranching, production, transport, check-ins and town defense. Both tracks share 50 levels. Unlocking premium (RM 19.90) adds the current season’s premium rewards, including earlier levels. Earned rewards are collected automatically when the season ends. Duplicate seasonal cosmetics grant 30 gems.
 
 Open the shop with `#shop`. Direct links include `#starter`, `#membership`, `#season` and `#outfits`.
 
+## Adventure rewards
+
+Each new solo clear grants **60 farm XP and one hybrid seed**. The first **three rematch wins per farm day**, shared across adventures, each grant **12 farm XP** and the supply below. New clears still pay after that limit. Check **Farm level → XP guide** for your shared count. Ordinary game prizes, relic XP and depth records still apply. Practice and watching replays earn no adventure rewards.
+
+| Adventure | First clear | Supply for a rewarded rematch |
+| --- | --- | --- |
+| Bakery Heist | Each level | One pumpkin seed |
+| Ranch Heist | Each level | Two feed |
+| Ranch Fair | Each course | Two feed |
+| Guard | First successful real defense | Two timber |
+| Ocean | Each island treasure and the first 240 m dive | One grape seed |
+| Sky Port Sling | Finish nine launches with at least three fruit delivered | One peach seed |
+
 ## Sky Port Sling
 
-On the **Windbell** farm, tap the rabbit balloon and choose **Sky Port Sling**. Play three courses with three launches each. Choose a power between courses. Your powers last for the rest of the run.
+On the **Windbell** farm, tap the rabbit balloon and choose **Orders → Sky Port Sling**. Play three courses with three launches each. Choose a power between courses. Your powers last for the rest of the run.
 
 Drag up and right to aim, then release. You can also use the arrow keys to aim and Space to launch. Fly through fruit to pick it up. Heavy cargo pulls you down, while updrafts and mushrooms lift you.
 

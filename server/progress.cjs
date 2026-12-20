@@ -51,6 +51,7 @@ function checkProgress(progress, farm, rules) {
   checkPlots(progress.plots, farm)
   match(progress, farm, ['start', 'land', 'pet', 'bag', 'mat', 'charge', 'order', 'zones'])
   match(progress.journal, farm.journal, ['planted', 'claims', 'day', 'total'])
+  check(isDeepStrictEqual(progress.adventures ?? null, farm.adventures ?? null))
   match(progress.mutations, farm.mutations, ['entries', 'trialUsed'])
   if (progress.manor !== undefined) {
     // Only the sky is cosmetic. XP, rank, refunds and payouts come from replay.
@@ -70,6 +71,7 @@ function checkProgress(progress, farm, rules) {
   check(isDeepStrictEqual(designs.toSorted(), (farm.garden?.unlocked ?? []).toSorted()))
 
   check(isDeepStrictEqual(progress.port?.store ?? [], farm.port.store))
+  check(isDeepStrictEqual(progress.port?.contracts ?? [0, 0, 0, 0, 0], farm.port.contracts))
   if (progress.port) check(progress.port.serial === farm.port.serial)
   match(progress.port, farm.port, ['jobs', 'stamps', 'owned', 'pot', 'harvests'])
   match(progress.barn, farm.barn, ['feed', 'pens', 'counts', 'fair'])
