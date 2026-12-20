@@ -114,8 +114,11 @@ function islandMap() {
     L('云海群岛', 'Cloud Islands'),
     '<div class="iskCards">' +
       cards +
-      '</div><div class="iskFoot"><span>' +
-      L('各岛作物同时生长，种子和花粉通用。', 'All islands grow together and share seeds and pollen.') +
+      '</div>' +
+      (cloudFarm ? `<button data-a="fifth" class="fiEntry">${plotIcon(2, 0, 0)}
+        <b>${L('第五座岛', 'The Fifth Island')}</b> ›</button>` : '') +
+      '<div class="iskFoot"><span>' +
+      L('四座个人岛屿共享种子和花粉。', 'Your four farms share seeds and pollen.') +
       '</span><button data-a="atlas ' +
       s.isle +
       '">' +
@@ -305,6 +308,10 @@ islandSheet.onclick = (e) => {
   const [a, ...params] = target.dataset.a.split(' '),
     [r, n, k, value, mutation] = params.map(Number)
   if (a === 'close') islandSheet.close()
+  if (a === 'fifth') {
+    islandSheet.close()
+    return fifthIsland.open()
+  }
   if (a === 'map') islandMap()
   if (a === 'gate') gate(r)
   if (a === 'open' && discover(r)) islandSheet.close()

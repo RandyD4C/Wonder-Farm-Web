@@ -1,0 +1,503 @@
+/* The farm and island occupy separate screens. */
+body.onFifth { height: 100dvh; overflow: hidden }
+.onFifth .wrap, .onFifth #world, .onFifth #welcome,
+#fifthIsland[hidden], #fifthIsland [hidden] { display: none !important }
+#social .fiEntry, #isleSheet .fiEntry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 7px 13px;
+  margin: 4px 0 10px;
+  background: linear-gradient(#218c74, #14685e);
+  color: #fff6ce;
+  border: 2px solid #453439;
+  border-radius: 12px;
+  box-shadow: inset 0 2px #7fcd99, inset 0 -3px #17554f, 0 2px #885335;
+  font-size: 18px;
+}
+#isleSheet .fiEntry { margin-top: 12px }
+#social .fiEntry small { color: #fff7b0 }
+.fiEntry canvas { width: 40px }
+.fiEntry > b, .fiEntry > span { flex: 1 }
+#fifthIsland {
+  --fi-edge: clamp(10px, 1.4vw, 22px);
+  --fi-top: max(var(--fi-edge), env(safe-area-inset-top));
+  --fi-bottom: max(var(--fi-edge), env(safe-area-inset-bottom));
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  overscroll-behavior: none;
+  isolation: isolate;
+  color: #543431;
+  background: #fff2d0;
+  z-index: 9;
+}
+.fiPage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+#fifthIsland.fiHome .fiPage { display: contents }
+#fifthIsland.fiSplit { grid-template-columns: 1fr clamp(340px, 34vw, 470px) }
+.fiSplit .fiPage {
+  border-left: 3px solid var(--edge);
+  box-shadow: -5px 0 #48416a29;
+  z-index: 1;
+}
+#fifthIsland .fiHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+#fifthIsland:not(.fiHome) .fiHead {
+  padding: max(9px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  background: #ffe4a1;
+  border-bottom: 2px solid #bd773f;
+  box-shadow: inset 0 -3px #ffc76b;
+}
+.fiHome .fiHead {
+  position: absolute;
+  top: var(--fi-top);
+  left: max(var(--fi-edge), env(safe-area-inset-left));
+  right: max(var(--fi-edge), env(safe-area-inset-right));
+  pointer-events: none;
+}
+.fiHome .fiHead button { pointer-events: auto }
+#fiTitle {
+  min-width: 0;
+  flex: 1;
+  font-size: clamp(18px, 2.6vw, 24px);
+  font-weight: 950;
+  line-height: 1.12;
+  text-shadow: 0 2px #ffdf97;
+}
+.fiHome #fiTitle {
+  font-size: clamp(20px, 2.6vw, 32px);
+  color: #fff5c7;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .165em #512d3d;
+  text-shadow: 0 .13em #4d2b39, 0 .2em #43384e35;
+}
+#fiBar, .fiActions, .fiStockLine, .fiLine, .fiEmotes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.fiBtn {
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 6px 11px 8px;
+  border-radius: 10px;
+  background: linear-gradient(#fff0b5,#ffce7a);
+  border: 2px solid #69382f;
+  box-shadow: inset 0 2px #fff7d0, inset 0 -3px #e6994e, 0 2px #81442f;
+}
+.fiBtn:disabled { opacity: .55; filter: saturate(.6) }
+.fiBtn canvas, .fiStockLine canvas { width: 28px; flex: none }
+.fiBtn.fiMain, .fiBtn.fiOn {
+  background: linear-gradient(#249880,#116e63);
+  color: #fffae2;
+  border-color: #43363a;
+  box-shadow: inset 0 2px #80d3ac, inset 0 -3px #15574f, 0 2px #4a3033;
+  text-shadow: 0 1px #1c5144;
+}
+.fiBtn.fiDanger {
+  background: linear-gradient(#ff9866,#ce4334);
+  color: #fffae2;
+  border-color: #793331;
+  box-shadow: inset 0 2px #ffd793,inset 0 -3px #b23831,0 2px #683432;
+}
+.fiHead > .fiBtn {
+  width: 40px;
+  min-height: 39px;
+  font: bold 26px/1 Arial,sans-serif;
+  padding: 0 0 3px;
+}
+.fiWide { width: 100% }
+.fiBtn.fiLink { background: none; border: none; box-shadow: none; color: #933f2f; text-decoration: underline }
+#fiBar mark {
+  background: #be382f;
+  border-radius: 10px;
+  padding: 2px 5px;
+  color: white;
+}
+#fiNotice, #fiStatus {
+  position: absolute;
+  z-index: 5;
+  top: max(70px, calc(env(safe-area-inset-top) + 60px));
+  max-width: 88%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #762e22;
+  background: #ffdfa1;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 0 #915032;
+  text-align: center;
+  pointer-events: none;
+}
+#fiWorld {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background: #94d5ee;
+}
+#fiViewport {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+}
+#fiMap {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  outline-offset: -4px;
+}
+#fiMap:focus { outline: none }
+#fiMap:focus-visible { outline: 3px solid #ffde73 }
+.fiZoom {
+  display: flex;
+  position: absolute;
+  top: 10px;
+  right: max(var(--fi-edge), env(safe-area-inset-right));
+  border: 2px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 3px #43384e59;
+  overflow: hidden;
+}
+.fiHome .fiZoom { top: calc(var(--fi-top) + 56px) }
+.fiZoom button, #fiMine {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  background: #fff5d5f5;
+  color: var(--ink);
+  font: bold 21px/1 Arial, sans-serif;
+}
+.fiZoom button + button { border-left: 1px solid #a8705d66 }
+.fiZoom button { border-radius: 0 }
+.fiZoom button:focus-visible { outline-offset: -3px }
+#fiMine {
+  border: 2px solid var(--edge);
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  box-shadow: inset 0 -4px #ffc46d, 0 3px #66363b;
+}
+#fiMine canvas { width: 37px }
+#fiFerry {
+  position: absolute;
+  translate: -50% -40%;
+  display: grid;
+  justify-items: center;
+  filter: drop-shadow(0 4px #47345935);
+}
+#fiFerry canvas { width: 100% }
+#fiFerry b {
+  display: block;
+  color: #fff7cb;
+  padding: 1px 10px 3px;
+  background: #205967;
+  border-radius: 7px;
+  border: 2px solid #45263f;
+  font-weight: 850;
+  font-size: clamp(12px, 1.3vw, 15px);
+}
+#fiJoin {
+  position: absolute;
+  top: calc(var(--fi-top) + 57px);
+  left: max(var(--fi-edge), env(safe-area-inset-left));
+  max-width: calc(100% - 164px);
+  overflow-wrap: anywhere;
+  text-align: left;
+  flex-wrap: wrap;
+}
+#fiJoin canvas { width: 27px }
+#fiJoin bdi { max-width: 12ch; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+#fiContent {
+  overflow: auto;
+  min-height: 0;
+  min-width: 0;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  padding: 3px 2px 5px;
+  font-weight: 700;
+  container-type: inline-size;
+}
+#fiContent > h3 { font-size: 16px; margin: 15px 0 5px }
+#fiContent[aria-busy="true"] { cursor: progress }
+#fiContent[aria-busy="true"] button { pointer-events: none }
+#fiContent:focus { outline: none }
+#fifthIsland:not(.fiHome) #fiContent {
+  flex: 1;
+  margin-inline: auto;
+  width: min(100%, 680px);
+  padding: 12px max(16px, env(safe-area-inset-right)) var(--fi-bottom) max(16px, env(safe-area-inset-left));
+}
+#fifthIsland.fiFull #fiContent {
+  width: min(100%, 1264px);
+  padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.fiFull #fiBar { gap: 3px }
+.fiFull #fiBar canvas { width: 34px }
+.fiHome #fiContent {
+  position: absolute;
+  width: min(calc(100% - 2 * var(--fi-edge)), 850px);
+  bottom: var(--fi-bottom);
+  left: 50%;
+  translate: -50% 0;
+  padding: 5px 4px 8px;
+  overflow: visible;
+}
+.fiNav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 1.27fr 1.36fr repeat(2, 1fr);
+  gap: 7px;
+}
+.fiGames { display: grid; gap: 12px }
+.fiGames .fiBtn {
+  padding: 9px 14px 11px;
+  text-align: left;
+  gap: 12px;
+  min-height: 78px;
+}
+.fiGames canvas { width: 54px }
+.fiGames span { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.fiGames b { font-size: 16px }
+.fiGames small { display: block; font-weight: 650; margin-top: 4px }
+.fiSail { margin-block: clamp(12px, 5vh, 55px); text-align: center }
+.fiSail > canvas { width: 104px; margin: auto }
+.fiSail h3 { margin: 10px auto 0; font-size: 20px }
+.fiSail .fiActions { margin-top: 22px }
+.fiGrid, .fiDecor, .fiStock, .fiEmotes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 9px;
+}
+.fiGrid .fiTile, .fiDecor .fiTile {
+  padding: 6px 3px 9px;
+  font-size: 14px;
+  min-width: 0;
+}
+.fiTile {
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+  min-width: 0;
+  padding: 3px 2px 8px;
+  background: linear-gradient(#fff9dc,#ffe3a0);
+  border-color: #b1723c;
+  box-shadow: inset 0 2px #fffef2, inset 0 -3px #eebc63, 0 2px #a1673f;
+}
+.fiTile canvas { width: 45px }
+.fiTile b { overflow-wrap: anywhere }
+.fiTile small, .fiLine small { display: block; font-size: 12px; font-weight: 650; color: #825037 }
+.fiOn small { color: #ecffe5 }
+.fiLine {
+  padding: 10px 0;
+  border-bottom: 1px dashed #d59e60;
+  flex-wrap: wrap;
+}
+.fiLine:last-child { border-bottom: 0 }
+.fiLine > span { flex: 1; min-width: 80px; overflow-wrap: anywhere }
+.fiLine > canvas { width: 48px; flex: none }
+.fiLine small { margin-top: 3px; line-height: 1.4 }
+.fiLine + .fiWide { margin-top: 13px }
+.fiActions { flex-wrap: wrap }
+.fiActions .fiBtn { flex: 1 0 auto }
+.fiStockLine { margin-bottom: 10px }
+.fiStockLine span { font-size: 13px }
+.fiStock { grid-template-columns: repeat(auto-fit,minmax(170px,1fr)) }
+.fiStock > div { display: flex; align-items: center; gap: 5px; border-bottom: 1px dashed #d59e60 }
+.fiStock canvas { width: 34px }
+.fiStock span { flex: 1; font-size: 14px }
+.fiGap { margin-top: 15px }
+.fiHint { line-height: 1.45; margin: 7px 0 12px; font-weight: 650; color: #744638; font-size: 14px }
+.fiLine + .fiHint { margin-top: 8px }
+.fiLobby canvas#fiPreview { width: 100%; border-radius: 12px; margin-bottom: 12px }
+.fiLobby { text-align: center }
+.fiLobby .fiLine { text-align: left; margin-bottom: 10px }
+.fiLobby .fiMain.fiWide { font-size: 17px; min-height: 45px }
+.fiParty { max-width: 670px; text-align: center; margin: auto }
+.fiParty > canvas { width: 100%; border-radius: 11px; border: 2px solid var(--edge) }
+.fiPartyTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  margin: 10px 0;
+}
+.fiPartyTitle b { font-size: 17px }
+.fiPartyTitle span { color: #166461; font-size: 14px }
+.fiTasks > .fiBtn { margin: 12px auto 3px; min-width: 45% }
+.fiPlates, .fiDishes, .fiCrew {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+}
+.fiPlates button { width: 100% }
+.fiPlates small, .fiDishes small { display: block; font-size: 12px; margin-top: 4px; overflow-wrap: anywhere }
+.fiDishes { margin-top: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%,180px), 1fr)) }
+.fiDishes canvas { width: 40px }
+.fiDishes small { color: inherit }
+.fiCrew { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px }
+.fiCrew section { display: grid; gap: 8px; align-content: end; overflow-wrap: anywhere }
+.fiCrew bdi { display: block; color: var(--teal); font-size: 13px }
+.fiCrew span, .fiMeter { line-height: 28px; font-size: 14px }
+.fiMeter { display: flex; justify-content: center; gap: 3px }
+.fiMeter i {
+  width: 22px;
+  font-style: normal;
+  line-height: 24px;
+  background: #efcc8f;
+  border-radius: 5px;
+  border: 2px solid transparent;
+}
+.fiMeter .active { color: white; background: #814151 }
+.fiMeter .goal { border-color: #076755; background: #a7e7ad }
+.fiMeter .active.goal { background: #0a6959 }
+@container (max-width: 420px) {
+  .fiCrew { gap: 7px }
+  .fiCrew .fiActions { gap: 5px }
+  .fiCrew .fiBtn, .fiPlates .fiBtn { font-size: 13px; padding: 6px 4px 8px }
+  .fiPartyTitle b { font-size: 15px }
+  .fiDishes { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .fiDishes .fiBtn { flex-direction: column; font-size: 13px }
+}
+.fiNav .fiTile {
+  border: 2px solid #523137;
+  border-radius: 14px;
+  background: linear-gradient(#fff8da, #ffdc93);
+  box-shadow: inset 0 2px #fff, inset 0 -4px #edab50, 0 3px #6d3a30, 0 6px #44334f38;
+}
+.fiNav .fiTile:nth-child(4), .fiNav .fiTile:nth-child(5) {
+  background: linear-gradient(#2eaa8d, #126966);
+  box-shadow: inset 0 2px #81e1bb, inset 0 -4px #15534e, 0 3px #46313e, 0 6px #44334f38;
+  color: #fff7d1;
+  text-shadow: 0 2px #125053;
+}
+.fiNav .fiTile:nth-child(5) {
+  background: linear-gradient(#428cc9, #395699);
+  box-shadow: inset 0 2px #90d6ef, inset 0 -4px #293e80, 0 3px #46313e, 0 6px #44334f38;
+  text-shadow: 0 2px #333868;
+}
+@media (max-width: 840px) {
+  #fifthIsland .fiHead { gap: 7px }
+  .fiNav { gap: 5px }
+  .fiNav .fiTile { font-size: 13px }
+  .fiNav canvas { width: 39px }
+  #fiBar { gap: 5px }
+  #fiBar .fiBtn { font-size: 13px; padding: 3px 8px 6px; min-height: 41px }
+}
+@media (max-width: 740px) and (min-height: 521px), (max-aspect-ratio: 4/5), (max-width: 519px) {
+  #fifthIsland.fiSplit {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .fiSplit .fiPage {
+    border-left: 0;
+    border-top: 3px solid var(--edge);
+    max-height: 56dvh;
+    box-shadow: 0 -4px #48416a28;
+  }
+  #fifthIsland.fiSplit .fiHead { padding-top: 8px }
+  #fifthIsland.fiSplit #fiContent { flex: 0 1 auto }
+  .fiSail { margin-block: 4px }
+  .fiDecor { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+}
+@media (max-width: 620px) {
+  .fiHome #fiTitle { font-size: 18px }
+  #fiMine { width: 39px; height: 39px; border-radius: 12px }
+  #fiMine canvas { width: 31px }
+  #fiBar .fiBtn > span { display: none }
+  #fiBar .fiBtn canvas { width: 25px }
+  #fiBar .fiBtn { padding-inline: 6px }
+  .fiFull #fiBar canvas { width: 25px }
+  #fifthIsland.fiFull #fiContent { padding: 8px 8px var(--fi-bottom) }
+  .fiNav {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 9px 5px;
+  }
+  .fiNav .fiTile {
+    grid-column: span 2;
+    font-size: clamp(11px, 3.1vw, 14px);
+    border-radius: 11px;
+  }
+  .fiNav .fiTile:nth-child(4), .fiNav .fiTile:nth-child(5) {
+    order: -1;
+    grid-column: span 5;
+    flex-direction: row;
+    gap: 7px;
+    font-size: 15px;
+    min-height: 56px;
+  }
+  .fiNav canvas { width: 34px }
+  .fiTile { font-size: 13px }
+  .fiGrid, .fiStock, .fiDecor { gap: 7px }
+  .fiEmotes .fiBtn { flex-direction: column; padding: 4px 1px 6px }
+  .fiGrid .fiTile, .fiDecor .fiTile { font-size: 13px }
+  .fiLine > canvas { width: 36px }
+  .fiLine { font-size: 14px; gap: 5px }
+  .fiLine .fiBtn { padding: 4px 7px 7px; font-size: 13px }
+  .fiZoom button { width: 34px; height: 35px }
+  #fiJoin { font-size: 13px; max-width: calc(100% - 137px); gap: 3px; padding: 5px }
+}
+@media (max-width: 359px) {
+  .fiDecor { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+@media (max-height: 520px) and (max-width: 519px) {
+  #fifthIsland { --fi-edge: 6px }
+  #fifthIsland:not(.fiHome) .fiHead { padding: 5px 10px 8px }
+  .fiNav canvas { width: 25px }
+  .fiNav .fiTile:nth-child(n) {
+    min-height: 40px;
+    padding: 2px 1px 5px;
+    gap: 2px;
+  }
+  .fiSail > canvas { width: 60px }
+}
+@media (max-height: 520px) and (min-width: 520px) {
+  #fifthIsland { --fi-edge: 6px }
+  #fifthIsland.fiSplit { grid-template-columns: minmax(0, 1fr) clamp(258px, 40vw, 370px) }
+  #fifthIsland:not(.fiHome) .fiHead { padding: 5px 10px 8px }
+  #fiMine { width: 38px; height: 38px }
+  #fiMine canvas, .fiNav canvas { width: 27px }
+  .fiHome .fiZoom { top: calc(var(--fi-top) + 47px) }
+  .fiZoom button { width: 31px; height: 32px }
+  .fiNav { grid-template-columns: repeat(3, 1fr) 1.28fr 1.45fr repeat(2, 1fr) }
+  .fiNav .fiTile:nth-child(n) {
+    grid-column: auto;
+    order: 0;
+    flex-direction: column;
+    gap: 1px;
+    min-height: 42px;
+    padding: 1px 0 5px;
+    font-size: 11px;
+  }
+  .fiGames .fiBtn { min-height: 58px; padding: 5px 10px }
+  .fiGames canvas { width: 40px }
+  .fiSail { margin-block: 4px }
+  .fiSail > canvas { width: 64px }
+  #fiJoin { top: calc(var(--fi-top) + 47px); font-size: 12px; padding: 4px; min-height: 35px }
+}

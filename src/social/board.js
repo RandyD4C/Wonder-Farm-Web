@@ -153,7 +153,11 @@
     const garden = `<button data-s="garden" class="fvEntry">${plotIcon(5, 4, 0)}
       <span><b>${t('我的庄园与展示柜','My farm & trophy case')}</b>
       <small>${players.sharing() ? t('已开放好友参观','Visits enabled') : t('仅自己可见','Private')}</small></span>›</button>`
-    return garden + code + `<div class="sfPair">${btn('add',t('＋ 添加好友','+ Add friend'),'green') +
+    const count = data?.islandInvites || 0
+    const fifth = players.member ? `<button data-s="fifth" class="fvEntry fiEntry">
+      ${plotIcon(2, 0, 0)}<span><b>${t('第五座岛', 'The Fifth Island')}</b>
+      ${count ? `<small>${t('邀请', 'Invitations')} · ${count}</small>` : ''}</span>›</button>` : ''
+    return fifth + garden + code + `<div class="sfPair">${btn('add',t('＋ 添加好友','+ Add friend'),'green') +
       btn('share', t('分享成绩名片','Share scorecard'))}</div>` +
       group(data?.incoming, 'incoming', t('好友申请','Requests')) +
       group(data?.outgoing, 'outgoing', t('等待对方同意','Sent')) +
@@ -421,6 +425,10 @@
   }
   async function handle(action, arg) {
     if (action === 'close') return panel.close()
+    if (action === 'fifth') {
+      panel.close()
+      return fifthIsland.open()
+    }
     if (busy) return
     if (action === 'pickTrophy') {
       const id = Number(arg)

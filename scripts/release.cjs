@@ -42,6 +42,13 @@ function prepareServer(directory) {
     'server.cjs',
     'bazaar.cjs',
     'src/social/visit.js',
+    'src/fifth/catalog.js',
+    'src/fifth/geometry.js',
+    'src/fifth/outing-rules.js',
+    'src/fifth/kitchen-rules.js',
+    'src/fifth/fishing-rules.js',
+    'src/fifth/ocean-rules.js',
+    'src/fifth/support.js',
     ...require('../server/game.cjs').files,
     ...fs.globSync(['server/*.cjs', 'server/payments/*.cjs']),
   ]

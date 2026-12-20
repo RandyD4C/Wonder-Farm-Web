@@ -102,7 +102,10 @@ function createFarmServer(localProviders) {
       if (route === '/api/config' && req.method === 'GET') {
         return json(res, 200, enabled ? { ...config, payments: paymentOptions(providers, !sandbox) } : config)
       }
-      if (route !== '/api/farm' && route !== '/api/save' && !checkout) return await serveGame(req, res, route)
+      const island = route === '/api/island'
+      if (route !== '/api/farm' && route !== '/api/save' && !island && !checkout) {
+        return await serveGame(req, res, route)
+      }
 
       const { origin, host, authorization } = req.headers
       // Firebase Hosting can forward the request with Cloud Run's internal Host.
@@ -123,18 +126,30 @@ function createFarmServer(localProviders) {
         throw new ApiError('unauthorized', 401)
       }
 
-      // Players behind the same proxy must not share a save allowance.
+      // Four players' movements can wake a watch several times a second.
+      // Keep those requests out of the player's private save allowance.
       if (Date.now() >= reset) {
         requests.clear()
         reset = Date.now() + 60000
       }
-      const used = (requests.get(user.uid) || 0) + 1
-      requests.set(user.uid, used)
-      if (used > 600) throw new ApiError('limit', 429)
+      const key = (island ? 'island:' : 'farm:') + user.uid
+      const used = (requests.get(key) || 0) + 1
+      requests.set(key, used)
+      if (used > (island ? 1800 : 600)) throw new ApiError('limit', 429)
 
       const saving = route === '/api/save'
-      const command = await readCommand(req, saving ? 4 * 1024 * 1024 : 2048)
+      const maxBody = saving ? 4 * 1024 * 1024 : island ? 96 * 1024 : 2048
+      const command = await readCommand(req, maxBody)
       if ((command.action === 'save') !== saving) throw new ApiError()
+
+      if (island) {
+        if (res.destroyed) return
+        const controller = new AbortController()
+        res.once('close', () => controller.abort())
+        const result = await store.island(user.uid, command, controller.signal)
+        if (!res.destroyed) json(res, 200, result)
+        return
+      }
 
       if (checkout) {
         return json(res, 200, await payments.execute(user.uid, command, gameOrigin || 'http://' + host))
@@ -143,6 +158,7 @@ function createFarmServer(localProviders) {
       json(res, 200, await store.execute(user.uid, command))
     } catch (err) {
       req.resume()
+      if (res.destroyed) return
       if (err instanceof ApiError) return json(res, err.status, { error: err.message })
       console.error('Farm service error', err.code || err.name)
       json(res, 503, { error: 'unavailable' })

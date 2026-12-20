@@ -77,7 +77,11 @@ async function snapshot() {
     typeof gameEnglish === 'function' && gameEnglish.copySource
       ? gameEnglish.copySource()
       : document.documentElement.cloneNode(true)
-  doc.querySelector('body').classList.remove('onStage', 'gameReady')
+  doc.querySelector('body').classList.remove('onStage', 'onFifth', 'gameReady')
+  const island = doc.querySelector('#fifthIsland')
+  island.hidden = true
+  island.className = ''
+  island.replaceChildren()
   for (const el of doc.querySelectorAll('#accountPanel, #cloudNotice, #cloudConflict, iframe, script[src^="http"]')) {
     el.remove()
   }

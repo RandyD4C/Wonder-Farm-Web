@@ -13,6 +13,7 @@ queueMicrotask(clubPanel.landing)
 queueMicrotask(oceanGame.landAtHub)
 queueMicrotask(gardenStudio.land)
 queueMicrotask(playerBazaar.land)
+queueMicrotask(fifthIsland.land)
 queueMicrotask(greenhouse.land)
 queueMicrotask(ultimateAlbum.land)
 queueMicrotask(manorPanel.land)
@@ -64,6 +65,7 @@ function frame(ms) {
   liveHandle = requestAnimationFrame(frame)
   if (journey.home() && ms - last < (reduce ? 52 : 30)) return
   last = ms
+  if (fifthIsland.frame(ms)) return
   journey.frame(sceneClock(ms), ms)
   manorPanel.paint(ms)
   paintIsles(ms)

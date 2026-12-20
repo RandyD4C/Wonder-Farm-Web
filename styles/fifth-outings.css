@@ -1,0 +1,266 @@
+.fiOuting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 31%);
+  align-items: center;
+  gap: 16px;
+  line-height: 1.35;
+  min-height: 100%;
+  align-content: center;
+}
+
+.foBoard {
+  width: min(100%, 94dvh);
+  justify-self: center;
+  border: 2px solid var(--edge);
+  border-radius: 12px;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.foBoard:focus-visible {
+  outline: 3px solid #fff8a6;
+  outline-offset: -5px;
+}
+
+.foPanel, .foRoles, .foRole {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.foStats, .foLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.foStats {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.foStats span {
+  color: var(--teal);
+}
+
+.foGoal, .foBeat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.foGoal { color: #764733 }
+.foBeat b { min-width: 7em; text-align: end }
+.foBeat.foNow b { color: #126458 }
+.foTrack {
+  position: relative;
+  flex: 1;
+  height: 15px;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: linear-gradient(to right, #eeb65b 33%, #36b391 33% 67%, #eeb65b 67%);
+}
+.foTrack i {
+  position: absolute;
+  top: -6px;
+  width: 8px;
+  height: 24px;
+  margin-left: -4px;
+  background: #fff;
+  border: 2px solid var(--edge);
+  border-radius: 5px;
+}
+.foScore {
+  text-align: center;
+  font-size: 18px;
+  color: #86531c;
+}
+.foActions.foHold .fiBtn { font-size: 13px; gap: 5px }
+.foHold [data-cow] span { flex: none }
+
+.foLoot, .foLoot span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.foLoot {
+  justify-content: space-evenly;
+}
+
+.foLoot canvas {
+  width: 38px;
+}
+
+.foTrail {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.foTrail .fiBtn {
+  flex: 1 0 auto;
+  font-size: 15px;
+}
+
+#fiContent .foTrail canvas { width: 31px }
+
+#foHint {
+  margin: 0;
+  min-height: 2.7em;
+  color: #734332;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.foRole {
+  gap: 6px;
+}
+
+.foLabel bdi {
+  font-size: 13px;
+  color: var(--teal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.foActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.foActions .fiBtn {
+  min-height: 46px;
+  padding: 2px 3px 5px;
+  gap: 3px;
+}
+
+.foActions .foArrow {
+  font: bold 23px/1 system-ui, sans-serif;
+}
+
+.foArrow kbd {
+  font: bold 12px system-ui, sans-serif;
+}
+
+.foActions [data-cow] span {
+  display: grid;
+  place-content: center;
+  height: 21px;
+  width: 21px;
+  color: #fffbd9;
+  border-radius: 50%;
+}
+
+#fiContent .foActions canvas {
+  width: 36px;
+}
+
+.fiOuting[aria-busy] .fiBtn {
+  pointer-events: none;
+  cursor: progress;
+}
+
+@container (max-width: 640px) {
+  .fiOuting {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .foBoard {
+    width: min(100%, 56dvh);
+  }
+
+  .foPanel {
+    gap: 8px;
+  }
+}
+
+@media (pointer: coarse) {
+  .foArrow kbd {
+    display: none;
+  }
+}
+
+@media (min-height: 641px) {
+  .foWhistle [data-action="up"] {
+    grid-column: 2;
+  }
+
+  .foWhistle [data-action="left"] {
+    grid-column: 1;
+  }
+}
+
+/* Keep the chart above both sets of controls in two side-by-side windows. */
+@media (min-height: 670px) {
+  @container (min-width: 530px) and (max-width: 859px) {
+    .fiOuting {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .foBoard {
+      width: min(100%, 136dvh - 449px);
+    }
+
+    .foPanel {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      width: min(100%, 715px);
+      justify-self: center;
+      gap: 8px 20px;
+    }
+
+    .foGoal { grid-column: 2; grid-row: 1 }
+    #foHint { grid-column: 1; grid-row: 2 }
+    .foBeat { grid-column: 2; grid-row: 2 }
+    .foRoles {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 6px 20px;
+    }
+
+    .foHold, .foRoles > [data-action="reverse"] { grid-column: 2 }
+    .foWhistle { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+    .foWhistle [data-action="left"] { grid-row: 1 }
+    .foActions .fiBtn { min-height: 42px }
+    .foScore { grid-column: 2; grid-row: 2 }
+    .foLoot { grid-column: 1 / -1 }
+  }
+}
+
+@media (max-height: 640px) {
+  .foWhistle {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .foWhistle [data-action="left"] {
+    order: -1;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .fiOuting {
+    grid-template-columns: minmax(0, 1fr) minmax(212px, 35%);
+    gap: 10px;
+  }
+
+  .foPanel, .foRoles, .foRole {
+    gap: 5px;
+  }
+
+  .foBoard {
+    width: min(100%, 92dvh);
+  }
+  .foActions .fiBtn { min-height: 38px }
+  #foHint { font-size: 12px }
+  .foPanel { font-size: 13px }
+}

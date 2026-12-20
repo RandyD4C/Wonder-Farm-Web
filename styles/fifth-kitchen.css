@@ -1,0 +1,220 @@
+.fiKitchen {
+  width: min(100%, 1140px);
+  min-height: 100%;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  outline: none;
+}
+.fiKitchen p { margin: 0; font-size: 14px; color: #734332 }
+.fkRest, .fkSelection, .fkResults, .fkControls, .fkStation, .fkPans, .fkChoices {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.fkRest {
+  width: min(100%, 840px);
+  margin: auto;
+  gap: 16px;
+  text-align: center;
+}
+.fkRest > canvas, .fkBoard {
+  width: 100%;
+  border: 3px solid var(--edge);
+  border-radius: 13px;
+  box-shadow: 0 3px #ab6437;
+  overflow: hidden;
+}
+.fkChoices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)) }
+.fkChoices .fiBtn { min-height: 58px; gap: 10px; font-size: 16px }
+#fiContent .fkChoices canvas, #fiContent .fkLoot canvas { width: 38px }
+.fkChoices .fiBtn small { display: block; font-size: 13px; color: inherit }
+.fkHeading, .fkScores, .fkRole, .fkLoot, .fkLoot span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.fkScores, .fkLoot { justify-content: space-evenly; flex-wrap: wrap }
+.fkScores { font-size: 13px }
+.fkScores b, .fkHeading strong { color: var(--teal) }
+.fkHeading, .fkResults > b { font-size: clamp(16px, 2.8cqw, 21px) }
+.fkHeading strong { white-space: nowrap }
+.fkHeading span { margin-left: 8px; font-size: .85em; color: #864b34 }
+.fkDeck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(270px, 34cqw, 360px);
+  align-items: center;
+  gap: clamp(12px, 2.2cqw, 28px);
+}
+.fkBoard {
+  position: relative;
+  justify-self: center;
+  width: min(100%, (100dvh - 145px) * var(--board-ratio));
+}
+.fkBoard canvas { width: 100% }
+.fkSwitch {
+  position: absolute;
+  translate: -50% -50%;
+  width: clamp(34px, 8.5%, 54px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #452539;
+  color: #4b2e2c;
+  background: #ffde76;
+  box-shadow: inset 0 3px #ffffbd, inset 0 -3px #de8135, 0 2px #452539;
+  font-size: clamp(15px, 2.3cqw, 20px);
+  font-weight: 900;
+}
+.fkSwitch::after { content: ''; position: absolute; inset: -6px; border-radius: 50% }
+.fkSwitch[aria-pressed="true"] {
+  color: #fffbd3;
+  background: #166b67;
+  box-shadow: inset 0 3px #64e1b1, inset 0 -3px #16434b, 0 2px #452539;
+}
+.fkSwitch.fkGuide { outline: 4px dashed #fffca7; outline-offset: 3px }
+.fkSwitch:focus-visible { outline: 4px solid white; outline-offset: 3px }
+.fkRole { font-size: 16px }
+.fkRole span {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fkRole strong { font-size: 13px; color: var(--teal) }
+.fkControls [data-kitchen="send"] { margin-bottom: 8px }
+.fiKitchen kbd {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 1px 4px;
+  font: bold 12px system-ui, sans-serif;
+}
+.fkPans .fkPan {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) 60px;
+  min-height: 52px;
+  padding: 5px 8px 7px;
+  gap: 7px;
+}
+#fiContent .fkItem canvas { width: 32px }
+.fkPan:disabled { opacity: .77 }
+.fkPan:disabled .fkBeat { grid-column: -2 / -1; text-align: right }
+.fkPan:disabled .fkMeter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.fkMeter bdi { overflow: hidden; text-overflow: ellipsis }
+#fiContent .fkMeter canvas { width: 22px }
+.fkPan[data-grade="hit"], .fkPan[data-grade="assist"] {
+  background: #adf5bc;
+  box-shadow: inset 0 2px #fffdda, inset 0 -3px #55be8d, 0 2px #5f4939;
+}
+.fkPan[data-grade="gold"] {
+  background: #ffdb60;
+  box-shadow: inset 0 2px #fffaaf, inset 0 -3px #ffa23c, 0 2px #81442f;
+}
+.fkMeter {
+  position: relative;
+  height: 20px;
+  background: #613442;
+  border: 2px solid #442236;
+  border-radius: 5px;
+}
+.fkMeter i, .fkMeter b, .fkMeter em { position: absolute; height: 100%; top: 0 }
+.fkMeter i { background: #51dc94 }
+.fkMeter b { background: #ffe655; border-inline: 2px solid #d99223 }
+.fkMeter em {
+  top: -7px;
+  height: calc(100% + 14px);
+  width: 9px;
+  translate: -50% 0;
+  border: 2px solid #432636;
+  border-radius: 3px;
+  background: white;
+}
+.fkPan[data-grade="assist"] .fkMeter { background: #51dc94 }
+@media (min-height: 641px) {
+  @container (min-width: 570px) and (max-width: 900px) {
+    .fkDeck { grid-template-columns: minmax(0, 1fr); gap: 18px }
+    .fkBoard { width: min(100%, (100dvh - 365px) * var(--board-ratio)) }
+    .fkControls { grid-template-columns: 2fr 3fr; gap: 20px; align-items: start }
+    .fkPans { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .fkPans .fkPan {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      min-height: 64px;
+      gap: 5px;
+    }
+    .fkMeter { height: 14px; grid-area: 2 / 1 / 3 / -1 }
+    .fkPan:disabled .fkMeter { height: 16px; justify-content: center }
+    #fiContent .fkPan canvas { width: 24px }
+  }
+}
+@container (max-width: 690px) {
+  .fiKitchen { gap: 10px }
+  .fkHeading span { display: none }
+  .fkControls, .fkStation, .fkPans { gap: 7px }
+  .fkControls [data-kitchen="send"] { margin-bottom: 3px }
+  .fkChoices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)) }
+  .fkChoices .fiBtn { padding-inline: 3px; font-size: 14px; gap: 4px }
+}
+@container (max-width: 569px) {
+  .fkDeck { grid-template-columns: minmax(0, 1fr); gap: 13px }
+  .fkBoard { width: min(100%, max(245px, 100dvh - 465px) * var(--board-ratio)) }
+  .fkPans .fkPan { min-height: 46px; padding-block: 3px 5px }
+}
+@media (pointer: coarse) {
+  .fiKitchen kbd { display: none }
+  .fkPans .fkPan { grid-template-columns: auto minmax(0, 1fr) 64px }
+}
+@media (max-height: 790px) and (orientation: portrait), (max-height: 380px) and (orientation: landscape) {
+  .fiKitchen, .fkControls, .fkStation, .fkPans { gap: 5px }
+  .fkDeck { gap: 9px }
+  .fkBoard { width: min(100%, max(175px, 100dvh - 365px) * var(--board-ratio)) }
+  .fkRole, .fkRole span, .fiKitchen p { font-size: 13px }
+  .fkPans { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .fkPans .fkPan {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 48px;
+    padding: 2px 6px 6px;
+    gap: 3px;
+  }
+  .fkMeter { height: 12px; grid-area: 2 / 1 / 3 / -1 }
+  .fkMeter em { top: -5px; height: calc(100% + 10px) }
+  .fkPan:disabled .fkMeter { height: 13px; justify-content: center; font-size: 11px }
+  .fkPan:disabled .fkMeter canvas, .fkPan kbd { display: none }
+  #fiContent .fkItem canvas { width: 22px }
+  .fkControls [data-kitchen="send"] { min-height: 35px; padding-block: 3px 6px }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .fiKitchen { gap: 5px }
+  .fkDeck, .fkRest { grid-template-columns: minmax(0, 1fr) max(245px, 38%); gap: 10px }
+  .fkBoard { width: min(100%, (100dvh - 124px) * var(--board-ratio)) }
+  .fkHeading { font-size: 15px }
+  .fkHeading span { display: none }
+  .fkRole, .fkRole span, .fiKitchen p { font-size: 12px }
+  .fkControls, .fkStation, .fkPans { gap: 4px }
+  .fkControls .fiBtn, .fkPans .fkPan {
+    min-height: 35px;
+    padding: 2px 5px 4px;
+    font-size: 13px;
+  }
+  .fkControls [data-kitchen="send"] { margin-bottom: 1px }
+  #fiContent .fkItem canvas { width: 24px }
+  .fkSwitch { width: clamp(26px, 8.5%, 37px); font-size: 13px; border-width: 2px }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .fkPans .fkPan { min-height: 46px; padding-bottom: 6px }
+  #fiContent .fkItem canvas { width: 19px }
+}

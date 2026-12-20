@@ -152,11 +152,11 @@ const farmPlayers = (() => {
       }
 
       if (action === 'status') {
-        badge('friendAlert', result.incoming)
+        badge('friendAlert', result.incoming + (result.islandInvites || 0))
       } else {
         live = result
         heistProgress.update(result.me.heist)
-        badge('friendAlert', result.incoming.length)
+        badge('friendAlert', result.incoming.length + (result.islandInvites || 0))
       }
 
       badge('bazaarDue', result.marketDue)

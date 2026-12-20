@@ -4,6 +4,7 @@ const { gzip, gunzip } = require('node:zlib')
 const { ApiError } = require('./profile.cjs')
 const { baseline, verify } = require('./authority.cjs')
 const { openBazaar, fingerprint, validTarget } = require('../bazaar.cjs')
+const { openIslands } = require('./islands.cjs')
 
 const compress = promisify(gzip)
 const decompress = promisify(gunzip)
@@ -32,6 +33,10 @@ function publicPlayer(doc) {
   return { id: doc.id, ...profile }
 }
 
+function islandInvites(player) {
+  return Object.keys(player.get('islandInvites') || {}).length
+}
+
 function scoreFields(profile) {
   return {
     profile: JSON.stringify(profile),
@@ -47,6 +52,7 @@ function openStore(db) {
   const farms = db.collection('farms')
   const players = db.collection('players')
   const bazaar = openBazaar(db, ApiError)
+  const islands = openIslands(db)
 
   // Keep the verifier separate from the downloadable farm. A legacy farm is
   // imported once, from the transaction's stored snapshot, never the request.
@@ -144,10 +150,15 @@ function openStore(db) {
         if (stored.exists) throw new ApiError('rid_conflict', 409)
       }
 
-      const fields = scoreFields(verify(state, command, Date.now(), receipt))
+      const profile = verify(state, command, Date.now(), receipt)
+      const fields = scoreFields(profile)
       if (!previous) {
         tx.create(player, { ...fields, contacts: {}, open: 0, sold: 0 })
       } else if (fields.profile !== previous.profile) {
+        if (previous.island) {
+          await islands.updateProfile(tx, previous.island, id, JSON.parse(previous.profile), profile)
+        }
+
         tx.update(player, fields)
       }
 
@@ -180,6 +191,8 @@ function openStore(db) {
         b[id] = 'friends'
       } else if (action === 'remove') {
         if (!a[target]) throw new ApiError('not_found', 404)
+        islands.cancelInvite(tx, mine, theirs)
+        islands.cancelInvite(tx, theirs, mine)
         delete a[target]
         delete b[id]
       } else {
@@ -232,6 +245,7 @@ function openStore(db) {
   async function snapshot(me) {
     const result = {
       me: publicPlayer(me), friends: [], incoming: [], outgoing: [], marketDue: me.get('sold'),
+      islandInvites: islandInvites(me),
     }
     const contacts = me.get('contacts')
     const refs = Object.keys(contacts).map(id => players.doc(id))
@@ -251,15 +265,24 @@ function openStore(db) {
     return Object.assign(result, ...rankings)
   }
 
+  async function ownerOf(farm) {
+    const [owner] = await db.getAll(farm, { fieldMask: ['id', 'version'] })
+    if (!owner.exists) throw new ApiError('unknown_player', 404)
+    return owner.data()
+  }
+
+  async function island(uid, command, signal) {
+    const { id } = await ownerOf(farms.doc(uid))
+    return islands.execute(id, command, signal)
+  }
+
   async function execute(uid, command) {
     const farm = farms.doc(uid)
     const { action, target } = command
     if (action === 'load') return load(farm, command.offset)
     if (action === 'save') return save(farm, command)
 
-    const [owner] = await db.getAll(farm, { fieldMask: ['id', 'version'] })
-    if (!owner.exists) throw new ApiError('unknown_player', 404)
-    const { id, version } = owner.data()
+    const { id, version } = await ownerOf(farm)
     if (action === 'search') return search(target)
     if (action === 'exchange') return bazaar.execute(farm, id, target)
 
@@ -267,7 +290,7 @@ function openStore(db) {
     const me = await players.doc(id).get()
     if (action === 'status') {
       const incoming = Object.values(me.get('contacts')).filter(group => group === 'incoming').length
-      return { version, incoming, marketDue: me.get('sold') }
+      return { version, incoming, marketDue: me.get('sold'), islandInvites: islandInvites(me) }
     }
     return snapshot(me)
   }
@@ -292,7 +315,7 @@ function openStore(db) {
     return { state, progress, commit }
   }
 
-  return { execute, paymentFarm }
+  return { execute, island, paymentFarm }
 }
 
 module.exports = { openStore }

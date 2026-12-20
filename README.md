@@ -1,6 +1,6 @@
 # Wonder Farm · Cloud Town
 
-Wonder Farm is a pixel-art farming game set on four floating islands. Grow crops, breed hybrid seeds, and turn your harvest into goods for Sky Port orders. The game supports English and Simplified Chinese.
+Wonder Farm is a pixel-art farming game with four personal farms and a fifth island you can share with friends. Grow crops, breed hybrid seeds, and turn your harvest into goods for Sky Port orders. The game supports English and Simplified Chinese.
 
 ## Features
 
@@ -17,7 +17,7 @@ Open the level badge at the top left of any map or go to `#manor`. The new farm 
 
 **XP guide** shows how much each activity has contributed. Planting, harvesting, clearing plots, finding new album entries, collecting animal and town products, completing deliveries and exploring the ocean all count. Existing saves receive credit from recorded progress. The original six plots on older farms, unlocked features, adopted cats, ripe crops, stored goods and previously mixed jars retain their state. Restart an existing Node server after updating to accept listings under both price schedules.
 
-Farm levels last across seasons and are shared by all islands. Level 100 allows 99 points across five branches with 20 ranks each. Preview the next rank before spending a point. The first full reset is free. Further resets cost 200 coins per spent point.
+Farm levels last across seasons and are shared by your four personal islands. Level 100 allows 99 points across five branches with 20 ranks each. Preview the next rank before spending a point. The first full reset is free. Further resets cost 200 coins per spent point.
 
 | Branch | Effect per rank |
 | --- | --- |
@@ -28,6 +28,54 @@ Farm levels last across seasons and are shared by all islands. Level 100 allows 
 | Exploring | 3% higher relative weight for rare or better fish and one extra second of dive air every four ranks. |
 
 Collect earned supplies together under **Rewards**. Titles and perks activate automatically. Level 15 adds one stamp per port order. Level 20 saves 10% on clearing outer-island plots. Level 30 adds two pearls for reaching 240 m. Level 40 saves two pollen on Golden and Cosmic quality recipes. Level 50 unlocks the Star Castle in the garden editor. At level 100, enable Aurora Bloom under **Rewards** to change the farm sky and postcards.
+
+## The Fifth Island
+
+Sign in and open **The Fifth Island** from the island map or **Pals**. You can also use `#fifth`. For local multiplayer, open [the island](http://127.0.0.1:8000/#fifth) in separate browser profiles with different emulator accounts.
+
+1. Become friends using **Pals → Add friend** and accept the friend request.
+2. One player creates a private island, then invites up to three accepted friends through **Pals** on the island. Each invitee opens The Fifth Island and chooses **Join**. The lobby checks for invitations while open.
+3. Open **Build**, choose a lot, and plant a pumpkin from the shared chest. Another player can add wheat to grow a bakery, even after the first player signs off. Enter the bakery to make a pie together.
+
+The island fills the screen. **Esc** or the back arrow takes you out of an activity or menu. To return to your farm, select the **Ferry** at the lower left of the map and confirm **Sail home**. This keeps your membership and shared progress. Use **◇** to fit the island if you’ve zoomed in.
+
+Each player can belong to one island. Joining closes other invitations. The owner can revoke invitations and remove members. **Pals → End membership** gives up your spot. If the owner leaves, the longest-standing remaining member takes over. The last member must confirm permanent deletion of the island and its album before leaving.
+
+### Island life
+
+- **Fields** gives the group six plots with free seeds. Watering halves the remaining growth time. Crops stay ripe until picked. Harvests add timber and two crops to the chest, or three if another pal watered or harvested. **Decor** spends one timber per piece and refunds it when stored.
+- Tap grass to walk, drag to pan and pinch or scroll to zoom. Use your portrait for emotes and to choose fishing, guitar, baking or napping while away. Visit another character to leave a gift, sit together or take a group photo. With the map focused, use the arrow keys to walk or select a decoration spot and Enter to place it.
+- **Village** introduces Chestnut after a bakery opens, Pip after the first catch and Luna after a sky delivery or an observatory opens. Help a visitor move in and reach three hearts to earn extra milk, Ice Lotuses or Moon Peaches.
+- Every 14 days at midnight UTC the festival changes. Prepare a spring picnic together to breed Frostbloom, compete for the heaviest summer watermelon, grow a giant autumn pumpkin, or exchange secret winter gifts. Unfinished preparations wait until the season returns. The **Family album** keeps milestone postcards and the harvest record, plus up to 12 removable group photos. Each can be downloaded as a PNG.
+
+| Plant | A pal adds | Building and benefit |
+| --- | --- | --- |
+| Pumpkin or Berry | Wheat | Bakery for pies or tarts |
+| Pumpkin or Berry | Milk | Creamery for ice cream |
+| Snow Pear | Ice Lotus | Snowflake Spa to ripen the fields |
+| Lantern Fruit | Moon Peach | Moonlight Café to boost three harvests |
+| Galaxy Lily | Starfruit | Stargazing Observatory to trace a constellation and call a meteor shower |
+
+### Shared activities
+
+Choose **Together** or **Adventures**. When a friend starts playing, tap **Join** on the map to meet them in the same activity. Open the activity again to continue from the island’s shared checkpoint.
+
+For a longer session, try **Adventures → Ocean Expedition → Set sail**. The captain steers a boat that glides until something stops it. The other player guides a manta one square at a time. Use the manta to stop the boat on the gold ring, then swim to the mint ring. One player calls and the other echoes in the green zone. Tap an empty square to signal the crew, or select a role to cover a friend.
+
+The 15 bays are designed for a 15–30 minute expedition. Explore Sun Ruins and Star Isle in either order to unlock the anchor and reef leap before reaching the whale. Every move saves. Collect 10 pearls for a Moon Peach and finish 10 bays with a partner singing the other part for an Ice Lotus. Once rescued, the whale visits your waterfall and appears in new family photos. Tap the whale to replay the voyage on mirrored charts.
+
+| Menu | Activity | How to play together |
+| --- | --- | --- |
+| Together | Kitchen Party | Route ingredients onto trays while your partner times the cooking. Choose upgrades between courses. |
+| Together | Legendary Fishing | Locate fish with sonar, time the bite, steer against currents and manage line tension. Solve reef puzzles to land the catch. |
+| Together | Cowboy Chaos | Whistle to move the herd while a pal lassos cows or holds one still. Match numbered pens in later pastures. |
+| Together | Sky Delivery | Fly the balloon and catch fruit while a friend shifts the baskets and reverses the wind. Dodge storms and time each drop. |
+| Adventures | The Great Farm Heist | Record a chicken’s route and let a friend run alongside the recording later. Replay, undo or retry the run. |
+| Adventures | UFO Invasion | Take turns attacking. Between turns, match touching pumpkins to mark a target, berries to heal, or lotuses to recharge skills. |
+
+Clear all 12 pastures to unlock the cow hedge in **Decor**. Finish every Sky Delivery to fly a fish kite. After a full trail, **Retry stage** takes you straight to a missing star. Stay within the move target and time at least two catches or drops in green to earn all three stars. The first 36-star finish on each trail sets off fireworks on the island.
+
+Island actions use the authenticated `/api/island` endpoint. The server checks membership, applies moves in Firestore transactions and records retry receipts. The open island watches a separate live document for movement and game revisions. Island supplies, activity rewards and album data stay separate from private farm progress, money, rankings and downloaded solo games.
 
 ## Map controls
 
@@ -269,6 +317,7 @@ Every new Firebase account starts with a fresh farm. The game leaves the previou
 - [index.html](index.html) contains the page markup and lists the stylesheets and scripts in load order.
 - [styles/](styles/) contains shared and screen-specific CSS.
 - [src/main.js](src/main.js) starts the game and runs the update and rendering loops.
+- [src/fifth/](src/fifth/) contains The Fifth Island controls, pixel art and shared gameplay rules. [server/islands.cjs](server/islands.cjs) manages invitations and membership. [server/island-game.cjs](server/island-game.cjs) handles game actions.
 - [src/market/](src/market/) handles cosmetics, offline purchases, local test checkout, member tools and season rewards.
 - [src/core/](src/core/) handles shared state, saves, exports, audio, motion settings, and common UI controls.
 - [src/art/](src/art/) draws the pixel artwork. [src/render/](src/render/) combines scenes and creates postcards.

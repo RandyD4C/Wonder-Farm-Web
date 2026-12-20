@@ -63,7 +63,7 @@ test('a server update starts independently of the website and checks the public 
     assert.equal((await fetch(host + route, { method: 'POST' })).status, 404)
   }
 
-  for (const route of ['/api/farm', '/api/save']) {
+  for (const route of ['/api/farm', '/api/save', '/api/island']) {
     const post = sender => fetch(host + route, { method: 'POST', headers: { Origin: sender } })
     assert.equal((await post(origin)).status, 401)
     assert.equal((await post(host)).status, 403)
@@ -116,7 +116,7 @@ function cloud(t, { rejectOrigin = false, missingBuilder = false } = {}) {
     const { origin, pathname } = new URL(url)
     assert.ok([site, service].includes(origin))
     if (pathname === '/api/config') return Response.json({ projectId: 'wonder-farm' })
-    if (pathname === '/api/save' || pathname === '/api/farm') {
+    if (['/api/farm', '/api/save', '/api/island'].includes(pathname)) {
       assert.equal(options.method, 'POST')
       assert.equal(options.headers.Origin, site)
       return Response.json({ error: 'unauthorized' }, { status: rejectOrigin ? 403 : 401 })

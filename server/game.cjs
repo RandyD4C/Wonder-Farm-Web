@@ -12,12 +12,15 @@ const rules = [
   'town/production', 'town/deliveries', 'ranch/fair', 'ranch/care',
   'town/combat', 'town/invasion', 'ocean/fishing', 'ocean/expedition',
 ]
-const games = ['town/heist-grid', 'town/heist-levels', 'town/heist-ranch', 'town/heist']
+const games = [
+  'town/heist-grid', 'town/heist-levels', 'town/heist-ranch', 'town/heist',
+  'town/combat', 'fifth/adventures-routes',
+]
 const file = name => 'src/' + name + '.js'
 const sources = names => names.map(name => readFileSync(join(__dirname, '..', file(name)), 'utf8')).join('\n')
 
 const initial = compileFunction(sources(['core/initial']) + '\nreturn newFarm')()
-const engines = compileFunction(sources(games) + '\nreturn { heistGame }')()
+const engines = compileFunction(sources(games) + '\nreturn { heistGame, townCombat, heistRelay }')()
 const simulate = compileFunction(`
   'use strict'
   const location = { hash: '' }
@@ -55,4 +58,4 @@ function game(state) {
   return simulate(state.farm, { farmCloud })
 }
 
-module.exports = { game, initial, ...engines, files: [...rules, ...games].map(file) }
+module.exports = { game, initial, ...engines, files: [...new Set([...rules, ...games])].map(file) }

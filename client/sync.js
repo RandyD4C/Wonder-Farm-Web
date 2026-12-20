@@ -74,17 +74,19 @@ export async function openFarm(user, projectId, payments) {
   let timer
   let state = 'saved'
 
-  async function request(command, route = command.action === 'save' ? '/api/save' : '/api/farm') {
+  async function request(command, route = command.action === 'save' ? '/api/save' : '/api/farm', signal) {
     const token = await user.getIdToken()
     const body = JSON.stringify(command)
+    const watching = route === '/api/island' && command.action === 'watch'
+    const timeout = AbortSignal.timeout(route === '/api/payments' || watching ? 30000 : 15000)
     const response = await fetch(route, {
       method: 'POST',
       mode: 'same-origin',
       redirect: 'error',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body,
-      keepalive: document.hidden && new Blob([body]).size < 60000,
-      signal: AbortSignal.timeout(route === '/api/payments' ? 30000 : 15000),
+      keepalive: !watching && document.hidden && new Blob([body]).size < 60000,
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
     if (response.status === 413) throw Error('too_large')
     const result = await response.json()
@@ -210,8 +212,28 @@ export async function openFarm(user, projectId, payments) {
     return data
   }
 
+  async function island(command, signal) {
+    // Only a new account needs its first private save before island access.
+    // The island version is independent of the private farm's save queue.
+    if (state === 'closed') throw Error('changed')
+    if (!id) await flush()
+    if (['read', 'watch', 'presence'].includes(command.action)) {
+      return request(command, '/api/island', signal)
+    }
+
+    const mutation = { ...command, rid: command.rid ?? writeId() }
+    try {
+      return await request(mutation, '/api/island', signal)
+    } catch (error) {
+      // A dropped reply may follow a successful commit. Reuse the receipt ID.
+      const interrupted = ['TimeoutError', 'TypeError', 'SyntaxError'].includes(error.name)
+      if (signal?.aborted || (!interrupted && error.message !== 'unavailable')) throw error
+      return request(mutation, '/api/island', signal)
+    }
+  }
+
   const session = {
-    key, progress, stage, flush, command, record, now, checkout,
+    key, progress, stage, flush, command, island, record, now, checkout,
     start: initial.start, rolls: initial.rolls, wallet: initial.wallet,
     diveFrame(lane, dt) {
       if (events.at(-1)?.[1] !== 'dive') record('dive', [])

@@ -1,0 +1,65 @@
+.fiHearts {
+  font: bold 21px/1.15 Arial, sans-serif;
+  color: #b43148;
+  letter-spacing: 2px;
+}
+.fiTalk {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 18px;
+}
+.fiTalk > canvas { width: min(28%, 114px); flex: none }
+.fiTalk p { margin: 7px 0; line-height: 1.5; font-size: 16px }
+.fiStars {
+  position: relative;
+  width: min(100%, 330px);
+  aspect-ratio: 1.24;
+  margin: auto;
+  background: linear-gradient(#202051, #494592 77%, #7b71bb);
+  border: 2px solid #392844;
+  border-radius: 12px;
+}
+.fiStars svg { width: 100%; height: 100%; position: absolute; inset: 0 }
+.fiStars button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 46px;
+  min-height: 46px;
+  color: #d4eeff;
+  font: 40px/1 Arial, sans-serif;
+  text-shadow: 0 3px #3a2966;
+}
+.fiStars button.fiBright {
+  color: #fff6a4;
+  opacity: 1;
+  text-shadow: 0 0 14px #ffcb48;
+}
+#fiFestival, #fiPrint {
+  width: 100%;
+  border-radius: 10px;
+  border: 2px solid #633636;
+}
+.fiProgress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.fiProgress > div { display: flex; align-items: center; gap: 5px; justify-content: center }
+.fiProgress canvas { width: 32px }
+.fiProgress span { font-size: 14px; overflow-wrap: anywhere }
+.fiDone { color: #096452 }
+.fiDecor.fiGifts { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.fiSnaps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px }
+.fiBtn.fiSnapshot { padding: 3px 3px 8px; font-size: 13px; flex-direction: column }
+#fiContent .fiSnapshot canvas { width: 100%; border-radius: 6px }
+.fiGroup { text-align: center; margin: 12px auto; font-size: 15px; overflow-wrap: anywhere }
+@container (max-width: 440px) {
+  .fiProgress > div { flex-direction: column; text-align: center }
+  .fiProgress span { font-size: 13px }
+  .fiDecor.fiGifts .fiTile { font-size: 12px }
+  .fiGifts .fiTile canvas { width: 36px }
+  .fiSnaps { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .fiTalk p { font-size: 14px }
+}

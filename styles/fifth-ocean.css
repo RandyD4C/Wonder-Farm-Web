@@ -1,0 +1,363 @@
+.foVoyage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(282px, 29%);
+  align-items: center;
+  gap: clamp(12px, 2cqw, 30px);
+  min-height: calc(100dvh - 92px);
+}
+
+.foSea {
+  display: block;
+  justify-self: center;
+  width: min(100%, max(250px, 134dvh - 132px));
+  border: 2px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 3px #945932;
+  touch-action: manipulation;
+  outline-offset: -5px;
+}
+
+.foSea:focus-visible {
+  outline: 3px solid #ffe56b;
+}
+
+.foVoyage:has([data-mode="sail"]) .foSea {
+  cursor: pointer;
+}
+
+.foCompass {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.foCompass h3 {
+  font-size: clamp(18px, 2.3cqw, 25px);
+  line-height: 1.1;
+}
+
+.foCompass p {
+  color: #734332;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.foCompass small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.foCompass button {
+  font-size: 15px;
+}
+
+.foCompass .foLocation,
+.foCompass .foTally,
+.foCompass .foSpoils,
+.foCompass .foFoot {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.foCompass .foLocation {
+  font-size: 16px;
+  text-align: left;
+}
+
+.foLocation span,
+.foTally {
+  color: var(--teal);
+  font-size: 13px;
+}
+
+.foTally b {
+  color: var(--ink);
+}
+
+.foCompass .foSpoils {
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.foSpoils span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.foSpoils canvas {
+  width: 29px;
+}
+
+.foCrew,
+.foRoutes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.foCrew > span,
+.foCrew > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.foCrew > span {
+  flex-direction: column;
+}
+
+.foCrew span {
+  min-width: 0;
+}
+
+.foCrew small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.foCompass .foCrew button {
+  padding: 6px 4px 9px;
+  background: #fff8da;
+  box-shadow: inset 0 -3px #efd58e, 0 2px #935740;
+}
+
+.foCompass .foCrew button:first-child[aria-pressed="true"] {
+  color: #573433;
+  background: linear-gradient(#ffec83, #ffbf40);
+  border-color: #63373a;
+  box-shadow: inset 0 2px #fffebc, inset 0 -3px #dc773a, 0 2px #63373a;
+}
+
+.foCompass .foCrew button:last-child[aria-pressed="true"] {
+  background: linear-gradient(#17777b, #18466a);
+  box-shadow: inset 0 2px #78dfce, inset 0 -3px #142c56, 0 2px #483038;
+}
+
+.foCompass .foCrew button[aria-pressed="true"] small { color: inherit }
+
+.foCompass .foOrders {
+  display: grid;
+  align-items: center;
+  min-height: 2.7em;
+}
+
+.foCrew canvas {
+  width: 43px;
+  flex: none;
+}
+
+.foRoutes button:only-child {
+  grid-column: 1 / -1;
+}
+
+.foHelm,
+.foTools,
+.foSong {
+  display: grid;
+  gap: 9px;
+}
+
+.foTools {
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+}
+
+.foCompass .foTools button {
+  font-size: 14px;
+  padding-inline: 4px;
+}
+
+.foArrows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: ". up ." "left down right";
+  gap: 7px;
+}
+
+.foCompass .foArrows button {
+  font: bold 25px/1 Arial, sans-serif;
+}
+
+.foArrows [data-sea="move up"] { grid-area: up }
+.foArrows [data-sea="move down"] { grid-area: down }
+.foArrows [data-sea="move left"] { grid-area: left }
+.foArrows [data-sea="move right"] { grid-area: right }
+
+.foCompass .foFoot {
+  align-items: start;
+}
+
+.foCompass .foGuide {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  text-align: left;
+  font-size: 13px;
+}
+
+.foCompass .foGuide > summary {
+  min-height: 34px;
+  padding-block: 7px;
+}
+
+.foGuide[open] ~ button {
+  display: none;
+}
+
+.foCompass .foGuide p {
+  margin: 4px 0 9px;
+  font-size: 13px;
+}
+
+.foCompass .foFoot button,
+.foCompass .foMinor {
+  padding: 4px 1px;
+  min-height: 34px;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  color: #93402e;
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.foMeter {
+  position: relative;
+  height: 23px;
+  border: 2px solid #472b3c;
+  border-radius: 8px;
+  margin: 4px 7px;
+  background: #68485e;
+  box-shadow: inset 0 3px #34263f;
+}
+
+.foMeter i,
+.foMeter b {
+  position: absolute;
+}
+
+.foMeter i {
+  inset: 0 0 0 auto;
+  border-radius: 4px;
+  background: #35bf8e;
+  box-shadow: inset 0 3px #65dca2;
+}
+
+.foMeter b {
+  top: -5px;
+  bottom: -5px;
+  width: 12px;
+  transform: translateX(-50%);
+  border: 2px solid #34263f;
+  border-radius: 4px;
+  background: #ffdf68;
+}
+
+.foMeter.foNow + button:not(:disabled) {
+  background: #116549;
+  box-shadow: inset 0 3px #8be990, inset 0 -3px #0d513d, 0 2px #483038;
+}
+
+@container (max-width: 859px) {
+  .foVoyage {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 12px;
+  }
+
+  .foSea {
+    width: min(100%, max(248px, 134dvh - 475px));
+  }
+
+  .foCompass {
+    width: min(100%, 500px);
+    justify-self: center;
+    gap: 8px;
+  }
+
+  .foArrows {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas: "left up down right";
+  }
+
+  .foCompass .foCrew button {
+    padding: 3px 4px 6px;
+  }
+
+  .foCrew canvas { width: 36px }
+  .foHelm { gap: 7px }
+  .foCompass small { margin-top: 1px }
+  .foCompass .foLocation { font-size: 15px }
+  .foCompass .foFoot button,
+  .foCompass .foMinor,
+  .foCompass .foGuide > summary {
+    min-height: 29px;
+    padding-block: 4px;
+  }
+}
+
+@container (min-width: 530px) and (max-width: 859px) {
+  .foSea { width: min(100%, max(265px, 134dvh - 392px)) }
+  .foCompass {
+    width: min(100%, 680px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 9px 18px;
+  }
+  .foCompass .foLocation,
+  .foCompass .foFoot,
+  .foCompass .foRoutes,
+  .foCompass .foTally,
+  .foCompass h3 {
+    grid-column: 1 / -1;
+  }
+  .foCompass .foOrders { grid-row: 2; grid-column: 1 }
+  .foCompass .foCrew { grid-row: 3; grid-column: 1 }
+  .foCompass .foHelm, .foCompass .foSong { grid-row: 2 / 4; grid-column: 2 }
+  .foCompass[data-mode="intro"] .foCrew { grid-row: 2; grid-column: 2 }
+  .foCompass[data-mode="camp"] p { grid-column: 1 / -1 }
+  .foCompass[data-mode="camp"] > b { grid-column: 1 / -1 }
+  .foCompass .foMinor { grid-column: 1 / -1 }
+}
+
+@media (max-height: 530px) {
+  @container (min-width: 490px) {
+    .foVoyage {
+      grid-template-columns: minmax(0, 1fr) minmax(236px, 37%);
+      gap: 12px;
+      min-height: calc(100dvh - 78px);
+    }
+    .foSea { width: min(100%, max(217px, 134dvh - 109px)) }
+    .foCompass {
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .foCompass > * {
+      grid-area: auto !important;
+    }
+    .foCompass .foLocation { font-size: 14px }
+    .foCompass p { font-size: 13px }
+    .foCompass button { min-height: 35px; font-size: 13px }
+    .foCrew canvas { width: 33px }
+    .foCompass .foCrew button { padding: 2px 3px 5px }
+    .foArrows {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-areas: "left up down right";
+    }
+    .foCompass .foArrows button { font-size: 21px }
+  }
+}

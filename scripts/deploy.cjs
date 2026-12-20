@@ -90,7 +90,7 @@ async function checkApi(base) {
     throw Error('The API is not connected to the live ' + project + ' project.')
   }
 
-  for (const route of ['/api/farm', '/api/save']) {
+  for (const route of ['/api/farm', '/api/save', '/api/island']) {
     const response = await request(base + route, {
       method: 'POST',
       headers: { Origin: origin, 'Content-Type': 'application/json' },
