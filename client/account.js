@@ -79,6 +79,8 @@ function showLogin(auth) {
   auth.languageCode = document.documentElement.lang
   const email = panel.querySelector('#accountEmail')?.value || ''
   const submit = registering ? t('注册账号', 'Create account') : t('登录', 'Sign in')
+  const googleLabel = t('使用 Google 账号继续', 'Continue with Google')
+
   panel.innerHTML = `
     <div class="accountHeading">
       <h1>${document.title}</h1>
@@ -96,7 +98,7 @@ function showLogin(auth) {
       <button class="mainbtn" type="submit">${submit}</button>
       <button type="button" id="googleSignIn">
         <img src="${googleMark}" width="20" height="20" alt="">
-        ${t('使用 Google 账号继续', 'Continue with Google')}
+        <span>${googleLabel}</span>
       </button>
     </form>
     <div class="accountActions">
@@ -126,9 +128,28 @@ function showLogin(auth) {
     const login = registering ? createUserWithEmailAndPassword : signInWithEmailAndPassword
     run(() => login(auth, address.value.trim(), form.elements.password.value))
   }
-  panel.querySelector('#googleSignIn').onclick = () => {
-    run(() => signInWithPopup(auth, new GoogleAuthProvider()))
+
+  const google = panel.querySelector('#googleSignIn')
+  google.onclick = async () => {
+    const signIn = () => signInWithPopup(auth, new GoogleAuthProvider())
+    if (!navigator.standalone) return run(signIn)
+
+    // In an iOS Home Screen app Firebase can't detect a dismissed popup.
+    // Keep the form usable. A second attempt replaces the pending popup.
+    error.textContent = ''
+    const label = google.querySelector('span')
+    label.textContent = t('重试 Google 登录', 'Retry Google sign-in')
+
+    try {
+      await signIn()
+    } catch (err) {
+      if (err.code === 'auth/cancelled-popup-request') return
+
+      label.textContent = googleLabel
+      error.textContent = problem(err.code)
+    }
   }
+
   panel.querySelector('#switchAccount').onclick = () => {
     registering = !registering
     showLogin(auth)
