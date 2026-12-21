@@ -1,0 +1,121 @@
+/* Cloud-shop order help sits above checkout without replacing its receipt. */
+.careLink, #purchaseCare header, .careIntro, .careReference, .careDetail form {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.careShield { width: 25px; flex: none; }
+.careLink {
+  width: 100%;
+  margin-bottom: 11px;
+  padding: 8px 13px;
+  color: #164f50;
+  text-align: left;
+  border: 2px solid #5c9c86;
+  border-radius: 12px;
+  background: #dcf7dc;
+  box-shadow: inset 0 2px #ffffe6, 0 2px #3f706b;
+}
+.careLink span { margin-left: auto; text-align: right; font-size: 12px; }
+.careLink i { font: bold 22px/1 system-ui; }
+.careLink b { flex: none; }
+#purchaseCare {
+  width: min(550px, 95vw);
+  max-height: min(88dvh, 780px);
+  padding: 16px;
+  font-size: 14px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 4px #f7b65b, inset 0 0 0 7px #ffe69b, 0 4px #95512c, 0 7px #412834;
+}
+#purchaseCare[open] { display: flex; flex-direction: column; gap: 10px; }
+#purchaseCare header .careShield { width: 31px; }
+#purchaseCare h2 { font-size: 20px; margin: 0 auto 0 0; }
+#purchaseCare h3 { color: #176153; font-size: 15px; margin: 0; }
+#purchaseCare p { margin: 4px 0 0; line-height: 1.62; }
+#purchaseCare nav {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  padding: 4px;
+  color: #704332;
+  border-radius: 13px;
+  background: #f1d095;
+  box-shadow: inset 0 2px #bf804c;
+}
+#purchaseCare nav button, .careDetail .careSend { padding: 8px; min-height: 38px; }
+#purchaseCare nav [aria-pressed="true"], .careDetail .careSend {
+  background: #187869;
+  color: #fffce3;
+  box-shadow: inset 0 2px #52b293, 0 2px #244e46;
+}
+.careScroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 1px 4px 6px;
+}
+.careIntro { margin-bottom: 10px; justify-content: space-between; color: #73452d; font-size: 13px; }
+.careIntro button, .careReference button {
+  padding: 6px 11px;
+  min-height: 34px;
+  flex: none;
+  background: #ffda87;
+  color: #653a2b;
+  box-shadow: inset 0 -2px #d38f47;
+}
+.careCard, .careScroll section {
+  border: 2px solid #e7bf80;
+  border-radius: 12px;
+  background: #fffdf0;
+  margin-bottom: 8px;
+}
+.careCard[open] { border-color: #5f9c81; }
+.careCard summary {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  font-weight: bold;
+  gap: 8px;
+  padding: 12px;
+}
+.careCard summary::-webkit-details-marker { display: none; }
+.careCard summary::after { content: '›'; font-size: 20px; }
+.careCard[open] summary::after { transform: rotate(90deg); }
+.careCard summary span + span { text-align: right; color: #176153; }
+.careCard small { font-size: 12px; color: #77543a; display: block; margin-top: 2px; font-weight: 500; }
+.careDetail, .careScroll section { padding: 12px; }
+.careDetail { border-top: 1px dashed #d1ab76; }
+.careReference { font-size: 12px; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.careReference code { font-size: 13px; user-select: all; overflow-wrap: anywhere; }
+.careReference button { margin-left: auto; }
+.careDetail form { margin-top: 12px; flex-wrap: wrap; align-items: flex-end; }
+.careDetail label { flex: 1 1 180px; min-width: 0; font-weight: 700; }
+.careDetail select {
+  display: block;
+  margin-top: 4px;
+  min-height: 38px;
+  border: 1px solid #b57e46;
+  background: #fff8d9;
+  color: inherit;
+  border-radius: 8px;
+  width: 100%;
+  font: inherit;
+}
+.careReply { margin-top: 12px; padding: 10px; border-radius: 8px; background: #e3f5e0; }
+.careReply p { white-space: pre-wrap; }
+.careScroll [role="status"]:not(:empty), .careScroll [data-contact] { padding-top: 10px; color: #75401f; }
+.careScroll [data-contact] a { color: #106357; font-weight: bold; }
+.careScroll button:disabled { opacity: .6; }
+/* A lone test pack retains the normal artwork size. */
+#mall .packGrid:has(.packCard:only-child) { grid-template-columns: minmax(0, 255px); justify-content: center; }
+#mall .packGrid:has(.packCard:only-child) .packCard > canvas { max-width: 150px; }
+@media (max-width: 510px) {
+  .careLink { padding: 7px; gap: 6px; font-size: 13px; }
+  .careLink span { font-size: 11px; }
+  .careLink .careShield { width: 21px; }
+  .careCard summary { padding: 9px; gap: 5px; font-size: 13px; }
+  .careDetail { padding: 9px; }
+  .careReference code { order: 1; width: 100%; }
+  .careDetail .careSend { flex: 1 0 auto; }
+}

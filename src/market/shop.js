@@ -294,7 +294,8 @@ const market = (() => {
   const online = Boolean(globalThis.farmCloud)
   const checkout = globalThis.farmCloud?.checkout
   const sandbox = checkout && checkout.sandbox !== false
-  if (online && !checkout?.methods.length) delete sections.topup
+  const showPack = pack => !online || farmCheckout.methodsFor(pack.id).length > 0
+  if (!packs.some(showPack)) delete sections.topup
   function topupTitle() {
     if (!online) return sections.topup
     return sandbox ? labelOf('测试充值', 'Test top-up') : labelOf('充值', 'Top up')
@@ -493,7 +494,8 @@ const market = (() => {
         const message = labelOf('订单审核中，已暂停新购买。', 'New purchases are paused while a payment is under review.')
         return `<p class="cbCopy" data-intl-ignore>${message}</p>` + clubPanel.promos()
       }
-      return hero() + clubPanel.promos() + `<div class="packGrid">${packs.map(packCard).join('')}</div>`
+      const cards = packs.map((pack, i) => showPack(pack) ? packCard(pack, i) : '').join('')
+      return hero() + clubPanel.promos() + `<div class="packGrid">${cards}</div>`
     }
     const items = tab === 'shop' ? Object.keys(goods).filter((id) => goods[id].cost) : wallet.owned
     return (
@@ -529,7 +531,7 @@ const market = (() => {
   ${walletButton()}
   ${cross('close', '关闭商城')}</div>
   <nav class="mallTabs" aria-label="商城分类">${tabs}</nav>
-  <div id="mallScroll">${contents()}</div>
+  <div id="mallScroll">${online ? purchaseCareUI.link() : ''}${contents()}</div>
   <div class="mallFoot">${returnItem ? `<button data-m="item:${returnItem}">‹ 返回${goods[returnItem].name}</button>` : ''}${footer()}</div>`
     art(mall, sceneClock(performance.now()))
     clubPanel.paint(performance.now(), true)
@@ -678,6 +680,9 @@ const market = (() => {
     if (!b || b.disabled || !event.currentTarget.contains(b)) return
     const [action, value] = b.dataset.m.split(':')
     switch (action) {
+      case 'care':
+        purchaseCareUI.open()
+        break
       case 'club':
         exitShop()
         clubPanel.open(value, tab)

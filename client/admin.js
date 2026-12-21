@@ -48,6 +48,23 @@ async function connect() {
   async function load(user) {
     const request = ++revision
     const current = () => revision === request && auth.currentUser === user
+    // Check the same auth session again for every billing action. Permissions
+    // are evaluated by the server, independently of the report viewer.
+    async function billing(command) {
+      if (!current()) throw Error('unauthorized')
+      const token = await user.getIdToken()
+      if (!current()) throw Error('unauthorized')
+      const response = await fetch('/api/admin/billing', {
+        mode: 'same-origin', method: 'POST', redirect: 'error', cache: 'no-store',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(command), signal: AbortSignal.timeout(30000),
+      })
+      if (current() && response.status === 401) gate('登录已失效，请退出后重新登录。', 'failed')
+      const settings = await response.json()
+      if (!current()) throw Error('unauthorized')
+      if (!response.ok) throw Error(settings.error || 'unavailable')
+      return settings
+    }
     try {
       const token = await user.getIdToken()
       if (!current()) return
@@ -63,7 +80,7 @@ async function connect() {
       if (response.status === 429) return gate('刷新过于频繁，请稍后重试。', 'failed')
       if (data.error === 'report_too_large') return gate('账本超过本页容量，已停止汇总以避免遗漏。', 'failed')
       if (!response.ok || !['sandbox', 'live'].includes(data.mode)) throw Error('report')
-      dashboard.open(data, () => load(user), signout)
+      dashboard.open(data, () => load(user), signout, billing)
     } catch {
       if (current()) gate('暂时无法读取营收数据，请稍后重试。', 'failed')
     }

@@ -6,6 +6,7 @@ const { ApiError } = require('./server/profile.cjs')
 const { openStore } = require('./server/store.cjs')
 const { readRevenue } = require('./server/revenue.cjs')
 const { openPayments } = require('./server/payments/orders.cjs')
+const { controls } = require('./server/payments/controls.cjs')
 const { productionProviders, paymentOptions } = require('./server/payments/config.cjs')
 
 const root = fs.realpathSync(__dirname)
@@ -84,8 +85,10 @@ function createFarmServer(localProviders) {
     if (localProviders) providers = localProviders
     else if (process.argv.includes('--dev')) providers = require('./server/sandbox/providers.cjs').localProviders()
   }
-  const payments = Object.keys(providers).length ? openPayments(db, store.paymentFarm, providers, !sandbox) : null
+  const billing = controls(db, providers, !sandbox)
+  const payments = Object.keys(providers).length ? openPayments(db, store.paymentFarm, providers, !sandbox, billing) : null
   const revenueAdmins = new Set((process.env.REVENUE_ADMIN_UIDS || '').split(',').map(id => id.trim()).filter(Boolean))
+  const editors = new Set((process.env.BILLING_ADMIN_UIDS || '').split(',').map(id => id.trim()).filter(Boolean))
 
   const requests = new Map()
   let reset = Date.now() + 60000
@@ -111,11 +114,17 @@ function createFarmServer(localProviders) {
       }
 
       if (route === '/api/config' && req.method === 'GET') {
-        return json(res, 200, enabled ? { ...config, payments: paymentOptions(providers, !sandbox) } : config)
+        // PayPal availability is account-specific. An old client or a failed
+        // login must not advertise restricted products from a public response.
+        const { paypal, ...other } = providers
+        return json(res, 200, enabled ? { ...config, payments: paymentOptions(other, !sandbox) } : config)
       }
       const island = route === '/api/island'
       const revenue = route === '/api/admin/revenue'
-      if (route !== '/api/farm' && route !== '/api/save' && !island && !checkout && !revenue) {
+      const management = route === '/api/admin/billing'
+      const admin = management || revenue
+      const help = route === '/api/payment-help'
+      if (route !== '/api/farm' && route !== '/api/save' && !island && !checkout && !admin && !help) {
         return await serveGame(req, res, route)
       }
 
@@ -130,16 +139,16 @@ function createFarmServer(localProviders) {
       if (req.method !== 'POST') throw new ApiError('invalid', 405)
       const token = /^Bearer (\S+)$/.exec(authorization || '')
       if (!token) throw new ApiError('unauthorized', 401)
-      if (revenue && config.emulator && !(sandbox && localCheckout(req))) throw new ApiError('forbidden', 403)
+      if ((admin || help) && config.emulator && !(sandbox && localCheckout(req))) throw new ApiError('forbidden', 403)
 
       let user
       try {
         // For financial reports also reject revoked tokens and disabled accounts.
-        user = await auth.verifyIdToken(token[1], revenue)
+        user = await auth.verifyIdToken(token[1], admin)
       } catch {
         throw new ApiError('unauthorized', 401)
       }
-      if (revenue && !revenueAdmins.has(user.uid)) throw new ApiError('forbidden', 403)
+      if (admin && !revenueAdmins.has(user.uid)) throw new ApiError('forbidden', 403)
 
       // Four players' movements can wake a watch several times a second.
       // Keep those requests out of the player's private save allowance.
@@ -147,14 +156,16 @@ function createFarmServer(localProviders) {
         requests.clear()
         reset = Date.now() + 60000
       }
-      const key = (revenue ? 'revenue:' : island ? 'island:' : 'farm:') + user.uid
+      const key = (revenue ? 'revenue:' : management ? 'billing:' : help ? 'help:' : island ? 'island:' : 'farm:') + user.uid
       const used = (requests.get(key) || 0) + 1
       requests.set(key, used)
-      if (used > (revenue ? 6 : island ? 1800 : 600)) throw new ApiError('limit', 429)
+      if (used > (revenue ? 6 : management || help ? 30 : island ? 1800 : 600)) throw new ApiError('limit', 429)
 
       const saving = route === '/api/save'
-      const maxBody = saving ? 4 * 1024 * 1024 : island ? 96 * 1024 : 2048
+      const maxBody = saving ? 4 * 1024 * 1024 : island ? 96 * 1024 : management ? 4096 : 2048
       const command = await readCommand(req, maxBody)
+      if (management) return json(res, 200, await billing.admin(user.uid, editors.has(user.uid), command))
+      if (help) return json(res, 200, await billing.help(user.uid, command))
       if ((command.action === 'save') !== saving) throw new ApiError()
 
       if (revenue) {
@@ -172,7 +183,11 @@ function createFarmServer(localProviders) {
       }
 
       if (checkout) {
-        return json(res, 200, await payments.execute(user.uid, command, gameOrigin || 'http://' + host))
+        const result = await payments.execute(user.uid, command, gameOrigin || 'http://' + host)
+        if (providers.paypal && ['check', 'cancel'].includes(command.action)) {
+          result.options = await billing.choices(user.uid)
+        }
+        return json(res, 200, result)
       }
 
       json(res, 200, await store.execute(user.uid, command))

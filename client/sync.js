@@ -11,6 +11,7 @@ async function restoreCheckout(options, request) {
   const checkout = {
     ...(Array.isArray(options) ? { sandbox: true, methods: options, subscriptions: [] } : options),
     request: command => request(command, '/api/payments'),
+    help: command => request(command, '/api/payment-help'),
   }
   const url = new URL(location.href)
   const id = url.searchParams.get('checkout')
@@ -25,7 +26,12 @@ async function restoreCheckout(options, request) {
 
   try {
     const action = cancel ? 'cancel' : 'check'
-    const { club, onHold, ...result } = await checkout.request(id ? { action, id } : { action: 'check' })
+    const { club, onHold, options: access, ...result } = await checkout.request(id ? { action, id } : { action: 'check' })
+    if (access) {
+      checkout.products = access.products
+      checkout.methods = access.methods
+      checkout.subscriptions = access.subscriptions
+    }
     checkout.club = club
     checkout.onHold = Boolean(onHold)
     checkout.result = result
@@ -237,6 +243,7 @@ export async function openFarm(user, projectId, payments) {
 
   const session = {
     key, progress, stage, flush, command, island, record, now, checkout,
+    paymentHelp: command => request(command, '/api/payment-help'),
     start: initial.start, rolls: initial.rolls, wallet: initial.wallet,
     diveFrame(lane, dt) {
       if (events.at(-1)?.[1] !== 'dive') record('dive', [])

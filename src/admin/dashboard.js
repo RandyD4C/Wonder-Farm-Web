@@ -8,6 +8,7 @@ window.wonderReports = (() => {
   const destinations = {
     overview: ['营收总览', 'grid'], orders: ['充值订单', 'receipt'], products: ['商品销售', 'box'],
     subscriptions: ['月卡订阅', 'crown'], players: ['付费玩家', 'users'], reviews: ['退款与争议', 'shield'],
+    billing: ['充值设置', 'sliders'],
   }
   const states = { paid: '已收款', flagged: '有复核记录', pending: '确认中', open: '待支付', cancelled: '已取消',
     declined: '已拒绝', review: '待复核', ineligible: '不符合条件', season_ending: '赛季结束',
@@ -32,6 +33,7 @@ window.wonderReports = (() => {
     exit:'M9 4H4v16h5m1-8h11m-5-5 5 5-5 5',
     close:'m6 6 12 12M6 18 18 6', menu:'M3 6h18M3 12h18M3 18h18',
     copy:'M9 8h11v13H9zM5 16H3V3h11v2',
+    sliders:'M3 7h4m5 0h9M3 17h9m5 0h4M7 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M12 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
   }
   function icon(name, size = 18) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
@@ -63,7 +65,9 @@ window.wonderReports = (() => {
   const limit = 12
   const $app = $('app')
   const dialog = $('detail')
+  let billingRequest, billingView
   function clear() {
+    billingView = billingRequest = null
     data = report = reload = signout = null
     shown = []
     query = status = provider = ''
@@ -76,10 +80,11 @@ window.wonderReports = (() => {
     $('gate').hidden = false
     $('toast').textContent = ''
   }
-  function open(snapshot, refresh, exit) {
+  function open(snapshot, refresh, exit, settings) {
     data = snapshot
     reload = refresh
     signout = exit
+    billingRequest = settings
     $('gate').hidden = true
     $app.hidden = false
     render()
@@ -96,6 +101,8 @@ window.wonderReports = (() => {
     return `<label class="select">${prefix}<select id="${id}" aria-label="${name}">${list}</select>${icon('down', 15)}</label>`
   }
   function render() {
+    const billing = page === 'billing'
+    billingView = null
     report = calculate(data, period)
     document.title = destinations[page][0] + ' · Wonder Farm'
     const navigation = Object.entries(destinations).map(([key, [label, glyph]]) =>
@@ -112,7 +119,7 @@ window.wonderReports = (() => {
           <a href="/">${icon('exit',20)}返回游戏</a>
         </div>
         <div class="scenery">${art('farm')}</div>
-        <div class="identity">${art('avatar')}<div>${demo ? '演示管理员' : '营收管理员'}<small>${demo ? '只读预览' : '只读权限'}</small></div>
+        <div class="identity">${art('avatar')}<div>${demo ? '演示管理员' : '营收管理员'}<small id="accessLabel">${demo ? '本地演示' : '只读权限'}</small></div>
           ${demo ? '' : `<button data-act="logout" title="退出登录" aria-label="退出登录">${icon('exit')}</button>`}
         </div>
       </aside>
@@ -120,24 +127,31 @@ window.wonderReports = (() => {
         <header>
           <div class="heading"><button class="mobile" data-act="menu" aria-label="展开菜单">${icon('menu',22)}</button>
             <h1>${destinations[page][0]}</h1><span class="env ${data.mode}">${modes[data.mode]}</span>
-            <div class="updated">更新于 ${time} &nbsp;·&nbsp; 吉隆坡时间
+            ${billing ? '' : `<div class="updated">更新于 ${time} &nbsp;·&nbsp; 吉隆坡时间
               <button data-act="refresh" title="刷新数据" aria-label="刷新数据">${icon('refresh',15)}</button>
-            </div>
+            </div>`}
           </div>
-          <div class="tools">${page === 'subscriptions' ? '' : select('period', '统计日期', periods, period, icon('calendar',17))}
-            <button class="primary" data-act="export">${icon('download',17)}导出报表</button></div>
+          ${billing ? '' : `<div class="tools">${page === 'subscriptions' ? '' : select('period', '统计日期', periods, period, icon('calendar',17))}
+            <button class="primary" data-act="export">${icon('download',17)}导出报表</button></div>`}
         </header>
-        ${page === 'overview' ? overview() : listing()}
-        <footer>${page === 'subscriptions' ? '月卡为当前快照' : stamp(report.start).slice(0, 10) + ' 至 ' + stamp(report.end - 1).slice(0, 10)} · MYR
+        ${billing ? '<div id="billing"></div>' : page === 'overview' ? overview() : listing()}
+        <footer>${billing ? '吉隆坡时间' : page === 'subscriptions' ? '月卡为当前快照' : stamp(report.start).slice(0, 10) + ' 至 ' + stamp(report.end - 1).slice(0, 10)} · MYR
           ${demo ? ' · 仅供演示，未连接真实账户' : ''}</footer>
       </main>`
     $app.classList.remove('expanded')
     $app.dataset.page = page
     paint($app)
+    if (billing) {
+      billingView = billingPanel.mount($('billing'), billingRequest, {
+        demo, mode: data.mode, dialog, show, esc, money, channel, product, art, paint, icon, notify,
+      })
+      return
+    }
     if (page === 'overview') drawChart()
     renderTable()
   }
   function navigate(destination, search = '', filter = '') {
+    if (billingView && !billingView.canLeave()) return
     if (dialog.open) dialog.close()
     page = destination
     query = search
@@ -437,7 +451,7 @@ window.wonderReports = (() => {
   }
 
   document.addEventListener('click', async event => {
-    const control = event.target.closest('[data-act],[data-page],[data-row],[data-metric]')
+    const control = event.target.closest('[data-act],button[data-page],[data-row],[data-metric]')
     if (!control || !data) return
     const { act, page:target, row, value, metric:key } = control.dataset
     if (target) {
@@ -501,7 +515,7 @@ window.wonderReports = (() => {
   })
   window.addEventListener('resize', drawChart)
   paint($('gate'))
-  function preview() { open(demoRevenue(), preview) }
+  function preview() { open(demoRevenue(), preview, null, billingRequest || billingPanel.preview()) }
   if (demo) preview()
   return { open, clear, demo }
 })()

@@ -93,7 +93,13 @@ These steps are for the owner when preparing launch. No live values belong in th
 | `PAYPAL_LIVE_WEBHOOK_ID` | Live REST app webhook ID |
 | `PAYPAL_LIVE_PLAN_ID` | Active live Farm Club plan ID beginning with `P-` |
 
-## 4. Check the switches
+## 4. Prepare the checkout controls and order history
+
+Before deploying this release, add the `paymentOrders` index from [firestore.indexes.json](../firestore.indexes.json) in the default database with collection scope, `uid` ascending and `created` descending. Wait for it to become ready. The corresponding `testOrders` definition is for tests. The regular web and API deployment leaves indexes unchanged. Preserve the existing indexes and the deny-all client rules.
+
+Deploy with `PAYPAL_BILLING=paused`. Follow [the operator guide](revenue.md#paypal-rollout-and-purchase-support) to assign an editor separately from revenue readers. The production policy starts closed with no selected products. Confirm an empty allowlist denies new orders. Select a known player code and only the RM 6 pack for a limited trial. Verify the player order page loads before launch. The emulator starts with its sandbox catalog available unless an emulator policy has been saved.
+
+## 5. Check the switches
 
 The independent, nonsecret environment variables are `STRIPE_BILLING` and `PAYPAL_BILLING`. Each accepts one of these lowercase values.
 
@@ -101,7 +107,7 @@ The independent, nonsecret environment variables are `STRIPE_BILLING` and `PAYPA
 | --- | --- | --- |
 | Unset or `off` | Hidden and refused | Provider disconnected. Use only before launch or after all agreements and orders are closed. |
 | `paused` | Hidden and refused | Still serviced. Use this to pause sales after launch. |
-| `live` | **Real charges enabled for this provider** | Still serviced |
+| `live` | **Real charges possible**. PayPal also requires an allowed account and selected product. | Still serviced |
 
 Leave both unset while testing locally. To check wiring before opening sales, set just the prepared provider to `paused` and deploy that revision. Never add live keys to the local test file. In PowerShell, the following read-only check prints only public capabilities.
 
@@ -112,7 +118,7 @@ $config.payments
 
 When both are off, the property is absent. With only paused providers, `methods` and `subscriptions` are empty and `sandbox` is false. A paused revision checks configuration and webhook routing. It does not establish that a real charge will succeed. Check webhook delivery logs and signing configuration in the provider dashboard.
 
-**Only at launch**, change the intended variable from `paused` to `live` and deploy the new Cloud Run revision. Confirm only the intended methods appear in the public response. Verify settlement, the credited amount, a reload and a second device during the first authorized purchase. Watch errors and subscription events. Ordinary `npm.cmd run deploy` updates preserve the switches and secret references.
+**Only at launch**, change the intended variable from `paused` to `live` and deploy the new Cloud Run revision. Public configuration deliberately omits PayPal from the lists in both states. Verify the serving revision's environment and check the signed-in shop on an eligible and an excluded farm. The authenticated payment check returns per-product methods for that account. A paused channel always wins over dashboard selections. Stripe remains independent. Verify settlement, the credited amount, a reload and a second device during the first authorized purchase. Watch errors and subscription events. Ordinary `npm.cmd run deploy` updates preserve the switches and secret references.
 
 To stop new sales, change the affected variable to `paused`. Keep the credentials, service and webhooks working for prior purchases. Provider subscriptions can continue charging independently of the game. To end billing, cancel the agreements at the provider and reconcile outstanding payments before removing any integration.
 

@@ -2,6 +2,7 @@ const { randomBytes } = require('node:crypto')
 const { ApiError } = require('../profile.cjs')
 const { quote } = require('./catalog.cjs')
 const { openLedger } = require('./ledger.cjs')
+const { controls } = require('./controls.cjs')
 
 const orderId = /^[0-9a-f]{32}$/
 
@@ -15,7 +16,7 @@ function summary(order) {
   return result
 }
 
-function openPayments(db, paymentFarm, providers, live = false) {
+function openPayments(db, paymentFarm, providers, live = false, billing = controls(db, providers, live)) {
   const { orders, checkouts, settle, flag, hasReceipt } = openLedger(db, paymentFarm, live)
 
   async function read(uid, id) {
@@ -40,6 +41,10 @@ function openPayments(db, paymentFarm, providers, live = false) {
 
     const active = checkouts.doc(uid)
     return db.runTransaction(async tx => {
+      // A concurrent rollout edit must invalidate this reservation transaction.
+      if (provider === 'paypal' && !await billing.permits(tx, uid, product)) {
+        throw new ApiError('unavailable_product', 409)
+      }
       const lock = await tx.get(active)
       if (lock.get('holds')?.length) throw new ApiError('payment_review', 409)
       if (lock.get('id')) {
@@ -69,6 +74,11 @@ function openPayments(db, paymentFarm, providers, live = false) {
   async function connect(order) {
     const provider = providers[order.provider]
     if (!provider || provider.paused) return { ...order, status: 'unavailable' }
+    // A previously reserved order without a checkout URL can create a new
+    // provider session during recovery. Respect subsequent policy changes.
+    if (order.provider === 'paypal' && !await db.runTransaction(
+      tx => billing.permits(tx, order.uid, order.product), { readOnly: true },
+    )) return { ...order, status: 'unavailable' }
 
     let session
     try {

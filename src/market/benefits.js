@@ -13,10 +13,7 @@ const clubPanel = (() => {
 
   function forSale(id) {
     if (!online) return true
-    if (checkout?.onHold || !checkout?.methods.length) return false
-    if (id === 'gift') return checkout.sandbox !== false
-    if (id === 'member') return !currentSubscription() && Boolean(checkout.subscriptions?.length)
-    return true
+    return Boolean(farmCheckout.methodsFor(id).length) && (id !== 'member' || !currentSubscription())
   }
 
   function visibleTabs() {

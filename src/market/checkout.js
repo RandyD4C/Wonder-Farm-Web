@@ -11,6 +11,16 @@ const farmCheckout = (() => {
     paypal: sandbox ? 'https://www.sandbox.paypal.com' : 'https://www.paypal.com',
   }
 
+  // An authenticated product map replaces the older store-wide options.
+  // A missing SKU in that map is closed, even if another pack is for sale.
+  function methodsFor(id) {
+    if (!checkout || checkout.onHold || (id === 'gift' && !sandbox)) return []
+    const choices = checkout.products !== undefined
+      ? checkout.products?.[id]
+      : id === 'member' ? checkout.subscriptions : checkout.methods
+    return Array.isArray(choices) ? choices.filter(name => Object.hasOwn(providers, name)) : []
+  }
+
   function productName(id) {
     const pack = gemPacks.find(item => item.id === id)
     if (pack) return num(pack.base + pack.gift) + t(' 钻石', ' gems')
@@ -41,6 +51,15 @@ const farmCheckout = (() => {
     button.onclick = run ? () => navigate(run) : closeModal
     $('body').querySelector('.checkout').append(button)
     return button
+  }
+
+  function helpButton(id, guide = false) {
+    if (typeof purchaseCareUI === 'undefined') return
+    const label = guide ? t('购买保障与退款说明', 'Purchase and refund terms') : t('订单与购买保障', 'Orders and support')
+    const button = action(label, null, true)
+    button.onclick = () => {
+      if (!checkout.busy) purchaseCareUI.open(id, guide)
+    }
   }
 
   function redirect(order) {
@@ -92,8 +111,8 @@ const farmCheckout = (() => {
     if (!checkout || checkout.onHold) return
     if (checkout.result) return receipt(checkout.result)
     const recurring = id === 'member'
-    const methods = recurring ? checkout.subscriptions : checkout.methods
-    if (!methods?.length || (id === 'gift' && !sandbox)) return
+    const methods = methodsFor(id)
+    if (!methods.length) return
 
     const pack = gemPacks.find(item => item.id === id)
     const cost = pack ? pack.price.toFixed(2) : farmClub.offers[id][2]
@@ -117,6 +136,7 @@ const farmCheckout = (() => {
       button.dataset.provider = provider
     }
     confirmRenewal()
+    helpButton(null, true)
   }
 
   function date(at) {
@@ -171,6 +191,7 @@ const farmCheckout = (() => {
     }
     async function check() {
       if (!current() || checkout.busy || !canStore || olderJournal()) return stop()
+      if ($('purchaseCare')?.open) return schedule()
       button.disabled = true
       let result
       try {
@@ -183,7 +204,7 @@ const farmCheckout = (() => {
         button.disabled = false
       }
       if (!current() || checkout.busy || !canStore || olderJournal()) return stop()
-      if (result?.id !== id || !finished.includes(result.status)) return schedule()
+      if ($('purchaseCare')?.open || result?.id !== id || !finished.includes(result.status)) return schedule()
 
       // Reopen the authoritative save and its receipt together. The polling
       // response alone must never change a player's wallet or membership.
@@ -217,16 +238,18 @@ const farmCheckout = (() => {
     const detail = product ? productName(product) + ' · RM ' + (order.sen / 100).toFixed(2) + ' · ' + provider : ''
     const bonus = order.first ? t('赠送金冠小鸡', 'Royal Chick added') : ''
     const terms = order.recurring && status === 'open' ? renewalTerms((order.sen / 100).toFixed(2)) : ''
-    let extra = status === 'review' ? t('订单 ', 'Order ') + id : ''
+    let extra = ''
     if (status === 'declined') {
       extra = t('请回到商城重新下单，在 PayPal 选择其他付款方式。', 'Return to the shop and choose another payment method in PayPal.')
     }
     if (status === 'season_ending') {
       extra = t('本赛季最后 30 分钟无法使用银行卡购买。', 'Card checkout closes 30 minutes before the season ends.')
     }
-    show(messages[status], `<div data-receipt>${detail}</div>${bonus}${terms}<div>${extra}</div>`)
+    const reference = /^[a-f0-9]{32}$/.test(id) ? `<div class="careReference">${t('订单号', 'Order ID')} <code>${id}</code></div>` : ''
+    show(messages[status], `<div data-receipt>${detail}</div>${bonus}${terms}<div>${extra}</div>${reference}`)
     if (finished.includes(status)) {
       checkout.result = null
+      helpButton(id)
       return
     }
 
@@ -252,6 +275,7 @@ const farmCheckout = (() => {
     if (id && status !== 'pending') {
       action(t('取消支付', 'Cancel checkout'), () => location.replace(path + '&cancel=1'), true)
     }
+    helpButton(checkId)
   }
 
   function landing() {
@@ -265,5 +289,5 @@ const farmCheckout = (() => {
     receipt(checkout.result)
   }
 
-  return { open, landing, ledger, date, stopRenewal, waiting }
+  return { open, landing, ledger, date, stopRenewal, waiting, methodsFor, productName }
 })()
