@@ -36,8 +36,6 @@ function fifthMap(root, session, choose) {
     scale = fitScale * zoom
     view.width = Math.max(1, Math.round(w / scale))
     view.height = Math.max(1, Math.round(h / scale))
-    if (canvas.width !== view.width) canvas.width = view.width
-    if (canvas.height !== view.height) canvas.height = view.height
 
     // At 1× the camera is fixed. Zooming opens extra room for panning.
     const limitX = Math.max(0, (width - view.width) / 2)
@@ -186,6 +184,10 @@ function fifthMap(root, session, choose) {
     const { island, me } = session.data
     const { game, members } = island
     camera()
+
+    // Resizing clears the canvas. Apply only the last zoom of this frame.
+    if (canvas.width !== view.width) canvas.width = view.width
+    if (canvas.height !== view.height) canvas.height = view.height
 
     if (!state || Boolean(state.decorating) !== (page === 'decor')) {
       canvas.setAttribute('aria-label', page === 'decor'

@@ -404,7 +404,7 @@ const fifthIsland = (() => {
   function frame(ms) {
     if (panel.hidden) return false
     if (currentGame) currentGame.frame(ms)
-    else if (session?.data?.island && !$('fiWorld').hidden && ms - painted > (reduce ? 110 : 35)) {
+    else if (session?.data?.island && !$('fiWorld').hidden && (!reduce || ms - painted > 110)) {
       map.draw(page, id, ms)
       if (page === 'festival') fifthFestival.paint(content, api, ms)
       painted = ms
