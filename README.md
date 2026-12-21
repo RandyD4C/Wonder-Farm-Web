@@ -13,6 +13,15 @@ The [read-only revenue dashboard](docs/revenue.md) is available separately at `/
 - Compare the weight of your biggest harvest and your album progress with friends. Choose a nickname and an animal portrait in **Ranks** or **Pals**.
 - Defend Cloud Town in turn-based UFO battles. A win earns 450 coins.
 
+## Install on a phone
+
+Open [Wonder Farm](https://wonder-farm.web.app/) in your phone’s browser. Tap **Install** beside **Account** on the title screen, or use the browser menu directly.
+
+- **Android Chrome** — Open **⋮ → Install and create shortcut → Install**.
+- **iPhone Safari** — Choose **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**.
+
+The windmill icon opens the game in its own window. You still need a connection to play with your account. For a separate offline game, use **Account → Download offline copy**.
+
 ## Farm level and skills
 
 Open the level badge at the top left of any map or go to `#manor`. The new farm starts with four plots. Selling or storing the starter Sunflare Giant Melon earns the first skill point. The melon sells for 820 coins. Adopting Milo for automatic watering costs 3,500 coins.

@@ -102,9 +102,10 @@
   margin-top: 10px;
   min-height: 40px;
 }
-#entryAccount {
+#entryAccount,
+#entryInstall {
   width: auto;
-  padding-inline: 12px;
+  padding-inline: clamp(6px, 3vw, 12px);
 }
 #cloudNotice {
   position: fixed;

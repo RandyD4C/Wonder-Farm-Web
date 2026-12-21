@@ -42,13 +42,22 @@ async function readCommand(req, maxBody) {
 
 async function serveGame(req, res, route) {
   const file = route === '/' ? 'index.html' : route.slice(1)
-  const match = /^(?:(?:index|admin)\.html|dist\/(?:account|admin)\.js|src\/art\/battle(?:-portrait)?\.webp|src\/(?:[\w-]+\/)*[\w-]+\.js|styles\/[\w-]+\.css)$/.test(file)
+  const match = /^(?:(?:index|admin)\.html|manifest\.webmanifest|dist\/(?:account|admin)\.js)$/.test(file)
+    || /^src\/art\/(?:battle(?:-portrait)?\.webp|icon-(?:180|192|512|maskable)\.png)$/.test(file)
+    || /^(?:src\/(?:[\w-]+\/)*[\w-]+\.js|styles\/[\w-]+\.css)$/.test(file)
   if (!match || !['GET', 'HEAD'].includes(req.method)) throw new ApiError('not_found', 404)
   const full = path.join(root, file)
   const canonical = await fs.promises.realpath(full).catch(() => null)
   if (canonical !== full) throw new ApiError('not_found', 404)
   const data = await fs.promises.readFile(full)
-  const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp' }
+  const types = {
+    '.html': 'text/html',
+    '.css': 'text/css',
+    '.js': 'text/javascript',
+    '.webp': 'image/webp',
+    '.png': 'image/png',
+    '.webmanifest': 'application/manifest+json',
+  }
   const type = types[path.extname(file)]
   res.writeHead(200, {
     'Content-Type': type.startsWith('text/') ? type + '; charset=utf-8' : type,

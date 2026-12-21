@@ -54,6 +54,7 @@ const journey = (() => {
   <button id="enterFarm" data-nav="play"><i></i>${j.started ? tr('继续游戏', 'Continue') : tr('开始游戏', 'Start game')}</button>
   <div class="titlePair">${quick()}</div><div id="entryInfo"></div></div></div></div>
   <div class="entrySettings">
+   ${window.installGame ? '<button id="entryInstall" data-nav="install">' + tr('安装', 'Install') + '</button>' : ''}
    ${cloudFarm ? '<button id="entryAccount" data-nav="account">' + tr('账号', 'Account') + '</button>' : ''}
    <div class="entryLanguage" role="group" aria-label="语言 / Language"><button data-nav="zh" aria-pressed="${!lang}">中文</button><button data-nav="en" aria-pressed="${lang}">EN</button></div>
    <button id="entrySound" data-nav="sound"></button></div>`
@@ -299,6 +300,7 @@ const journey = (() => {
     let b = event.target.closest('[data-nav]')
     if (!b) return
     const mode = b.dataset.nav
+    if (mode === 'install') return window.installGame()
     if (mode === 'account') return $('save').click()
     if (mode === 'sound') {
       toggleSound().then(sound)

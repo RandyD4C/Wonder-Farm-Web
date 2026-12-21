@@ -82,7 +82,8 @@ async function snapshot() {
   island.hidden = true
   island.className = ''
   island.replaceChildren()
-  for (const el of doc.querySelectorAll('#accountPanel, #cloudNotice, #cloudConflict, iframe, script[src^="http"]')) {
+  const onlineOnly = '#accountPanel, #cloudNotice, #cloudConflict, [data-install], iframe, script[src^="http"]'
+  for (const el of doc.querySelectorAll(onlineOnly)) {
     el.remove()
   }
   doc.querySelector('#save').textContent = ''

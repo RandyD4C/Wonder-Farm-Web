@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#66d7e6" />
+    <link rel="manifest" href="/manifest.webmanifest" data-install />
+    <link rel="icon" type="image/png" sizes="192x192" href="/src/art/icon-192.png" data-install />
+    <link rel="apple-touch-icon" sizes="180x180" href="/src/art/icon-180.png" data-install />
+    <meta name="apple-mobile-web-app-title" content="奇迹庄园" data-install />
     <meta name="referrer" content="strict-origin" />
     <title>奇迹庄园 · 云海小镇</title>
     <!-- Keep the first paint independent of the game's styles and scripts. -->
@@ -316,6 +320,7 @@
       { "key": "windbell-town-v4", "embedded": null }
     </script>
 
+    <script defer src="src/welcome/install.js" data-install></script>
     <script defer src="dist/account.js" id="accountBoot"></script>
     <template id="gameScripts">
     <script defer src="src/core/initial.js"></script>

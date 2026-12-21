@@ -16,10 +16,15 @@ function prepareWeb(directory) {
   const files = [
     'index.html',
     'admin.html',
+    'manifest.webmanifest',
     'dist/account.js',
     'dist/admin.js',
     'src/art/battle.webp',
     'src/art/battle-portrait.webp',
+    'src/art/icon-180.png',
+    'src/art/icon-192.png',
+    'src/art/icon-512.png',
+    'src/art/icon-maskable.png',
     ...fs.globSync(['src/**/*.js', 'styles/*.css']),
   ]
 
