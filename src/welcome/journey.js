@@ -314,7 +314,7 @@ const journey = (() => {
     }
     if (mode === 'play') return play()
     // Completed starter quests remain on the title screen and in Daily gifts.
-    if (mode === 'quests' && !home() && j.claims.grad) return contractBoard(s.land === 64 ? 4 : s.isle)
+    if (mode === 'quests' && !home() && j.claims.grad) return contractBoard(s.land === 64 ? tourRoute() : s.isle)
     panel(mode)
   }
   function route() {

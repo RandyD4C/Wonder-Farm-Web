@@ -69,9 +69,18 @@ function checkProgress(progress, farm, rules) {
   const designs = progress.garden?.unlocked ?? []
   check(Array.isArray(designs) && designs.every(id => typeof id === 'string'))
   check(isDeepStrictEqual(designs.toSorted(), (farm.garden?.unlocked ?? []).toSorted()))
+  // Positions are cosmetic. The design on each tile must still be earned.
+  if (progress.garden?.layouts) {
+    const studio = rules.createGarden({ ...farm, garden: { unlocked: designs } }, () => [])
+    const { layouts } = progress.garden
+    check(Array.isArray(layouts) && layouts.every(rows =>
+      Array.isArray(rows) && rows.every(row => studio.unlocked(row?.id))))
+  }
 
   check(isDeepStrictEqual(progress.port?.store ?? [], farm.port.store))
   check(isDeepStrictEqual(progress.port?.contracts ?? [0, 0, 0, 0, 0], farm.port.contracts))
+  check(isDeepStrictEqual(progress.port?.contractDay ?? null, farm.port.contractDay ?? null))
+  check((progress.port?.collectorTrips ?? 0) === (farm.port.collectorTrips ?? 0))
   if (progress.port) check(progress.port.serial === farm.port.serial)
   match(progress.port, farm.port, ['jobs', 'stamps', 'owned', 'pot', 'harvests'])
   match(progress.barn, farm.barn, ['feed', 'pens', 'counts', 'fair'])

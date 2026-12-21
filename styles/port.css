@@ -432,3 +432,71 @@
 #contracts li { list-style: none; margin-top: 6px }
 #contracts li b { display: block }
 #contracts .row button { padding: 5px 0; color: var(--teal); font-weight: bold }
+#contracts .contractDaily {
+  display: block;
+  margin-top: 6px;
+  color: #835433;
+  text-align: center;
+  line-height: 1.4;
+}
+#contracts #tourShelf {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  color: var(--teal);
+}
+#contracts .tourItem canvas {
+  width: 48px;
+}
+#shipments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#contracts #shipments button {
+  padding: 6px 2px;
+  font-size: 13px;
+  border: 2px solid #d9ae60;
+  border-radius: 9px;
+  background: #fffae6;
+  line-height: 1.3;
+}
+#contracts #shipments b {
+  display: block;
+  font-size: 15px;
+}
+#contracts #shipments span { display: block }
+#contracts #shipments [aria-pressed=true] {
+  color: #145649;
+  background: #c6f7e6;
+  border-color: var(--teal);
+  box-shadow: inset 0 -3px #78cabb;
+}
+#contracts .packedGoods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 10px;
+}
+#body #contracts .packedGoods .item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 4px;
+  line-height: 1.2;
+  padding: 4px 0;
+  font-size: 13px;
+}
+#contracts .packedGoods canvas {
+  width: 28px;
+  grid-row: 1/3;
+}
+#contracts .packedGoods span { align-self: end }
+#contracts .packedGoods b { align-self: start }
+@media (max-width: 359px) {
+  #contracts #shipments b, #contracts .packedGoods ~ #shipContract { font-size: 14px }
+  #contracts .packedGoods canvas { width: 24px }
+}

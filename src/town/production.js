@@ -47,10 +47,11 @@ function tGoSource(n) {
 }
 function tOpenWorks(msg = '') {
   let builds = tTiles.filter((i) => recipesTown[T.grid[i]?.k])
+  const scroll = $('workStatus') ? $('modal').scrollTop : 0
   tDialog(
     '生产工坊',
-    (msg ? '<p id="mtNote">' + msg + '</p>' : '') +
-      '<p class="tiny">生产完成后点击入库。工厂离线时也会继续运作。</p>' +
+    '<p id="workStatus" role="status" class="tiny' + (msg ? ' success' : '') + '">' +
+      (msg || '生产完成后点击入库。工厂离线时也会继续运作。') + '</p>' +
       builds
         .map((i) => {
           let r = tPlan(i),
@@ -71,14 +72,14 @@ function tOpenWorks(msg = '') {
             townKinds[r.k][0] +
             ' · ' +
             tName(r.out) +
-            '</b><br><small>' +
+            '</b><small>' +
             info +
             '</small></div><button class="secondary" onclick="' +
             (lack ? 'tGoSource(' + r.input + ')' : 'tDo(' + i + ')') +
             '" ' +
             (r.run && !done ? 'disabled' : '') +
             '>' +
-            (r.run ? (done ? '入库' : '等待') : lack ? '找原料' : r.k === 'wheat' ? '播种' : '生产') +
+            (r.run ? (done ? '入库' : '等待') : lack ? labelOf('找原料', 'Find') : r.k === 'wheat' ? '播种' : '生产') +
             '</button></div></div>'
           )
         })
@@ -86,6 +87,7 @@ function tOpenWorks(msg = '') {
       (builds.length ? '' : '请先建造一座工厂。') +
       '<button class="mainbtn" onclick="tTakeReady()">全部成品入库</button>',
   )
+  $('modal').scrollTop = scroll
 }
 function tDo(i) {
   let msg = tWork(i)

@@ -1,4 +1,17 @@
-// One garden per island. Buying a design once unlocks unlimited copies everywhere.
+const tourDesigns = [
+  { id: 'chimes', marks: 3, spot: [144, 232], zh: '风铃门', en: 'Bell arch' },
+  { id: 'cart', marks: 12, spot: [208, 264], zh: '蜜橙小车', en: 'Citrus cart' },
+  { id: 'fox', marks: 24, spot: [272, 264], zh: '霜雪灵狐', en: 'Frost fox' },
+  { id: 'moonship', marks: 36, spot: [336, 232], zh: '月牙飞船', en: 'Moonship' },
+]
+// Older saves already have a count of tours. Each one after #4 is worth
+// one mark, with two extra marks for taking the collector's route.
+function tourMarks(port) {
+  const tours = Math.max(0, (port?.contracts?.[4] ?? 0) - 4)
+  return Math.min(tourDesigns.at(-1).marks, tours + 2 * (port?.collectorTrips ?? 0))
+}
+
+// One garden per island. All unlocked designs allow unlimited copies everywhere.
 function createGarden(save, fieldsIn, plotPoint) {
   const items = [
     { id: 'path', cost: 0, zh: '石板路', en: 'Stone path' },
@@ -13,6 +26,7 @@ function createGarden(save, fieldsIn, plotPoint) {
     { id: 'mill', cost: 160, zh: '风车屋', en: 'Windmill' },
     { id: 'gazebo', cost: 350, zh: '花园亭', en: 'Gazebo' },
     { id: 'statue', cost: 520, zh: '招财猫', en: 'Lucky cat' },
+    ...tourDesigns,
     { id: 'castle', cost: 0, level: 50, zh: '星冠城堡', en: 'Star Castle' },
   ]
   const catalog = new Map(items.map(item => [item.id, item]))
@@ -21,12 +35,13 @@ function createGarden(save, fieldsIn, plotPoint) {
   const designs = items.filter(item => item.cost && bought.includes(item.id)).map(item => item.id)
   function unlocked(id) {
     const item = catalog.get(id)
+    if (item?.marks) return tourMarks(save.port) >= item.marks
     if (item?.level) return Number.isInteger(save.manor?.level) && save.manor.level >= item.level
     return item?.cost === 0 || designs.includes(id)
   }
   function unlock(id) {
     const item = catalog.get(id)
-    if (!item || item.level || unlocked(id) || !Number.isSafeInteger(save.cash) || save.cash < item.cost) return false
+    if (!item?.cost || unlocked(id) || !Number.isSafeInteger(save.cash) || save.cash < item.cost) return false
     globalThis.farmCloud?.record('garden', id)
     save.cash -= item.cost
     designs.push(id)

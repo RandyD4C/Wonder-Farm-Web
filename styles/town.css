@@ -284,9 +284,28 @@ body.inTown .dock:not(.townPart) {
   display: flex;
   align-items: center;
   gap: 10px;
+  line-height: 1.3;
 }
 #body .townJob .lineItem > div {
   flex: 1;
+}
+/* Keep actions in place as one factory supplies the next. */
+#body .townJob .lineItem button {
+  flex: 0 0 72px;
+  padding-inline: 4px;
+}
+#body .townJob .lineItem small {
+  display: block;
+  min-height: 2.6em;
+}
+#body #workStatus {
+  min-height: calc(1.5em + 6px);
+  line-height: 1.5;
+}
+#body #workStatus.success { color: var(--teal); font-weight: bold }
+@media (max-width: 389px) {
+  #body #workStatus { min-height: calc(3em + 6px) }
+  #body .lineItem .storePic { width: 36px }
 }
 #body .townFood {
   width: 36px;

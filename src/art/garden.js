@@ -407,6 +407,155 @@ const drawGardenItem = (() => {
         }
         break
       }
+      case 'chimes': {
+        oval(0, 1, 19, 5, shadow)
+        for (const x of [-12, 12]) {
+          box(x-3,-30,6,32,ink)
+          box(x-2,-29,4,29,berry)
+          box(x-2,-27,3,26,scarlet)
+          box(x-2,-27,1,26,coral)
+          box(x-3,-8,6,2,gold)
+          flowerbed(x,-1,4)
+        }
+        box(-16,-27,33,4,ink)
+        box(-15,-26,31,2,sand)
+        for (let x=-18;x<=18;x++) {
+          const y = round(-33-2*(x/18)**4)
+          box(x,y,1,6,ink)
+          box(x,y+1,1,3,pine)
+          box(x,y+1,1,1,x%4 ? '#56c6a5' : foam)
+          box(x,y+4,1,1,gold)
+        }
+        for (const i of [-1,0,1]) {
+          const x = i*6+round(sin(a+i)*1.5), y = i ? -19 : -15
+          line(i*6,-23,x,y,ink)
+          line(x,y,x+sin(a)*2,y+8,berry,2)
+          box(x,y+5,2,4,back ? sky : scarlet)
+          oval(x,y,3,3,bark)
+          oval(x,y,2,2,gold)
+          box(x-1,y-2,1,3,lemon)
+          box(x-3,y+1,7,2,ink)
+          box(x-2,y+1,5,1,sand)
+          box(x,y+3,1,1,gold)
+          glow(x,y,7)
+        }
+        star(-2,-31,2)
+        break
+      }
+      case 'cart': {
+        oval(0,1,20,5,shadow)
+        for (const x of [-12,11]) {
+          box(x,-26,3,27,ink)
+          box(x+1,-26,1,25,sand)
+        }
+        line(9,-7,20,-10,bark,3)
+        box(-15,-13,31,11,ink)
+        box(-14,-12,29,8,wood)
+        for (let y=-12;y<-3;y+=4) box(-14,y,29,1,sand)
+        for (let i=-2;i<=2;i++) {
+          const x=i*5
+          oval(x,-13,3,3,bark)
+          oval(x,-14,3,2,i%2 ? '#ff9724' : gold)
+          box(x-1,-15,2,1,lemon)
+          line(x,-16,x+2,-17,leaf,2)
+        }
+        for (let x=-16;x<16;x++) {
+          const y = round(-28-5*(1-abs(x)/16))
+          const stripe = floor((x+16)/4)%2
+          box(x,y,1,-21-y,ink)
+          box(x,y+1,1,-24-y,stripe ? gold : cream)
+          box(x,-24,1,2,stripe ? '#de6323' : sand)
+        }
+        for (let i=-14;i<16;i+=4) oval(i,-22,2,2,i%8===2 || i%8===-6 ? '#e76824' : cream)
+        for (const x of [-9,9]) {
+          oval(x,-3,5,5,ink)
+          oval(x,-3,4,4,sand)
+          oval(x,-3,3,3,bark)
+          box(x-3,-3,7,1,wood)
+          box(x,-6,1,7,wood)
+          oval(x,-3,1,1,lemon)
+        }
+        bush(back ? -6 : 6,-30,5)
+        star(10,-16,sin(a)>0?1:0)
+        break
+      }
+      case 'fox': {
+        const ice = '#97dcff', shade = '#657aca'
+        oval(0,1,17,5,shadow)
+        oval(0,-2,15,5,navy)
+        oval(0,-3,14,4,sky)
+        oval(0,-4,13,3,foam)
+        // A curled blue tail and a white winter coat.
+        const tip = -17+round(sin(a))
+        oval(8,-11,8,9,navy)
+        oval(9,-12,6,8,shade)
+        oval(11,tip,5,6,ice)
+        oval(13,tip-3,3,4,snow)
+        oval(-2,-11,9,9,navy)
+        oval(-2,-11,8,8,ice)
+        oval(-4,-11,5,7,snow)
+        for (const x of [-7,0]) oval(x,-5,3,1,snow)
+        box(-10,-16,16,4,berry)
+        box(-10,-16,16,2,scarlet)
+        box(2,-15,3,7,gold)
+        for (const d of [-1,1]) {
+          for (let j=0;j<10;j++) {
+            const x = -3+d*9, w = floor(j*.5)
+            box(x-w,-34+j,w*2+1,1,navy)
+            if (w) box(x-w+1,-34+j,w*2-1,1,j<5 ? ice : coral)
+          }
+        }
+        oval(-3,-22,12,8,navy)
+        oval(-3,-22,11,7,ice)
+        oval(-4,-23,9,6,snow)
+        if (!back) {
+          for (const x of [-9,0]) {
+            box(x,-23,2,phase>.9?1:3,navy)
+            box(x-1,-20,3,1,coral)
+          }
+          box(-5,-20,3,2,ink)
+          star(-4,-26,2)
+        }
+        glow(8,-10,11)
+        star(14,-27+sin(a)*2,1)
+        star(-16,-14,cos(a)>0?2:1)
+        break
+      }
+      case 'moonship': {
+        const y = round(sin(a)*1.5)
+        oval(0,1,16,4,shadow)
+        g.save()
+        g.translate(0,y)
+        // The pennant and sail sit inside a floating crescent hull.
+        box(-3,-38,3,26,ink)
+        box(-2,-38,1,26,sand)
+        for (let i=0;i<10;i++) box(-1+i,-38+round(cos(a+i*.3)),1,5-floor(i/2),scarlet)
+        for (let j=0;j<18;j++) {
+          const w = 2+round(12*sin(j*.1))
+          box(0,-32+j,w,1,navy)
+          if (w>2) box(1,-32+j,w-2,1,back ? lake : '#8b75ef')
+          if (w>4) box(w-4,-32+j,2,1,sky)
+        }
+        star(5,-21,2)
+        for (let i=-18;i<=18;i++) {
+          const h = 1-(i/18)**2, y = -19+round(7*h)
+          const depth = 2+round(7*Math.sqrt(h))
+          box(i,y,1,depth,ink)
+          if (depth>2) box(i,y+1,1,depth-2,'#d47538')
+          if (depth>4) box(i,y+1,1,depth-4,gold)
+          box(i,y+1,1,1,lemon)
+        }
+        for (let i=-1;i<=1;i++) {
+          oval(i*7,-8-i*i*2,2,2,navy)
+          oval(i*7,-8-i*i*2,1,1,foam)
+        }
+        star(-18,-19,2)
+        star(-11,-27,cos(a)>0?2:1)
+        star(15,-31,1)
+        glow(0,-10,18)
+        g.restore()
+        break
+      }
       case 'castle': {
         const plum = '#402650', slate = '#8272ac', stone = '#c3b6da'
         const tile = '#5541b0', iris = '#826afa', jade = '#50d6f7'
@@ -569,7 +718,8 @@ const drawGardenItem = (() => {
   }
 
   // Lazy sprite strips. Repeated items share the same frames on the map and in the catalog.
-  const frames = { lamp: 12, fountain: 16, pond: 24, cherry: 24, mill: 20, gazebo: 1, statue: 10, castle: 16 }
+  const frames = { lamp: 12, fountain: 16, pond: 24, cherry: 24, mill: 20, gazebo: 1, statue: 10, castle: 16,
+    chimes: 20, cart: 12, fox: 20, moonship: 24 }
   return function drawGardenItem(g, id, x, y, t = 0, night = false, turn = 0) {
     const count = frames[id] || 1
     const frame = floor(abs(t) * (id === 'mill' ? 14 : 8)) % count

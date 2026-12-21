@@ -23,7 +23,6 @@ function play(input = { cash: 160, isle: 0 }) {
 test('legacy saves get eight free designs and one purchase unlocks unlimited copies across islands', () => {
   const { game, save } = play({ cash: 160, isle: 0, pet: true })
   assert.equal(game.items.filter(item => game.unlocked(item.id)).length, 8)
-  assert.equal(game.items.length, 13)
   const mill = { id: 'mill', tile: 1, turn: 2 }
   assert.equal(game.edit(null, mill), false)
   for (const id of ['path', 'constructor', 'gazebo']) assert.equal(game.unlock(id), false)
@@ -43,6 +42,28 @@ test('legacy saves get eight free designs and one purchase unlocks unlimited cop
   assert.equal(restored.game.unlocked('mill'), true)
   assert.equal(restored.game.layout(0).length, 2)
   assert.equal(restored.game.canRedo(), false)
+})
+
+test('tour designs cannot be bought or smuggled in a layout and can be placed on every island once earned', () => {
+  const bell = { id: 'chimes', tile: 1, turn: 0 }
+  const { game, save } = play({
+    cash: 99999, isle: 0, port: { contracts: [0, 0, 0, 0, 4] },
+    garden: { unlocked: ['chimes'], layouts: [[bell]] },
+  })
+  assert.equal(game.layout().length, 0)
+  assert.equal(game.unlock('chimes'), false)
+  assert.equal(game.edit(null, bell), false)
+  save.port.contracts[4]++
+  save.port.collectorTrips = 1
+  assert.ok(game.edit(null, bell))
+  assert.ok(!game.edit(null, { ...bell, id: 'cart', tile: 2 }))
+  save.isle = 3
+  assert.ok(game.edit(null, bell))
+  const restored = play(save)
+  assert.deepEqual(copy(restored.game.layout(0)), [bell])
+  assert.deepEqual(copy(restored.game.layout(3)), [bell])
+  assert.equal(restored.save.cash, 99999)
+  assert.deepEqual(copy(restored.save.garden.unlocked), [])
 })
 
 test('Star Castle unlocks at manor level 50 without purchases and survives reloading and moving', () => {

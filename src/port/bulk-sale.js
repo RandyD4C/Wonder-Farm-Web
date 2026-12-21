@@ -5,8 +5,9 @@ function bulkSale() {
     ...recipes.map(([, a, b], i) => [exchangeName({ n: i + 6 }, english), [a, b]]),
     ...Object.values(recipesTown).filter(([input]) => input !== null)
       .map(([input, out]) => [exchangeName({ n: out }, english), [input]]),
-    ...[0, 1, 2, 3, 4].filter(contracts.available).map(r =>
-      [contractName(r) + t('合约', ' contract'), contracts.offer(r).need]),
+    ...[0, 1, 2, 3, 4, 5].filter(contracts.available).map(r =>
+      [r >= 4 && contracts.available(5) ? contractName(4) + ' · ' + shipmentName(r)
+        : contractName(r) + t('合约', ' contract'), contracts.offer(r).need]),
   ]
   const chosen = new Set(stock.filter(storage.ordinary).map(q => q.id))
   const keep = new Set()

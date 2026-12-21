@@ -105,9 +105,9 @@ Open **Contracts** on the island map or **Island contracts** in **Sky Port → O
 
 Use the button beside a missing item to visit the farm, Kitchen or Town. Entering the Kitchen from a contract sets aside the fruit needed for that delivery. Check the remaining ingredients before cooking. Storing the finished batch takes you back to the contract. Opening the Kitchen directly uses the least expensive matching ingredients.
 
-A local delivery pays the value of the goods plus 150 coins and 2 stamps for a pair of crops, or 300 coins and 3 stamps when a product is also required. Each grants 40 farm XP. At **64 plots**, Grand Tours ask for one crop from each island plus two prepared products. Each pays the goods' value plus 500 coins, 5 stamps and 120 farm XP. All contracts also earn 25 season XP. Trade and Lantern Lights increase the coin bonus, and level 15 adds one stamp per delivery.
+Every contract pays the full sale value of the goods plus a bonus. The first four deliveries on **each island** every farm day earn an extra payment. A pair of crops earns 350 extra coins in total (150 on repeats) and 2 stamps. Two crops and a prepared product earn 1,500 extra coins (300 on repeats) and 3 stamps. Each delivery grants 40 farm XP. A new day refreshes the bonus and leaves unfinished orders in place.
 
-The first four tours grant permanent upgrades in the order below. Further tours keep rotating and paying out.
+At **64 plots**, a Grand Tour asks for one crop from each island and two prepared products. A tour adds 3,500 coins, 5 stamps and 120 farm XP. The first four tours grant permanent upgrades in the order below. These bonuses have no daily limit. All contracts earn 25 season XP. The Trade skill scales the base coin bonus (150, 300 or 500), Lantern Lights add 80 coins, and level 15 adds one stamp per delivery.
 
 | Island | When the bonus applies | Starting bonus | After its tour |
 | --- | --- | --- | --- |
@@ -115,6 +115,12 @@ The first four tours grant permanent upgrades in the order below. Further tours 
 | Citrus | Beside a different crop, sharing an edge | 50% faster growth | 75% faster |
 | Frost | Watered crops | +20 percentage points to mutation chance | +30 points |
 | Starlight | Night, including time away | 100% faster growth | 150% faster |
+
+### Tour collection
+
+After the fourth tour, choose between two shipments. **Trade** keeps the 3,500-coin bonus and earns one mark. **Collector** asks for four prepared products alongside the four crops, adds 1,250 coins and earns three marks. Both pay full resale, stamps and XP. You can switch freely until you deliver. Finishing either shipment replaces both offers. Storage can reserve ingredients for either one.
+
+Open the collection above the shipment choices to preview each design. Earn the **Bell arch** at 3 marks, **Citrus cart** at 12, **Frost fox** at 24 and **Moonship** at 36. Marks accumulate automatically, including one for every tour beyond four on an older save. Choose **Place** or visit **Decor → Tours** to put free copies on any island. Once the set is complete, Trade shipments keep rotating.
 
 ## Plant mutations
 

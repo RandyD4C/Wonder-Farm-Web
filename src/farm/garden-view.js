@@ -1,7 +1,7 @@
 // The designer uses the farm's live canvas. Its zoom never alters the player's farm camera.
 function gardenView(garden, state) {
   const { tiles, layout } = garden
-  const tall = ['mill','cherry','gazebo','lamp','statue','fountain','castle']
+  const tall = ['mill','cherry','gazebo','lamp','statue','fountain','castle', ...tourDesigns.map(item=>item.id)]
   const room = $('gardenRoom')
   let zoom = 1, cx = 232, cy = 175, scale = 1, ox = 0, oy = 0, lastIcons = -1000
   let grid = [], visible = null, sorted = [], active = null
