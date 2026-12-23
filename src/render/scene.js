@@ -77,11 +77,16 @@ function baseRender(ms) {
   if (manor.level() === 100 && manor.state.aurora) auroraBloom(t)
   portDeco(c, t, night, P.show)
   drawPort(t, night)
+  projectArt.paint(c, s.isle, t, night)
+  kiteArt.fly(c, t)
   if (regionCount(s.isle) === 36) koiFlag(c, t, s.isle)
   if (printing) c.drawImage($('balloon'), 401, 4, 65, 86)
   const editing = !printing && $('gardenRoom').open
   for (let i of ix) field(i, t, night, editing)
   const decorate = gardenStudio.painter(t, night, editing)
+  // Keep fruit visible through a tall foreground gate during play. The
+  // garden editor and postcards keep the player's original depth order.
+  if (!editing && !printing) decorate(Infinity)
   for (let i of ix) {
     let p = s.plots[i]
     if (p) {

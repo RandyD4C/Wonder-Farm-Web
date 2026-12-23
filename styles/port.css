@@ -408,6 +408,7 @@
 #contracts #shipContract {
   margin-top: 5px;
   font-size: 16px;
+  scroll-margin-block: 10px;
 }
 #contracts #shipContract:disabled {
   background: #edd9af;
@@ -428,10 +429,34 @@
   line-height: 1.5;
 }
 #contracts summary { cursor: pointer }
+#contracts #passOptions summary {
+  color: var(--teal);
+  font-weight: bold;
+  padding: 6px 0;
+}
+#contracts #passOptions p { margin: 5px 0 0 }
 #contracts ol { padding: 0; line-height: 1.4 }
 #contracts li { list-style: none; margin-top: 6px }
 #contracts li b { display: block }
 #contracts .row button { padding: 5px 0; color: var(--teal); font-weight: bold }
+#contracts #projectDoor { min-height: 40px }
+#contracts .projectItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 0;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.35;
+  border-top: 1px dashed #cea667;
+}
+#contracts .projectItem span { flex: 1 }
+#contracts .projectItem small { display: block; font-size: 13px; margin-top: 3px }
+#contracts .projectItem > b { color: var(--teal) }
+#contracts .projectItem canvas { width: 54px }
+#contracts #fundProject:disabled { background: #edd9af; color: #715338; box-shadow: none }
+#contracts #useProject, #contracts #visitProject { min-height: 44px }
 #contracts .contractDaily {
   display: block;
   margin-top: 6px;
@@ -451,7 +476,16 @@
 }
 #contracts .tourItem canvas {
   width: 48px;
+  height: auto;
 }
+#contracts .festivalGates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 12px 0;
+}
+#contracts .festivalGates button { font-size: 13px; padding: 4px 0; font-weight: bold }
+#contracts .festivalGates canvas { display: block; width: min(90%, 86px); margin: 0 auto 5px; image-rendering: pixelated }
+#contracts .festivalGates span { display: block; color: var(--teal); margin-top: 3px }
 #shipments {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -497,6 +531,7 @@
 #contracts .packedGoods span { align-self: end }
 #contracts .packedGoods b { align-self: start }
 @media (max-width: 359px) {
+  #contracts #tourShelf { font-size: 13px; gap: 4px }
   #contracts #shipments b, #contracts .packedGoods ~ #shipContract { font-size: 14px }
   #contracts .packedGoods canvas { width: 24px }
 }

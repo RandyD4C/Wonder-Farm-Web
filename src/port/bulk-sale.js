@@ -5,12 +5,20 @@ function bulkSale() {
     ...recipes.map(([, a, b], i) => [exchangeName({ n: i + 6 }, english), [a, b]]),
     ...Object.values(recipesTown).filter(([input]) => input !== null)
       .map(([input, out]) => [exchangeName({ n: out }, english), [input]]),
-    ...[0, 1, 2, 3, 4, 5].filter(contracts.available).map(r =>
-      [r >= 4 && contracts.available(5) ? contractName(4) + ' · ' + shipmentName(r)
-        : contractName(r) + t('合约', ' contract'), contracts.offer(r).need]),
+    ...[0, 1, 2, 3, 4, 5, festivalRoute, craftRoute].filter(contracts.available).map(r => {
+      let title = contractName(r) + t('合约', ' contract')
+      if (r >= festivalRoute && contracts.available(craftRoute)) title = shipmentName(r) + ' · ' + menuName(r)
+      else if (r === 5 || (r === 4 && islandProjects.open())) title = contractName(4) + ' · ' + shipmentName(r)
+      return [title, contracts.offer(r).need]
+    }),
   ]
   const chosen = new Set(stock.filter(storage.ordinary).map(q => q.id))
   const keep = new Set()
+  const dish = plannedDish()
+  if (dish) {
+    batches.unshift([t('主厨特调', "Chef's special"), dish])
+    keep.add(0)
+  }
   const perPage = 8, pages = Math.ceil(stock.length / perPage)
   const count = n => t(n + ' 件', n + (n === 1 ? ' item' : ' items'))
   const price = amount => num(amount) + t(' 金币', ' coins')

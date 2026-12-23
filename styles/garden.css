@@ -94,7 +94,7 @@ body:is(.atSea,.inTown,.ranchMode) #gardenDoor { display:none }
 #gardenActions button,#gardenTabs button { flex:auto; padding-inline:5px; white-space:nowrap }
 #gardenActions button { min-height:44px }
 #gardenActions .go { flex-grow:2; font-size:16px }
-#gardenTabs button { flex:1; font-size:13px; min-width:0; padding-inline:2px }
+#gardenTabs button { flex:auto; font-size:13px; min-width:0; padding-inline:2px }
 #gardenItems {
   display:grid; min-height:0; grid-template-columns:repeat(4,minmax(0,1fr));
   gap:10px 6px; overflow:auto; padding:3px 1px 6px;
@@ -175,7 +175,8 @@ body:is(.atSea,.inTown,.ranchMode) #gardenDoor { display:none }
   #gardenPrompt strong { font-size:15px }
   #gardenPrompt span { font-size:11px }
   .gdTools { padding:6px 8px }
-  #gardenTabs button { font-size:12px }
+  #gardenTabs { gap:3px }
+  #gardenTabs button { font-size:clamp(11px,3.3vw,12px); padding-inline:0 }
   #gardenRoom #gardenItems .award { gap:7px }
   #gardenItems .award b { font-size:12px }
   .gdScale { padding-bottom:6px }

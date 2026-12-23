@@ -4,6 +4,7 @@ function barnFX(i, kind) {
 // The three meters store hundredths. A skill reset only changes future gains.
 const ranchRank = () => typeof manor === 'undefined' ? 0 : manor.rank('ranch')
 const ranchCredit = n => Number.isInteger(n) && n >= 0 && n < 100 ? n : 0
+const ranchSeconds = type => seconds[type] - 4 * (P.projects?.[2] ?? 0)
 function barnYield(i) {
   const base = barn.pens[i].treat ? 2 : 1
   const credit = ranchCredit(barn.yieldCredit?.[animalType(i)]) + base * ranchRank()
@@ -19,7 +20,7 @@ function barnFeed(i) {
   barn.feed -= type + 1 - Math.floor(credit / 100)
   barn.feedCredit = credit % 100
   a.start = globalThis.farmCloud?.now() ?? Date.now()
-  a.end = a.start + seconds[type] * 1000
+  a.end = a.start + ranchSeconds(type) * 1000
   a.pet = false
   a.treat = false
   barnFX(i, 'hay')
@@ -96,10 +97,11 @@ function tend(i, expected, second = false) {
     globalThis.farmCloud?.record('pet', i)
     a.pet = true
     a.bond = Math.min(a.bond + 1, 20)
-    a.end -= seconds[type] * 250
+    const boost = (a.end - a.start) / 4
+    a.end -= boost
     barnFX(i, 'heart')
     chime([659, 880])
-    note(petNames[i] + '很开心！本轮缩短 ' + seconds[type] / 4 + ' 秒。')
+    note(petNames[i] + '很开心！本轮缩短 ' + boost / 1000 + ' 秒。')
   } else {
     const { count, amount, bonus } = barnTake(i, second)
     const item = labelOf(goods[type],type ? 'Milk' : 'Egg') + ' ×' + count
@@ -109,4 +111,5 @@ function tend(i, expected, second = false) {
   }
   bookState.revision++
   refresh()
+  if (mode === 'ready' && !second) ingredientStored(10 + type)
 }

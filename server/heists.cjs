@@ -34,7 +34,7 @@ function replay(state, now, place, level, attempts, loot) {
   const frames = run.records.reduce((total, bird) => total + bird.frames.length, run.frames.length)
   check(now - state.lastWin + 1000 >= frames * 1000 / game.hz)
   const stars = heistStars[place]
-  const earned = loot.grant(state.farm, place, level > heist[place])
+  const earned = loot.grant(state.farm, place, level > heist[place], level)
   check(earned || run.stars > (stars[level] || 0))
   heist[place] = Math.max(heist[place], level)
   stars[level] = Math.max(stars[level] || 0, run.stars)

@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 const source = [
   'core/initial', 'core/state', 'core/save', 'islands/progression', 'farm/mutations', 'core/adventures', 'core/manor',
-  'farm/growth', 'farm/fields', 'farm/controls', 'farm/actions', 'port/orders', 'farm/setup', 'town/deliveries',
+  'farm/growth', 'farm/fields', 'farm/controls', 'farm/actions', 'port/orders', 'port/shows', 'farm/setup', 'town/deliveries',
 ].map(file => readFileSync(join(__dirname, '../src', file + '.js'), 'utf8')).join('\n')
 const game = new vm.Script(source + `
   const barn = s.barn ??= { feed: 8, counts: [0,0] }

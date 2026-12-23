@@ -18,6 +18,27 @@ function goods(state, rules, time) {
     contract(route, turn, ids) {
       check(rules.contracts.deliver(route, turn, ids))
     },
+    project(region, stage, price) {
+      check(rules.islandProjects.build(region, stage, price))
+    },
+    refill(price) {
+      check(rules.islandProjects.restock(price))
+    },
+    pickOrder(host) {
+      check(rules.islandShows.pickOrder(host))
+    },
+    cancelPicking() {
+      check(rules.islandShows.cancelPicking())
+    },
+    sponsor(turn, price) {
+      check(rules.islandShows.sponsor(turn, price))
+    },
+    serve(ticket, ids, style, route) {
+      check(rules.islandShows.serve(ticket, ids, style, route))
+    },
+    flyKite(region, id) {
+      check(rules.islandShows.flyKite(region, id))
+    },
     order(i) {
       index(i, 5)
       const deal = rules.acceptOrder(i)
@@ -43,6 +64,10 @@ function goods(state, rules, time) {
       P.stamps -= price
       if (i) s.charge = 5
       else s.bag[5]++
+    },
+    quickCook(i, route, ids, price) {
+      index(i, rules.recipes.length)
+      check(rules.instantBatch(i, route, ids, price))
     },
     brew(i, route) {
       index(i, rules.recipes.length)

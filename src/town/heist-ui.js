@@ -295,7 +295,7 @@ const heistUI = (() => {
   }
 
   function closeButton() {
-    return `<button id="heistClose" data-heist="close" aria-label="${t('返回小镇', 'Back to Town')}">×</button>`
+    return `<button id="heistClose" data-heist="close" aria-label="${t('关闭', 'Close')}">×</button>`
   }
   function leaveRun() {
     heistMusic.pause()
@@ -345,6 +345,9 @@ const heistUI = (() => {
     h = saved?.h || game.start(level, place)
     tap = saved?.tap
     until = 0
+    if (!saved && adventureLoot.levelClaimed(place, level)) {
+      message(t('本关今日交付券已领。试试其他关卡。', 'Pass already earned here today. Try another level.'))
+    }
     paused = !saved && !best[place] && level === 1 ? 'intro' : false
     replay = null
     box.innerHTML = `<header id="heistHud">
@@ -444,5 +447,5 @@ const heistUI = (() => {
   box.onclose = clearInput
   window.addEventListener('blur', clearInput)
   document.addEventListener('visibilitychange', clearInput)
-  return { frame }
+  return { frame, picker }
 })()

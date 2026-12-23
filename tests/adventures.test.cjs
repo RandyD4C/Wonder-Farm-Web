@@ -58,10 +58,28 @@ test('a claimed adventure reward needs the matching verified win', () => {
   assert.throws(() => verify(state, { progress, profile }, start), /unverified/)
 })
 
-test('a Sling clear requires all nine real launches and deliveries, not a submitted score', () => {
-  const initial = baseline(null, null, start)
-  const state = structuredClone(initial)
-  const { slingGame: sling, manor, adventureLoot } = game(state)
+test('a memorized Heist pays one pass per level per day, without losing normal rematch supplies', () => {
+  const state = baseline(null, null, start, -480)
+  const s = state.farm
+  s.land = 64
+  s.zones.fill(true)
+  const loot = game(state).adventureLoot
+  loot.grant(s, 'bakery', true, 1)
+  assert.ok(loot.usePass())
+  const seeds = s.bag[2]
+  const restored = game(state).adventureLoot
+  restored.grant(s, 'bakery', false, 1)
+  assert.equal(s.bag[2], seeds+1)
+  assert.ok(!restored.usePass(), 'repeating the easy stage cannot replace another product')
+  restored.grant(s, 'bakery', true, 2)
+  restored.grant(s, 'ranch', true, 1)
+  assert.equal(restored.passes().left, 2)
+  state.last += 120000
+  restored.grant(s, 'bakery', false, 1)
+  assert.equal(restored.passes().left, 1)
+})
+
+function slingWin(sling) {
   const run = sling.seeded(52)
   for (let i = 0; i < 9; i++) {
     if (run.phase === 'choose') sling.choose(run, run.choices[0])
@@ -74,6 +92,14 @@ test('a Sling clear requires all nine real launches and deliveries, not a submit
     sling.bank(run)
   }
   assert.ok(run.delivered >= 3)
+  return run
+}
+
+test('a Sling clear requires all nine real launches and deliveries, not a submitted score', () => {
+  const initial = baseline(null, null, start)
+  const state = structuredClone(initial)
+  const { slingGame, manor, adventureLoot } = game(state)
+  const run = slingWin(slingGame)
   adventureLoot.grant(state.farm, 'sling')
   manor.sync()
   const profile = { name: 'Mochi', avatar: 3, best: null, album: [0, 0, 0, 0] }
@@ -86,4 +112,36 @@ test('a Sling clear requires all nine real launches and deliveries, not a submit
   assert.throws(() => send(Array(9).fill([64, -12])), /unverified/)
   assert.throws(() => send([[112,-130,0], ...run.flights.slice(1)]), /unverified/)
   send(run.flights)
+})
+
+test('a cloud shipment can spend a Sling pass only after the qualifying run has been verified', () => {
+  const initial = baseline(null, null, start)
+  const { farm } = initial
+  farm.land = 64
+  farm.zones.fill(true)
+  farm.port.contracts[4] = 16
+  farm.port.collectorTrips = 12
+  farm.port.festivalSteps = 1
+  for (const [n, region] of [[3, 0], [4, 2], [6, null]]) {
+    farm.port.store.push({ n, region, id: farm.port.serial++, v: 100 })
+  }
+  const when = start + 90000
+  const copy = structuredClone(initial)
+  copy.last = when
+  const { slingGame, adventureLoot, contracts, manor } = game(copy)
+  const run = slingWin(slingGame)
+  adventureLoot.grant(copy.farm, 'sling')
+  manor.sync()
+  const ids = [1, 2, 3, null] // No bread in storage.
+  assert.ok(contracts.deliver(6, 1, ids))
+  manor.sync()
+  const play = [when, 'sling', run.seed, run.powers, run.flights]
+  const ship = [when, 'contract', 6, 1, ids]
+  const profile = { name: 'Mochi', avatar: 3, best: null, album: [0, 0, 0, 0] }
+  const send = actions => verify(structuredClone(initial), { profile, progress: copy.farm, actions }, when)
+  assert.throws(() => send([ship]), /unverified/)
+  assert.throws(() => send([ship, play]), /unverified/)
+  send([play, ship])
+  copy.farm.adventures.spent = 0
+  assert.throws(() => send([play, ship]), /unverified/)
 })

@@ -16,14 +16,17 @@ function heistLevelMap(root, place, focus, keys, play) {
       if (!Number.isSafeInteger(n)) return ''
       const cleared = n <= best[place], locked = n > end
       const stars = cleared ? bestStars(place, n) : 0
+      const claimed = cleared && adventureLoot.levelClaimed(place, n)
       const rating = stars ? t('，最高 ' + stars + ' 星', ', best ' + stars + ' out of 3 stars') : ''
       const label = cleared ? t('重玩第 ' + n + ' 关', 'Replay level ' + n) + rating
         : locked ? t('第 ' + n + ' 关未解锁', 'Level ' + n + ', locked') : t('第 ' + n + ' 关', 'Level ' + n)
       const digits = String(n).length
-      return `<button data-level="${n}" aria-label="${label}" class="${digits > 3 ? 'wide' : ''}"
+      const pass = claimed ? t('，今日交付券已领', ', delivery pass earned today') : ''
+      return `<button data-level="${n}" aria-label="${label + pass}" class="${digits > 3 ? 'wide' : ''}"
         style="left:${x / 480 * 100}%;top:${y / 320 * 100}%;--digits:${digits}"
         ${locked ? 'disabled' : cleared ? '' : 'aria-current="step"'}>
         <span>${n}</span>${stars ? heistView.stars(stars) : ''}
+        ${claimed ? `<small class="passClaimed">${t('交付券', 'Pass')} ✓</small>` : ''}
         ${!locked && !cleared ? '<canvas width="32" height="40" aria-hidden="true"></canvas>' : ''}</button>`
     }).join('')
     root.innerHTML = `<div id="heistRoute"><canvas width="480" height="320" aria-hidden="true"></canvas>${nodes}</div>

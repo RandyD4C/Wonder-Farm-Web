@@ -114,6 +114,14 @@ Open **Contracts** on the island map or **Island contracts** in **Sky Port → O
 
 Use the button beside a missing item to visit the farm, Kitchen or Town. Entering the Kitchen from a contract sets aside the fruit needed for that delivery. Check the remaining ingredients before cooking. Storing the finished batch takes you back to the contract. Opening the Kitchen directly uses the least expensive matching ingredients.
 
+**Quick** spends 80 coins to store a regular batch immediately. It asks before using special ingredients. **Cook** is free and leaves you a chance to hit perfect heat for a 20% bonus. Both options need an empty pot.
+
+### Harvest challenges and the chef
+
+Choose **Sky Port → Orders → Harvest challenge** for an optional three-crop picking order. Plant ahead in any order. Sell or store the named crops in sequence to earn two stamps. Sweeping works in the order you touch the plots. Other harvests leave your progress intact. Tap the fruit on the tracker to go straight to its plot. Tap the count to see the list, plant ahead or end a free challenge.
+
+Open **Kitchen → Chef's special**. Pick two different fruits, then Chill (−1), Mix (0) or Glaze (+1) to hit the requested sweetness. A serving pays both fruits' resale value plus 100 coins. Tap a missing fruit to grow it, then choose **Store** on its plot to return to the dish. A chef order opened from a contract also respects its set-aside fruit. Your farm remembers the dish you are planning. **Bulk sell** reserves its available ingredients unless you uncheck the dish under **Reserve for this sale**.
+
 Every contract pays the full sale value of the goods plus a bonus. The first four deliveries on **each island** every farm day earn an extra payment. A pair of crops earns 350 extra coins in total (150 on repeats) and 2 stamps. Two crops and a prepared product earn 1,500 extra coins (300 on repeats) and 3 stamps. Each delivery grants 40 farm XP. A new day refreshes the bonus and leaves unfinished orders in place.
 
 At **64 plots**, a Grand Tour asks for one crop from each island and two prepared products. A tour adds 3,500 coins, 5 stamps and 120 farm XP. The first four tours grant permanent upgrades in the order below. These bonuses have no daily limit. All contracts earn 25 season XP. The Trade skill scales the base coin bonus (150, 300 or 500), Lantern Lights add 80 coins, and level 15 adds one stamp per delivery.
@@ -129,7 +137,30 @@ At **64 plots**, a Grand Tour asks for one crop from each island and two prepare
 
 After the fourth tour, choose between two shipments. **Trade** keeps the 3,500-coin bonus and earns one mark. **Collector** asks for four prepared products alongside the four crops, adds 1,250 coins and earns three marks. Both pay full resale, stamps and XP. You can switch freely until you deliver. Finishing either shipment replaces both offers. Storage can reserve ingredients for either one.
 
-Open the collection above the shipment choices to preview each design. Earn the **Bell arch** at 3 marks, **Citrus cart** at 12, **Frost fox** at 24 and **Moonship** at 36. Marks accumulate automatically, including one for every tour beyond four on an older save. Choose **Place** or visit **Decor → Tours** to put free copies on any island. Once the set is complete, Trade shipments keep rotating.
+Open the collection above the shipment choices to preview each design. Earn the **Bell arch** at 3 marks, **Citrus cart** at 12, **Frost fox** at 24 and **Moonship** at 36. Marks accumulate automatically, including one for every tour beyond four on an older save. Choose **Place** or visit **Decor → Tours** to put free copies on any island.
+
+### Island projects
+
+After four Grand Tours, open **Tasks → Projects**. Each building appears on its home island and benefits the entire farm. You pay for each stage separately. Tap the building to upgrade it or open its tool. Faster production applies to new batches.
+
+| Island and project | Stage 1 | Stage 2 | Benefit at each stage |
+| --- | ---: | ---: | --- |
+| Windbell · Seed House | 8,000 | 24,000 | Buy all five standard seeds up to 2 or 6 each at current prices |
+| Citrus · Jam Works | 14,000 | 42,000 | Cut Kitchen times by 25% or 50% |
+| Frost · Feed Silo | 20,000 | 60,000 | Shorten egg and milk production by 4 or 8 seconds |
+| Starlight · Clock Tower | 28,000 | 84,000 | Shorten Flour, Bread and Cheese production by 3 or 6 seconds |
+
+### Island festivals
+
+Once you earn Moonship, **Festival** replaces Collector. Deliver **Harvest**, **Market** and **Feast** for each host, starting with Windbell. Each delivery earns 100 farm XP, stamps, resale and a bonus. Take Trade orders at any time without losing your festival progress.
+
+Each host awards a permanent lantern. Place it on any island under **Decor → Lights**. A second festival upgrades every copy to twin lights and a third turns them into gilded gates. Once you have all four lanterns, each Market and Feast offers a choice. **Orchard** uses more crops and earns one extra stamp. **Craft** uses more prepared goods and adds 800 coins to the bonus. Either menu completes the step. After all 12 stars, festivals are replayable for ordinary delivery rewards.
+
+### Kite shows
+
+After all four gilded gates, open **Tasks → Kite show**. Preview the picking order and try a dish before paying. Windbell costs 18,000 coins, Citrus 26,000, Frost 34,000 and Starlight 42,000. Sponsorship lasts until you finish, even across saves. Free picking challenges are still available between shows.
+
+Complete the harvest and serve the dish in either order. Storing the first and last requested crops always gives you a possible pairing. Returning hosts invite guest islands, so check the two origins on the chef's menu. The cooking style determines the ribbons. After eight designs it also chooses a second kite to fly alongside the first. Tap a flying kite or open **Kites** to move, replace or take down a design. Your collection is permanent.
 
 ## Plant mutations
 
@@ -203,6 +234,10 @@ Each new solo clear grants **60 farm XP and one hybrid seed**. The first **three
 | Guard | First successful real defense | Two timber |
 | Ocean | Each island treasure and the first 240 m dive | One grape seed |
 | Sky Port Sling | Finish nine launches with at least three fruit delivered | One peach seed |
+
+At **64 plots**, earn up to **three delivery passes per farm day** by winning a Bakery or Ranch Heist (once per level each day), repelling a real raid or finishing nine Sling launches with at least three fruit delivered. The pass and rematch limits are separate.
+
+On a Grand Tour or festival delivery, **Use pass & deliver** can cover one missing Kitchen or Town product once everything else is packed. You earn the full bonus and the resale value of the goods you supplied. You can always make the product yourself and keep the pass. Unused passes expire at farm midnight.
 
 ## Sky Port Sling
 

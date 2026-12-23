@@ -28,7 +28,7 @@ const heistProgress = (() => {
       return false
     }
     if (run) {
-      run.farmReward = adventureLoot.grant(s, run.place, higher.length > 0)
+      run.farmReward = adventureLoot.grant(s, run.place, higher.length > 0, run.map.level)
       if (!run.farmReward && !award) return false
     }
     if (run && globalThis.farmCloud) {

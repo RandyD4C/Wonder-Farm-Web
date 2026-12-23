@@ -1,3 +1,5 @@
+const quickFee = 80
+
 function kitchenInputs(j, route) {
   const [, a, b] = recipes[j]
   if (route == null) return findGoods([a, b])
@@ -39,7 +41,8 @@ function factory(route = null) {
   }
   return (grazing ? [3, 0, 1, 2] : [0, 1, 2, 3])
     .map((j) => {
-      let [name, a, b, sec] = recipes[j]
+      const [name, a, b] = recipes[j]
+      const sec = islandProjects.cookSeconds(j)
       const items = kitchenInputs(j, route)
       if (!items) return ''
       const yes = items.every(Boolean)
@@ -52,24 +55,63 @@ function factory(route = null) {
         sec +
         ' 秒</span></div>' +
         inventoryLine([a, b], items) +
-        '<div class="row"><small>' +
+        '<small>' +
         (yes ? '成品估值 ' + num(jamPrice(items)) + ' 金币' :
           labelOf('原料总价 +50%，最多加 ' + maxCookingBonus, 'Ingredients +50% (max +' + maxCookingBonus + ')')) +
-        '</small>' +
+        '</small><div class="row">' +
         (yes
-          ? '<button class="secondary" onclick="brew(' + j + ',' + route + ')">开始熬制</button>'
-          : '<button class="note-btn" onclick="seek(' + (items[0] ? b : a) + ')">找原料 ›</button>') +
+          ? `<button class="secondary" onclick="brew(${j},${route})">开始熬制</button>
+             <button class="note-btn quickCook" data-intl-ignore ${s.cash < quickFee ? 'disabled' : ''}
+               onclick="quickCook(${j},${route},[${items.map(q => q.id)}])">${labelOf('快煮 · ' + quickFee + ' 金币', 'Quick · ' + quickFee + ' coins')}</button>`
+          : `<button class="note-btn" onclick="findIngredient(${items[0] ? b : a},${j},${route})">找原料 ›</button>`) +
         '</div></div>'
       )
     })
     .join('')
 }
 const jamPrice = (qs) => jarCoins(qs[0].v + qs[1].v)
+// A quick jar is the same standard product as a finished unattended pot.
+// Recheck the displayed inputs so a later harvest can't silently replace them.
+function instantBatch(j, route, ids, price) {
+  if (P.pot || price !== quickFee || s.cash < price || !Array.isArray(ids) || ids.length !== 2) return false
+  const items = kitchenInputs(j, route)
+  if (!items || items.some((q, i) => !q || q.id !== ids[i])) return false
+  useGoods(items)
+  s.cash -= price
+  P.store.push({ id: P.serial++, name: recipes[j][0], n: j + 6, v: jamPrice(items) })
+  return true
+}
+function quickCook(j, route, ids) {
+  const t = labelOf, items = kitchenInputs(j, route)
+  const changed = () => port(1, t('原料或库存有变化，请核对。', 'Stock changed. Check your ingredients.'), route)
+  if (!items?.every((q, i) => q && q.id === ids[i])) return changed()
+  function finish() {
+    if (staleBook || olderJournal() || !instantBatch(j, route, ids, quickFee)) return changed()
+    globalThis.farmCloud?.record('quickCook', j, route, ids, quickFee)
+    bookState.revision++
+    chime([523, 784])
+    refresh()
+    const name = exchangeName({ n: j + 6 }, bookState.language === 'en')
+    const msg = t(name + '已入库', name + ' stored') + ' · −' + quickFee + t(' 金币', ' coins')
+    if (route != null) return contractBoard(route, msg)
+    port(1, msg)
+  }
+  if (items.every(storage.ordinary)) return finish()
+  modal(t('使用特殊原料？', 'Use special ingredients?'),
+    '<div data-intl-ignore>' + items.map(q => `<div class="item">${goodPic(q)}
+      <b>${exchangeName(exchangeGood(q), bookState.language === 'en')}</b> ${num(q.v)}</div>`).join('') +
+    `<div class="row"><button id="keepFruit">${t('取消', 'Cancel')}</button>
+      <button class="secondary" id="confirmQuick">${t('快煮 · ', 'Quick cook · ') + quickFee + t(' 金币', ' coins')}</button></div></div>`)
+  drawGoods($('body'))
+  $('keepFruit').onclick = () => port(1, '', route)
+  $('confirmQuick').onclick = finish
+}
 function startBatch(j, route, start) {
   if (P.pot) return false
   const items = kitchenInputs(j, route)
   if (!items?.every(Boolean)) return false
-  const [name,,,sec] = recipes[j]
+  const [name] = recipes[j]
+  const sec = islandProjects.cookSeconds(j)
   P.pot = { id: P.serial++, name, n: j + 6, v: jamPrice(items), start, end: start + sec * 1000, tried: false }
   if (route != null) P.pot.route = route
   useGoods(items)

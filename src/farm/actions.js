@@ -76,6 +76,7 @@ function harvestBatch(ready, store, protectedCount = 0) {
   // Settle growth beside mixed crops before a neighbour disappears.
   advance(gameTime())
   const before = s.cash
+  const challenge = islandShows.progress()
   let complete = false, mutations = 0, combos = 0, rewards = 0, extras = 0
   for (const i of ready) {
     const result = harvestField(i, store)
@@ -99,6 +100,7 @@ function harvestBatch(ready, store, protectedCount = 0) {
     (combos ? t(' · 新组合 ', ' · New combos ') + combos : '') +
     (rewards ? t(' · 杂交种子 +', ' · Hybrid seeds +') + rewards : '') +
     (complete ? t(' · 本岛图鉴集齐！', ' · Island album complete!') : ''))
+  harvestReward(challenge)
 }
 function seedNeeds(missing) {
   const names = [...new Set(missing)].map(n => fruitLabel(s.isle, n) + ' ×' + missing.filter(id => id === n).length)
@@ -156,6 +158,7 @@ function action(store = false, aim = null, materials = null) {
       chime([523, 659])
     }
   } else if (was) {
+    const challenge = islandShows.progress()
     const { fresh, charging, complete, mutation, extra } = harvestField(selected, store)
     let message = store
       ? '已入库 · ' + nameOf(p) + '，点击热气球查看订单。'
@@ -178,8 +181,10 @@ function action(store = false, aim = null, materials = null) {
     if (extra) message += labelOf(' · 增产 1 份已入库', ' · 1 extra fruit stored')
     note(message, complete ? 4300 : mutation?.comboFresh ? 3900 : 2550)
     chime(p.kind > 1 || mutation?.comboFresh ? [523, 659, 784, 988, 1046] : [523, 659, 784])
+    harvestReward(challenge)
   }
   refresh()
+  if (was && store) ingredientStored(p.n, p.region ?? 0)
 }
 $('action').onclick = () => action()
 $('water').onclick = () => {

@@ -32,7 +32,7 @@ let tab = -1,
   readyPort = false,
   friendVisit = 0
 const works = () => P.pot && gameTime() >= P.pot.end
-const stampTotal = () => P.jobs.concat(P.contracts ?? []).reduce((a, b) => a + b, 0)
+const stampTotal = () => P.jobs.concat(P.contracts ?? []).reduce((a, b) => a + b, P.festivalSteps ?? 0)
 const travel = () => (P.owned[0] ? 1.15 : 1) * (1 + manor.rank('plant') * .02)
 function stash(p) {
   P.store.push({
@@ -98,6 +98,7 @@ function findGoods(ids, used = new Set()) {
     for (let a of P.store)
       if (
         !used.has(a.id) &&
+        (need.id == null || a.id === need.id) &&
         (need.region == null || (a.region ?? 0) === need.region) &&
         (n === -1 ? a.n < 6 : n === -2 ? a.n >= 6 && a.n < 9 : a.n === n) &&
         (!q || a.v < q.v)
@@ -216,8 +217,9 @@ const storage = {
     return (q.n >= 10 && q.n <= 12) || (q.n < 5 && q.k === 0 && q.mutation == null && q.mods?.length === 0)
   },
   quote(chosen, ingredients = []) {
-    // Reserve regional fruit before interchangeable kitchen ingredients.
-    const need = [...ingredients].sort((a, b) => Number(b.region != null) - Number(a.region != null))
+    // Secure hand-picked items first, then regional fruit, then substitutes.
+    const priority = q => q.id != null ? 2 : q.region != null ? 1 : 0
+    const need = [...ingredients].sort((a, b) => priority(b) - priority(a))
     const reserved = new Set()
     // If a product isn't ready, work back through its recipe (bread → flour → wheat).
     for (const ingredient of need) {

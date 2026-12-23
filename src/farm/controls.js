@@ -52,6 +52,18 @@ function stockUp(button, count) {
 }
 $('buySeed').onclick = () => stockUp($('buySeed'), 1)
 $('buyStock').onclick = () => stockUp($('buyStock'), seedShortfall(seed, farmSweep.active('replant')))
+$('buyMix').onclick = () => {
+  const price = +$('buyMix').dataset.fee
+  if (staleBook || olderJournal() || !islandProjects.restock(price)) {
+    refresh()
+    return note(labelOf('库存或价格有变化，请核对。', 'Check the new stock and price.'))
+  }
+  globalThis.farmCloud?.record('refill', price)
+  bookState.revision++
+  refresh()
+  chime([523, 659, 784])
+  note(labelOf('已补足五种普通种子。', 'All five standard seeds restocked.'))
+}
 function seedBadge(i) {
   if (farmSweep.active('replant')) {
     const missing = seedShortfall(i, true)
@@ -191,10 +203,19 @@ function ui() {
     refill.disabled = total > s.cash
     refill.textContent = labelOf('买入 ' + count + ' 粒 · ' + num(total) + ' 金币', 'Buy ' + count + ' · ' + num(total) + ' coins')
   }
+  const mix = $('buyMix'), quote = P.projects?.[0] && islandProjects.refill()
+  mix.hidden = !quote
+  if (quote) {
+    mix.dataset.fee = quote.total
+    mix.disabled = quote.total > s.cash
+    mix.textContent = labelOf('五种补至 ' + quote.target + ' 粒', 'Refill to ' + quote.target + ' each') +
+      ' · ' + num(quote.total) + labelOf(' 金币', ' coins')
+  }
   $('restock').textContent =
     '半价余 ' + (3 - s.bought) + ' 粒 · ' + (90 - (Math.floor((t - s.start) / 1000) % 90)) + ' 秒刷新'
   $('fields').textContent = '田块 ' + fieldsIn().length + '/16 ›'
   refreshIsland()
+  updatePickGuide()
   portBadge()
   $('keep').hidden = !ready
   $('mutate').hidden = !plantMutations.eligible(p)
@@ -248,7 +269,7 @@ function ui() {
     desc =
       (p.wet ? '已浇水' : '生长中') +
       ' · 约 ' +
-      Math.ceil(((1 - p.g) * crops[n][2]) / growthRate(p, w, bonus)) +
+      growSecondsLeft(p, w, bonus) +
       ' 秒成熟 · ' + (plantMutations.valid(p.infusion) ? '变异已锁定' : '自然变异 ' + plantMutations.chance(p) + '%')
     if (bonus) desc += labelOf(' · 岛屿加速 +', ' · Island growth +') + bonus + '%'
     a.textContent = p.wet ? '等待成熟' : '浇水加速'
@@ -274,6 +295,9 @@ function ui() {
       ghIcon(d, 'spade')
     }
   }
+}
+function growSecondsLeft(p, weather, bonus) {
+  return Math.ceil(((1 - p.g) * crops[p.n][2]) / growthRate(p, weather, bonus))
 }
 function refresh() {
   buttons()

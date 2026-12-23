@@ -93,7 +93,46 @@ function build(i) {
   closeModal()
   note(charms[i][0] + (P.show[i] ? '已放上岛屿！' : '已收起，效果仍生效。'))
 }
+// One active ingredient trip. Ordinary recipes accept fruit from any
+// island. A chef's choice is tied to the island the player tapped.
+let kitchenTrip
+function findIngredient(n, recipe, route, region = null) {
+  kitchenTrip = { n, recipe, route, region }
+  if (n >= 10) {
+    ranchLink(n)
+    sceneDetails.select()
+    return
+  }
+  if (region == null) {
+    const [plot] = fruitPlots({ n })
+    region = plot == null ? s.isle : isleOf(plot)
+  }
+  closeModal()
+  const later = laterPick(n, region)
+  const hint = later ? labelOf('第' + later.step + '步采摘。先采摘', 'Step ' + later.step + '. Pick ') +
+    fruitLabel(later.next.region, later.next.n) + labelOf('，否则要重新种植。', ' first or replant this one.') :
+    labelOf('入库后返回工坊。', 'Store this fruit to return to the Kitchen.')
+  visitFruit({ n, region }, 0, hint)
+}
+function ingredientStored(n, region) {
+  const trip = kitchenTrip
+  if (!trip || trip.n !== n || (trip.region != null && trip.region !== region)) return
+  kitchenTrip = null
+  if ($('modal').open) return
+  const { recipe, route } = trip
+  if (recipe == null) {
+    if (bookState.dish?.ticket === islandShows.special().ticket) chefOrder(false, route)
+    return
+  }
+  if (route != null) {
+    if (!kitchenInputs(recipe, route)) return contractBoard(route)
+    return findContractGood({ n: recipe + 6 }, route)
+  }
+  port(1)
+  $('recipe' + (recipe + 6))?.scrollIntoView({ block: 'center' })
+}
 function port(i = 0, msg = '', route = null) {
+  kitchenTrip = null
   if (i !== tab) portPage = 0
   tab = i
   let copy = [
@@ -125,6 +164,8 @@ function port(i = 0, msg = '', route = null) {
       '</p>' +
       (i === 0 ? '<button id="contractDoor" class="secondary" onclick="contractBoard()" data-intl-ignore>' +
         labelOf('岛屿合约', 'Island contracts') + (contracts.offer(s.isle).ready ? ' ✓' : '') + ' ›</button>' : '') +
+      (i === 0 ? showDoor() : '') +
+      (i === 1 ? chefDoor(route ?? P.pot?.route) : '') +
       (i === 2 ? '<div id="storageActions" data-intl-ignore>' +
         (P.store.length ? '<button class="secondary" onclick="bulkSale()">' + labelOf('批量出售', 'Bulk sell') + '</button>' : '') +
         '<button id="warehouseMarket" class="secondary">' + labelOf('玩家集市 ›', 'Player market ›') + '</button></div>' : '') +

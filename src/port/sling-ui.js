@@ -48,7 +48,7 @@ const slingUI = (() => {
       <div id="slingPowers"></div>
       <span id="slingScore" aria-label="${t('得分', 'Score')}"></span>
       <button id="slingHelp" aria-label="${t('玩法', 'How to play')}">?</button>
-      <button id="slingExit" aria-label="${t('返回云港商行', 'Back to Sky Port')}">×</button>
+      <button id="slingExit" aria-label="${t('关闭', 'Close')}">×</button>
     </header>
     <div id="slingStage">
       <canvas id="slingField" width="480" height="320" tabindex="0" aria-describedby="slingHint"
@@ -90,7 +90,7 @@ const slingUI = (() => {
         <p>${t('向右上方拖动瞄准，松开起飞。滑过水果即可收集，越重的水果下坠越快。', 'Drag up and right, then release. Fly through fruit to collect it. Heavier cargo pulls you down.')}</p>
         <p>${t('利用气流和蘑菇弹起。飞到果篮上方，点击投下最重的水果。带着剩余水果降落在果篮里，得分翻倍！', 'Ride updrafts and bounce off mushrooms. Tap above a basket to drop your heaviest fruit. Land the rest in a basket for double points!')}</p>
         <p>${t('草莓 100 分 · 西瓜 150 分 · 南瓜 200 分', 'Berry 100 · Melon 150 · Pumpkin 200')}</p>
-        <p>${t('完成三条航线并送达至少 3 颗水果，获得庄园奖励。', 'Deliver 3 fruit across the full run for a farm reward.')}</p>
+        <p>${t('飞满 9 次并送达至少 3 颗水果，获得庄园奖励。', 'Finish all 9 launches with 3 or more fruit delivered for a farm reward.')}</p>
         <button data-do="back">${t('继续', 'Continue')}</button>`
     }
     if (run.phase === 'choose') {
@@ -137,7 +137,9 @@ const slingUI = (() => {
     }
     canvas.classList.toggle('aiming', aiming)
     if (aiming) {
-      $('slingHint').textContent = t('拖动瞄准，松开起飞。', 'Drag to aim. Release to fly.')
+      $('slingHint').textContent = run.delivered >= 3 && $('passSling') ?
+        t('已达标，飞满 9 次可得交付券。', 'Target met. Finish 9 launches for a pass.') :
+        t('拖动瞄准，松开起飞。', 'Drag to aim. Release to fly.')
       $('slingAction').textContent = t('起飞', 'Launch')
       $('slingAction').disabled = false
     } else cargo()
@@ -302,5 +304,5 @@ const slingUI = (() => {
     last = 0
     cancelDrag()
   })
-  return { entry, drawEntry, frame }
+  return { entry, drawEntry, frame, open }
 })()

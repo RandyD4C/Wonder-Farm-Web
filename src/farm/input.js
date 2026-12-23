@@ -29,6 +29,10 @@ function farmTap(e) {
   if (sailing) return oceanGame.move(x, y)
   if (grazing) return ranchClick(x, y)
   if (i === undefined) {
+    if (kiteArt.hit(x, y)) return kiteGallery()
+    if (islandProjects.level(s.isle) && projectArt.hit(x,y)) {
+      return islandProjects.level(s.isle) === 2 ? useProject(s.isle) : projectBoard(s.isle)
+    }
     if (sceneDetails.card()) return sceneDetails.close()
     if (s.pet && abs(x - 120) < 34 && abs(y - 213) < 24) {
       chime([784, 1046])

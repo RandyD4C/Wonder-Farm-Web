@@ -173,6 +173,19 @@ body:has(#heist[open]) { overflow: hidden }
   translate: -50% 0;
   pointer-events: none;
 }
+#heistRoute .passClaimed {
+  position: absolute;
+  bottom: 93%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 2px 4px;
+  border-radius: 5px;
+  background: #175f50;
+  color: #fff;
+  white-space: nowrap;
+  font-size: clamp(10px, 2.4cqw, 14px);
+  pointer-events: none;
+}
 #heistRoute button:where(:not([aria-current], :has(.heistStars)))::after {
   content: '✓';
   position: absolute;
@@ -410,10 +423,12 @@ body:has(#heist[open]) { overflow: hidden }
 }
 #heistSheet article h3 { margin: .7cqw auto .4cqw }
 #heistSheet article p { font-weight: 500 }
-/* Let the result grow with wrapped text while the board is no longer playable. */
-@media (orientation: portrait) {
-  #heist[open]:has(#heistSheet article) { grid-template-rows: auto auto auto }
+/* Fit the final frame into the space left by the complete result and actions. */
+@media (orientation: portrait), (min-height: 541px) {
+  #heist[open]:has(#heistSheet article) { grid-template-rows: auto minmax(0, 1fr) auto }
   #heistSheet:has(article) { contain: inline-size }
+  #heist:has(#heistSheet article) #heistRoom { height: 100%; max-width: 100%; justify-self: center }
+  #heist:has(#heistSheet article) #heistField { width: auto; height: 100%; max-width: 100% }
 }
 #heist #heistFilm {
   flex-direction: column;

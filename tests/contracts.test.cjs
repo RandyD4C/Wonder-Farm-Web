@@ -260,3 +260,166 @@ test('cooking for the Grand Tour leaves its specific fruit available for the del
   assert.equal(farm.port.store.length, 0)
   assert.equal(farm.port.stamps, 5)
 })
+
+test('a three-shipment festival survives trading, rotates host and awards a permanent island lantern', () => {
+  const farm = port(64)
+  const { farm: s, state, rules, ship } = farm
+  const board = rules.contracts
+  s.port.contracts[4] = 39
+  assert.equal(board.offer(6), null)
+  assert.throws(() => ship(6, 0, []), /unverified/)
+  ship(4, 39, fill(farm, 4))
+  rules.manor.sync()
+  const xp = s.manor.xp
+  const garden = rules.createGarden(s, () => [])
+  assert.ok(!garden.unlocked('bellLight'))
+  const first = board.offer(6)
+  assert.ok(first.need.every(q => q.n < 6))
+  assert.ok(first.need.filter(q => q.region === 0).length >= 2)
+  const shipment = fill(farm, 6)
+  ship(6, 0, shipment)
+  assert.throws(() => ship(6, 0, shipment), /unverified/)
+  const second = board.offer(6)
+  assert.ok(second.need.some(q => q.n >= 6 && q.n <= 9))
+  ship(4, 40, fill(farm, 4))
+  assert.deepEqual(game(structuredClone(state)).contracts.offer(6).need, second.need)
+  ship(6, 1, fill(farm, 6))
+  assert.ok(!garden.unlocked('bellLight'))
+  const finale = board.offer(6)
+  assert.equal(new Set(finale.need.filter(q => q.n < 6).map(q => q.region)).size, 4)
+  assert.ok(finale.need.some(q => q.n === 14 || q.n === 15))
+  const ids = fill(farm, 6)
+  const previous = structuredClone(state)
+  ship(6, 2, ids)
+  rules.manor.sync()
+  assert.equal(s.manor.xp, xp + 120 + 3 * 100)
+  assert.equal(s.port.contracts[4], 41)
+  assert.equal(board.marks(), 36)
+  assert.ok(garden.unlocked('bellLight'))
+  assert.ok(!garden.unlocked('sunLight'))
+  assert.ok(board.offer(6).need.filter(q => q.region === 1).length >= 2)
+  const progress = { ...s, garden: { unlocked: [], layouts: [[{ id:'bellLight', tile:1, turn:0 }], [], [], []] } }
+  verify(previous, { profile, progress, actions: [[now, 'contract', 6, 2, ids]] }, now)
+  const fake = structuredClone(progress)
+  fake.port.festivalSteps += 3
+  assert.throws(() => verify(previous, { profile, progress: fake }, now), /unverified/)
+  const locked = structuredClone(progress)
+  locked.garden.layouts[0][0].id = 'sunLight'
+  assert.throws(() => verify(previous, { profile, progress: locked }, now), /unverified/)
+})
+
+test('festival orders can always be farmed, and the next visit to an island asks for a different harvest', () => {
+  const farm = port(64)
+  const { rules, ship } = farm
+  farm.farm.port.contracts[4] = 40
+  const rounds = []
+  for (let turn = 0; turn < 36; turn++) {
+    const { need } = rules.contracts.offer(6)
+    const set = new Set(need.map(q => q.region + '/' + q.n))
+    assert.equal(set.size, need.length)
+    if (turn >= 12) assert.notDeepEqual(need, rounds[turn-12])
+    rounds.push(need)
+    ship(6, turn, fill(farm, 6))
+  }
+  assert.equal(rules.contracts.offer(6).turn, 36)
+  assert.ok(!farm.farm.adventures)
+})
+
+test('returning hosts let a grower and a cook take turns without double claiming one festival stage', () => {
+  const farm = port(64)
+  const { state, rules, ship } = farm
+  const { contracts } = rules, { port: ledger } = state.farm
+  ledger.contracts[4] = 40
+  ledger.festivalSteps = 11
+  rules.manor.sync()
+  assert.equal(contracts.offer(7), null)
+  ship(6, 11, fill(farm, 6))
+  assert.equal(contracts.offer(7), null)
+  ship(6, 12, fill(farm, 6))
+  const market = contracts.offer(6), workshop = contracts.offer(7)
+  assert.ok(workshop)
+  assert.ok(market.need.every(q => q.n < 10))
+  assert.ok(workshop.need.some(q => q.n >= 14))
+  assert.ok(market.stamps > workshop.stamps)
+  assert.ok(market.bonus < workshop.bonus)
+  const ids = fill(farm, 6)
+  assert.throws(() => ship(7, 13, ids), /unverified/)
+  ship(6, 13, ids)
+  assert.throws(() => ship(7, 13, ids), /unverified/)
+  const feast = contracts.offer(7)
+  assert.equal(feast.event.host, 0)
+  assert.equal(feast.event.stage, 2)
+  assert.ok(feast.need.filter(q => q.n >= 6).length > contracts.offer(6).need.filter(q => q.n >= 6).length)
+  const batch = fill(farm, 7), previous = structuredClone(state)
+  ship(7, 14, batch)
+  rules.manor.sync()
+  verify(previous, { profile, progress: state.farm, actions: [[now, 'contract', 7, 14, batch]] }, now)
+  assert.equal(previous.farm.port.festivalSteps, 15)
+  assert.equal(contracts.offer(7), null)
+  assert.equal(contracts.offer(6).event.host, 1)
+  assert.equal(ledger.store.length, 0)
+})
+
+test('one pass covers only one missing crafted product, with no resale for the absent item', () => {
+  const farm = port(64)
+  const { rules, add, ship, state } = farm
+  const s = state.farm, board = rules.contracts
+  s.port.contracts[4] = 4
+  const order = board.offer(5)
+  const pack = q => add(q.n, q.region, 225)
+  const ids = order.need.map((q, i, list) => i === list.length - 1 ? null : pack(q))
+  rules.adventureLoot.grant(s, 'fair', true)
+  assert.throws(() => ship(5, 4, ids), /unverified/)
+  rules.adventureLoot.grant(s, 'sling')
+  const before = s.cash
+  assert.throws(() => ship(5, 4, [null, ...ids.slice(1)]), /unverified/)
+  assert.throws(() => ship(5, 4, [...ids.slice(0, -1), 999]), /unverified/)
+  ship(5, 4, ids)
+  assert.equal(s.cash, before + 225*(ids.length-1) + order.bonus)
+  assert.equal(s.port.store.length, 0)
+  assert.equal(board.marks(), 3)
+  const more = board.offer(5).need.map((q,i,a) => i === a.length-1 ? null : pack(q))
+  assert.throws(() => ship(5, 5, more), /unverified/)
+  rules.adventureLoot.grant(s, 'bakery', true, 1)
+  more[more.length-1] = pack(board.offer(5).need.at(-1))
+  assert.throws(() => ship(5, 5, [...more.slice(0,-1), null]), /unverified/)
+  ship(5, 5, more)
+  const third = board.offer(5).need.map((q,i) => i === 0 || i === 6 ? null : pack(q))
+  assert.throws(() => ship(5, 6, third), /unverified/)
+  third[6] = pack(board.offer(5).need[6])
+  assert.throws(() => ship(5, 6, third), /unverified/)
+  third[0] = pack(board.offer(5).need[0])
+  ship(5, 6, third)
+  ship(4, 7, board.offer(4).need.map(q => q.n === 15 ? null : pack(q)))
+})
+
+test('delivery passes have their own shared daily limit, expire at farm midnight and persist across reloads', () => {
+  const farm = port(64)
+  const { rules, state } = farm
+  const s = state.farm
+  state.offset = -480
+  state.last = Date.UTC(2026, 11, 20, 15, 59)
+  const win = (game, first = false) => rules.adventureLoot.grant(s, game, first, 1)
+  win('fair', true)
+  for (let i=0;i<3;i++) win('fair')
+  assert.equal(rules.adventureLoot.passes().left, 0)
+  win('sling')
+  win('bakery')
+  win('guard')
+  win('ranch', true)
+  assert.equal(game(structuredClone(state)).adventureLoot.passes().left, 3)
+  assert.equal(s.adventures.repeats, 3)
+  const packed = () => rules.contracts.offer(4).need.map((q,i,a) => i === a.length-1 ? null : farm.add(q.n, q.region))
+  const ids = packed()
+  state.last += 60000
+  assert.throws(() => farm.ship(4, 0, ids), /unverified/)
+  win('guard')
+  farm.ship(4, 0, ids)
+  assert.equal(rules.adventureLoot.passes().left, 0)
+  for (let i=1; i<3; i++) {
+    win('sling')
+    farm.ship(4, i, packed())
+  }
+  win('bakery', true)
+  assert.throws(() => farm.ship(4, 3, packed()), /unverified/)
+})

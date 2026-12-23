@@ -514,7 +514,7 @@ small {
   gap: 6px;
   flex: none;
 }
-#buyStock[hidden] {
+.seedBuys button[hidden] {
   display: none;
 }
 .seedBuys button {

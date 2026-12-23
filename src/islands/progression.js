@@ -22,7 +22,7 @@ const farmMapLabel = () => isleName(s.isle) + labelOf(
 const fruitLabel = (r, n) => labelOf(fruitRows[r][n], fruitEN[r][n])
 const speciesName = (n, r = s.isle) => fruitRows[r][n]
 // The first four Grand Tour deliveries improve one island each, in map order.
-const contractXP = { local: 40, tour: 120 }
+const contractXP = { local: 40, tour: 120, festival: 100 }
 const islandPerks = [[25, 50], [50, 75], [20, 30], [100, 150]]
 const islandMastered = r => (s.port?.contracts?.[4] ?? 0) > r
 const islandPerk = (r, earned = islandMastered(r)) => islandPerks[r][Number(earned)]

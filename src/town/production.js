@@ -3,7 +3,7 @@ function tPlan(i) {
     r = recipesTown[b?.k]
   if (!r) return
   let mat = r[0] === null ? null : findGoods([r[0]])[0]
-  return { ...b, mat, input: r[0], out: r[1], dur: r[2], value: (mat?.v || 0) + r[3] }
+  return { ...b, mat, input: r[0], out: r[1], dur: islandProjects.townSeconds(r), value: (mat?.v || 0) + r[3] }
 }
 function tWork(i) {
   let b = T.grid[i],

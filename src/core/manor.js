@@ -34,6 +34,7 @@ const manor = (() => {
       ['云港与居民订单', 'Port and town orders', sum(port?.jobs) + sum(town?.jobs), 16],
       ['岛屿合约', 'Island contracts', sum(port?.contracts?.slice(0, 4)), contractXP.local],
       ['环岛远航', 'Grand Tours', count(port?.contracts?.[4]), contractXP.tour],
+      ['海岛节庆', 'Island festivals', count(port?.festivalSteps), contractXP.festival],
       ['冒险首次通关', 'Adventure first clears', count(s.adventures?.clears), adventureLoot.firstXP],
       ['冒险重复通关', 'Adventure rematches', count(s.adventures?.repeats), adventureLoot.repeatXP],
       ['火车卸货', 'Trains unloaded', count(town?.trips), 24],

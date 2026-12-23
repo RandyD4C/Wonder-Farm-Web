@@ -71,7 +71,7 @@ const gardenStudio = (() => {
   }
   function controls() {
     const {draft,from,plan,chain}=state, moving=from!==null
-    const group=[tr('花木小径','Garden'),tr('庭院水景','Patio'),tr('特色建筑','Special'),tr('远航','Tours'),tr('等级典藏','Rewards')]
+    const group=[tr('花木','Garden'),tr('庭院','Patio'),tr('特色','Special'),tr('远航','Tours'),tr('灯会','Lights'),tr('等级','Level')]
     $('gardenCount').textContent = isleName(s.isle)+' · '+tr('已摆 ','Placed ')+layout().length
     $('gardenBalance').innerHTML = walletBalance('cash')
     $('gardenUndo').disabled = !model.canUndo()
@@ -85,6 +85,7 @@ const gardenStudio = (() => {
       const ready = unlocked(item.id)
       const caption = ready ? (count?tr('已摆 ','Placed ')+count:tr('可摆放','Available')) :
         item.marks ? tourMarks(P)+'/'+item.marks+tr(' 枚印记',' marks') :
+        item.host != null ? isleName(item.host) + tr('节庆',' festival') :
         item.level ? tr('庄园 Lv.'+item.level+' 解锁','Lv.'+item.level+' required') : '<i class="gdCoin"></i>'+num(item.cost)
       return button('pick '+item.id,icon(item.id)+'<b>'+label(item)+'</b><small>'+caption+'</small>',
         (draft?.id===item.id?'active ':'')+(item.level?'award ':'')+(ready?'':'locked'))
@@ -103,8 +104,9 @@ const gardenStudio = (() => {
     } else if (draft) {
       const item=info(draft.id), locked=!unlocked(item.id)
       title=label(item)+(moving?tr(' · 移动中',' · Move'):tr(' · 预览',' · Preview'))
-      const gated = locked && (item.level || item.marks), lack = locked && item.cost>s.cash
+      const gated = locked && (item.level || item.marks || item.host != null), lack = locked && item.cost>s.cash
       help=locked && item.marks ? tr('完成四趟环岛远航后，继续交付可获得远航印记。','After four Grand Tours, earn marks with each further tour.') :
+        locked && item.host != null ? tr('解锁月牙飞船后，完成'+isleName(item.host)+'节庆。','After Moonship, finish the '+isleName(item.host)+' festival.') :
         gated ? tr('庄园升到 '+item.level+' 级后，所有岛屿都可免费摆放。','Reach manor level '+item.level+' to place free copies on all islands.') :
         lack ? tr('还差 '+num(item.cost-s.cash)+' 金币。','Need '+num(item.cost-s.cash)+' more coins.') :
         locked ? tr('一次解锁，所有岛不限次摆放。','Unlock once for unlimited use on every island.') :
@@ -117,6 +119,7 @@ const gardenStudio = (() => {
       const extra = moving ? button('remove',tr('收回','Store'),'danger') :
         canChain ? button('chain',chain?tr('单放','Single'):tr('连铺','Trail'),chain?'active':'') : ''
       const action=gated && item.marks ? tourMarks(P)+'/'+item.marks+tr(' 枚印记',' marks') :
+        gated && item.host != null ? tr('节庆解锁','Festival') :
         gated?tr('Lv.'+item.level+' 解锁','Lv.'+item.level+' required'):
         locked?tr('解锁并摆放 ','Unlock & place ')+num(item.cost):moving?tr('确定','Set'):tr('摆放','Place')
       actions=cancel+button('rotate','↻ '+tr('旋转','Turn'))+extra+

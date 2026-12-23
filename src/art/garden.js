@@ -9,7 +9,7 @@ const drawGardenItem = (() => {
   const berry = '#9e3555', scarlet = '#e03e4d', coral = '#ff8780'
   const cache = new Map()
 
-  function paint(g, id, phase, night, back) {
+  function paint(g, id, phase, night, back, stars) {
     function box(x, y, w, h, color) {
       g.fillStyle = color
       g.fillRect(round(x), round(y), w, h)
@@ -176,6 +176,110 @@ const drawGardenItem = (() => {
           const y = round(i * .4)
           line(i + 2, y - 14, i - 4, y - 10, ink, 3)
           line(i + 2, y - 13, i - 3, y - 10, sand)
+        }
+        break
+      }
+      case 'bellLight':
+      case 'sunLight':
+      case 'snowLight':
+      case 'starLight': {
+        const [dark, color, shine] = {
+          bellLight: [pine, '#20ba8e', '#a0ffb1'],
+          sunLight: [berry, '#fa6a25', lemon],
+          snowLight: [navy, lake, foam],
+          starLight: ['#482479', '#bd63eb', '#ffd8fd'],
+        }[id]
+        const arch = stars === 3, y = -23 + round(sin(a))
+        oval(0,1,arch ? 21 : 14,5,shadow)
+        if (arch) {
+          // The third festival suspends the light in a gilded gate.
+          oval(0,-3,21,6,ink)
+          oval(0,-4,20,5,gold)
+          oval(0,-5,18,4,dark)
+          oval(0,-5,13,3,color)
+          oval(0,-6,10,2,shine)
+          for (const dir of [-1,1]) {
+            const x = dir*16
+            box(x-3,-36,7,33,ink)
+            box(x-2,-35,5,30,scarlet)
+            box(x-1,-35,2,30,coral)
+            for (const v of [-32,-10,-6]) {
+              box(x-4,v,9,4,ink)
+              box(x-3,v,7,2,gold)
+              box(x-2,v,3,1,lemon)
+            }
+          }
+        } else {
+          oval(0,-2,10,4,ink)
+          oval(0,-3,9,3,gold)
+          oval(0,-4,7,2,dark)
+          box(-3,-17,7,14,ink)
+          box(-2,-16,4,12,color)
+          box(-1,-16,1,12,shine)
+        }
+        glow(0,y,19+stars*2)
+        oval(0,y,12,13,ink)
+        oval(0,y,11,12,dark)
+        oval(0,y-1,10,10,color)
+        oval(0,y-1,8,9,shine)
+        if (id === 'bellLight') {
+          oval(0,y-2,4,5,dark)
+          box(-5,y,11,3,dark)
+          oval(0,y+4,2,1,wood)
+          box(-2,y-5,2,4,cream)
+        } else if (id === 'sunLight') {
+          for (let i=0; i<8; i++) {
+            const b = i*PI/4 + a/8
+            line(4*sin(b),y-1+4*cos(b),6*sin(b),y-1+6*cos(b),scarlet)
+          }
+          oval(0,y-1,3,3,scarlet)
+        } else if (id === 'snowLight') {
+          for (let i=0; i<6; i++) {
+            const b = i*PI/3 + a/6
+            line(0,y-1,6*sin(b),y-1+6*cos(b),lake,2)
+          }
+          star(0,y,1)
+        } else {
+          oval(0,y-1,6,7,dark)
+          star(0,y-1,5)
+          star(-3,y-4)
+        }
+        const top = arch ? -47 : y-17
+        const height = arch ? 12 : 6
+        for (let i=0; i<height; i++) {
+          const w=round(4+(stars===1 ? 10 : 17)*i/(height-1))
+          box(-w,top+i,w*2+1,2,ink)
+          box(-w+1,top+i,w*2-1,1,i===height-1 ? gold : dark)
+          box(-w+2,top+i,w,1,i===height-1 ? lemon : color)
+        }
+        for (let i=0; i<stars; i++) {
+          const u=(2*i-stars+1)*8
+          const v = top + (arch && u ? 4 : 0)
+          oval(u,v,4,4,ink)
+          oval(u,v,3,3,gold)
+          star(u,v,2)
+        }
+        for (const dir of [-1,1]) {
+          if (stars === 1) {
+            const end = dir*13 + round(sin(a)*2)
+            line(dir*13,y-11,end,y-1,wood)
+            box(end-1,y-2,3,6,scarlet)
+            box(end-1,y-1,3,2,gold)
+          } else {
+            const end = dir*17 + round(sin(a)*2), v = y - 1 + dir*round(cos(a)*2)
+            line(dir*16,-36,dir*22,-40,ink,2)
+            line(dir*16,-37,dir*22,-41,gold)
+            line(dir*18,-35,end,v,ink)
+            glow(end,v,10)
+            box(end-1,v+5,3,5,scarlet)
+            oval(end,v,5,7,ink)
+            oval(end,v,4,6,arch ? gold : color)
+            oval(end,v,3,5,arch ? lemon : shine)
+            box(end-3,v-6,7,2,gold)
+            box(end-3,v+5,7,2,gold)
+            star(end,v,2)
+            if (arch) star(10*dir, -10 + sin(a)*3,2)
+          }
         }
         break
       }
@@ -711,7 +815,7 @@ const drawGardenItem = (() => {
         break
       }
     }
-    if (night) {
+    if (night && !stars) {
       g.globalCompositeOperation = 'source-atop'
       box(-24,-54,48,64,id === 'lamp' ? '#29225c11' : '#36276b33')
     }
@@ -720,11 +824,13 @@ const drawGardenItem = (() => {
   // Lazy sprite strips. Repeated items share the same frames on the map and in the catalog.
   const frames = { lamp: 12, fountain: 16, pond: 24, cherry: 24, mill: 20, gazebo: 1, statue: 10, castle: 16,
     chimes: 20, cart: 12, fox: 20, moonship: 24 }
-  return function drawGardenItem(g, id, x, y, t = 0, night = false, turn = 0) {
-    const count = frames[id] || 1
+  return function drawGardenItem(g, id, x, y, t = 0, night = false, turn = 0, previewNext = false) {
+    const lantern = id.endsWith('Light') && festivalDesigns.find(item => item.id === id)
+    const stars = lantern ? Math.max(1, Math.min(3, festivalsHeld(P, lantern.host) + Number(previewNext))) : 0
+    const count = lantern ? 16 : frames[id] || 1
     const frame = floor(abs(t) * (id === 'mill' ? 14 : 8)) % count
     const back = !!(turn & 2)
-    const key = id + (night ? 2 : 0) + Number(back)
+    const key = id + stars + (night ? 2 : 0) + Number(back)
     let strip = cache.get(key)
     if (!strip) {
       const canvas = document.createElement('canvas')
@@ -737,7 +843,7 @@ const drawGardenItem = (() => {
       const ctx = strip.canvas.getContext('2d')
       ctx.save()
       ctx.translate(48 * frame + 24, 54)
-      paint(ctx, id, frame / count, night, back)
+      paint(ctx, id, frame / count, night, back, stars)
       ctx.restore()
       strip.drawn[frame] = true
     }

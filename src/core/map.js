@@ -12,7 +12,13 @@ const gameMap = (() => {
     if (!mobile.matches || !C.clientWidth) return 1
     const width = grazing ? 352 : 336
     const height = grazing ? 224 : 260
-    const k = Math.min(viewport.clientWidth / width, viewport.clientHeight / height)
+    let k = Math.min(viewport.clientWidth / width, viewport.clientHeight / height)
+    if (!grazing && sceneDetails.card() && viewport.clientWidth < 480 && islandProjects.level(s.isle)) {
+      // When the plot card reduces the map height, leave the outcrop and
+      // the front row above the two bottom toolbars.
+      const room = viewport.clientHeight / 2 - $('travelTools').offsetHeight - 9
+      k = Math.min(k, room / (projectArt.base - 190))
+    }
     return zoomLimit(k * 480 / C.clientWidth, false)
   }
 
@@ -88,15 +94,23 @@ const gameMap = (() => {
   }
 
   function keepSelectionVisible() {
+    const view = camera()
+    const farmFit = view.fit && !grazing && !inTown && islandProjects.level(s.isle) > 0
+    if (farmFit) {
+      Object.assign(view, islandView())
+      refresh()
+    }
     const k = scale()
     if (!k) return
     const [x, y] = inTown ? tPoint(tSel) : grazing ? ranchSpot[spot] : plotPoint(selected)
-    const view = camera()
     const { x: oldX, y: oldY } = view
     const width = viewport.clientWidth, height = viewport.clientHeight
     // Leave room for the sprite above its tile and the controls at the edges.
     const side = Math.min(width / 2, Math.max(inTown ? 60 : 0, (width - C.clientWidth) / 2) + 35 * k)
-    const top = Math.min(height * 0.7, 36 + 65 * k)
+    const crop = s.plots[selected]
+    const headroom = !farmFit || crop?.kind === 1 ? 65 : crop ? 48 : 25
+    const header = farmFit && height < 235 && width >= 480 ? 0 : 36
+    const top = Math.min(height * 0.7, header + headroom * k)
     const bottom = Math.min(height * 0.3, 44 + 22 * k)
     view.x = clamp(view.x, x - (width / 2 - side) / k, x + (width / 2 - side) / k)
     view.y = clamp(view.y, y - (height / 2 - bottom) / k, y + (height / 2 - top) / k)

@@ -46,6 +46,16 @@ test('a reserve keeps the actual cheapest ingredients of each batch, even with p
   assert.deepEqual(rules.P.store.map(q => q.id), [2, 3, 4])
 })
 
+test('a chef selection survives a bulk sale even when a cheaper match comes in later', () => {
+  const { rules, sale } = warehouse([fruit, { ...fruit, v: 80 }, { ...fruit, v: 90 }])
+  const dish = { id: 1, n: 0, region: 0 }
+  const contract = { n: 0, region: 0 }
+  const { items, total } = rules.storage.quote(new Set([1, 2, 3]), [contract, dish])
+  sale(items.map(q => q.id), total)
+  assert.equal(total, 90)
+  assert.deepEqual(rules.P.store.map(q => q.id), [1, 2])
+})
+
 test('a storage sale larger than the save action limit can be confirmed in one server action', () => {
   const { state, rules } = warehouse(Array(301).fill(fruit))
   const progress = structuredClone(state.farm)

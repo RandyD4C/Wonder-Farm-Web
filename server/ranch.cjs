@@ -2,7 +2,7 @@ const { check, index, spend } = require('./check.cjs')
 const { randomInt } = require('node:crypto')
 
 function ranch(state, rules, time) {
-  const { barn, pastureFair: fair, stateOf, seconds, animalType } = rules
+  const { barn, pastureFair: fair, stateOf } = rules
   const s = state.farm
   function fed(i) {
     index(i, 6)
@@ -37,7 +37,7 @@ function ranch(state, rules, time) {
       const animal = fed(i)
       animal.pet = true
       animal.bond = Math.min(animal.bond + 1, 20)
-      animal.end -= seconds[animalType(i)] * 250
+      animal.end -= (animal.end - animal.start) / 4
     },
     take(i, sell) {
       index(i, 6)

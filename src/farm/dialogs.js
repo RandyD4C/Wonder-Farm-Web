@@ -103,6 +103,10 @@ $('help').onclick = () =>
         '。打开群岛地图或云港订单，按产地交付鲜果。交付后更换合约。集齐 64 块田，完成环岛远航可永久提升各岛加成。',
         '. Open Contracts on the island map or in Sky Port. Store fruit from the named island. Each delivery reveals a new order. At 64 plots, Grand Tours permanently improve island bonuses.',
       ) + '</article>' +
+    (s.land === 64 ? '<article data-intl-ignore><b>' + labelOf('环岛远航', 'Grand Tour') + '</b><br>' +
+      labelOf('完成四次远航后，可在合约中花金币分期建造岛屿工程。解锁月牙飞船后，每座岛轮流举办节庆。完成三单即可在各岛摆放该岛的节庆灯。',
+        'After four tours, spend coins on island projects in Contracts. Once you earn Moonship, each island takes a turn hosting a festival. Complete three shipments to place its lantern anywhere.') +
+      '</article>' : '') +
     '<article data-intl-ignore><b>' + labelOf('批量出售', 'Bulk sell') + '</b><br>' +
       labelOf('在云港仓库批量出售时默认只选普通货品。本次出售可预留食谱或合约原料，确认前可逐件修改。',
         'Storage selects ordinary goods first. Reserve ingredients for recipes and contracts, then review the items and total. Reservations apply to this sale only.') + '</article>' +
@@ -111,7 +115,9 @@ $('help').onclick = () =>
         'Tap the level badge at the top left to see XP sources, collect rewards and spend skill points. Each level grants one point. Progress spans all islands and seasons.') + '</article>' +
     '<article data-intl-ignore><b>' + labelOf('冒险奖励', 'Adventure rewards') + '</b><br>' +
       labelOf(`首次通关可获 ${adventureLoot.firstXP} 庄园经验和一粒杂交种子。每天前 ${adventureLoot.limit} 次重复通关各得 ${adventureLoot.repeatXP} 经验和补给，所有冒险共享。练习和观看回放不计。`,
-        `First clears give ${adventureLoot.firstXP} farm XP and a hybrid seed. The first ${adventureLoot.limit} rematch wins each day across all adventures give ${adventureLoot.repeatXP} XP and supplies each. Practice and watching replays do not count.`) + '</article>' +
+        `First clears give ${adventureLoot.firstXP} farm XP and a hybrid seed. The first ${adventureLoot.limit} rematch wins each day across all adventures give ${adventureLoot.repeatXP} XP and supplies each. Practice and watching replays do not count.`) +
+      (s.land === 64 ? labelOf(` 远航和节庆订单只差最后一件加工品时，可用交付券替代。每天最多 ${adventureLoot.passLimit} 张，午夜失效。`,
+        ` For tours and festivals, a delivery pass can cover the last missing crafted item. Earn up to ${adventureLoot.passLimit} daily. They expire at midnight.`) : '') + '</article>' +
     '<article><b>' + labelOf('终极变异图鉴', 'Ultimate album') + '</b><br>' +
       labelOf(
         '点「图鉴」里的「终极图鉴」，选岛屿和作物，就能查看品质与变异的 36 种组合。收获时出售或入库都能点亮格子，买来的果实不计入。每格分别记录最重和最高价值。',

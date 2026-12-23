@@ -114,6 +114,7 @@
     <link rel="stylesheet" href="styles/base.css?v=map-3" />
     <link rel="stylesheet" href="styles/account.css" />
     <link rel="stylesheet" href="styles/port.css" />
+    <link rel="stylesheet" href="styles/shows.css" />
     <link rel="stylesheet" href="styles/sling.css" />
     <link rel="stylesheet" href="styles/ranch.css" />
     <link rel="stylesheet" href="styles/town.css?v=map-2" />
@@ -183,7 +184,13 @@
                 <strong></strong>
               </button>
             </div>
-            <button id="isleGo" data-intl-ignore></button><button id="marketDoor" aria-label="打开云朵商城" title="云朵商城 · 模拟充值">
+            <div id="islandTools" data-intl-ignore>
+              <button id="isleGo"></button>
+              <div id="pickTracker" hidden>
+                <button id="pickGuide" aria-haspopup="dialog"></button>
+                <button id="jumpPick" hidden></button>
+              </div>
+            </div><button id="marketDoor" aria-label="打开云朵商城" title="云朵商城 · 模拟充值">
               <canvas id="stallIcon" width="56" height="42"></canvas><span>商城</span>
               <small><canvas width="94" height="62" id="doorGem"></canvas><b id="doorAmount">0</b></small></button>
             <div id="travelTools" data-intl-ignore></div>
@@ -288,6 +295,7 @@
               <div class="seedBuys">
                 <button class="secondary" id="buySeed" title="只买入种子袋，不会自动播种"></button>
                 <button class="secondary" id="buyStock" data-intl-ignore hidden></button>
+                <button class="secondary" id="buyMix" data-intl-ignore hidden></button>
               </div>
             </div></section>
           <section id="magic"><canvas data-icon="bell"></canvas><div><h3>风铃许愿</h3><div id="dots"></div><small id="charge"></small></div><button class="secondary" id="wish">许愿</button></section>
@@ -345,6 +353,8 @@
     <script defer src="src/art/regions.js"></script>
     <script defer src="src/art/koi.js"></script>
     <script defer src="src/art/port.js"></script>
+    <script defer src="src/art/projects.js"></script>
+    <script defer src="src/art/kites.js"></script>
     <script defer src="src/art/sling.js"></script>
     <script defer src="src/art/sling-sky.js"></script>
     <script defer src="src/art/animals.js"></script>
@@ -405,7 +415,14 @@
 
     <script defer src="src/port/orders.js"></script>
     <script defer src="src/port/contracts.js"></script>
+    <script defer src="src/port/projects.js"></script>
+    <script defer src="src/port/shows.js"></script>
+    <script defer src="src/port/show-board.js"></script>
+    <script defer src="src/port/kite-gallery.js"></script>
+    <script defer src="src/port/chef.js"></script>
+    <script defer src="src/port/project-board.js"></script>
     <script defer src="src/port/tour-collection.js"></script>
+    <script defer src="src/port/festivals.js"></script>
     <script defer src="src/port/contract-board.js"></script>
     <script defer src="src/port/workshop.js"></script>
     <script defer src="src/port/trading.js"></script>

@@ -4,6 +4,17 @@ const tourDesigns = [
   { id: 'fox', marks: 24, spot: [272, 264], zh: '霜雪灵狐', en: 'Frost fox' },
   { id: 'moonship', marks: 36, spot: [336, 232], zh: '月牙飞船', en: 'Moonship' },
 ]
+const festivalDesigns = [
+  { id: 'bellLight', host: 0, spot: [144, 232], zh: '风铃灯', en: 'Bell lantern' },
+  { id: 'sunLight', host: 1, spot: [176, 248], zh: '朝阳灯', en: 'Sun lantern' },
+  { id: 'snowLight', host: 2, spot: [304, 248], zh: '雪花灯', en: 'Snow lantern' },
+  { id: 'starLight', host: 3, spot: [368, 200], zh: '星辰灯', en: 'Star lantern' },
+]
+// Three deliveries complete a festival. Each host returns once per circuit.
+function festivalsHeld(port, host) {
+  const completed = Math.floor((port?.festivalSteps ?? 0) / 3)
+  return Math.floor((completed + 3 - host) / 4)
+}
 // Older saves already have a count of tours. Each one after #4 is worth
 // one mark, with two extra marks for taking the collector's route.
 function tourMarks(port) {
@@ -27,6 +38,7 @@ function createGarden(save, fieldsIn, plotPoint) {
     { id: 'gazebo', cost: 350, zh: '花园亭', en: 'Gazebo' },
     { id: 'statue', cost: 520, zh: '招财猫', en: 'Lucky cat' },
     ...tourDesigns,
+    ...festivalDesigns,
     { id: 'castle', cost: 0, level: 50, zh: '星冠城堡', en: 'Star Castle' },
   ]
   const catalog = new Map(items.map(item => [item.id, item]))
@@ -36,6 +48,7 @@ function createGarden(save, fieldsIn, plotPoint) {
   function unlocked(id) {
     const item = catalog.get(id)
     if (item?.marks) return tourMarks(save.port) >= item.marks
+    if (item?.host != null) return festivalsHeld(save.port, item.host) > 0
     if (item?.level) return Number.isInteger(save.manor?.level) && save.manor.level >= item.level
     return item?.cost === 0 || designs.includes(id)
   }

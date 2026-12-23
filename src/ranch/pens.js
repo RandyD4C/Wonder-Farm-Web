@@ -45,9 +45,11 @@ function ranchDrawIcons(container) {
 function ranchManual() {
   modal(
     '牧场手册',
-    '<div class="ranchBill flex">' +
+    '<div class="ranchBill flex" data-intl-ignore>' +
       barnPic('egg') +
-      '母鸡吃 1 份饲料，18 秒产 1 枚蛋。<br>奶牛吃 2 份饲料，35 秒产 1 瓶奶。</div><article><b>喂食与照料</b><br>每只动物每轮只需喂一次。进食后可摸摸一次，生产时间缩短四分之一。切换到种植或离开游戏也能继续生产。产物会一直留到收取，收取后才能开始下一轮。</article><article><b>亲密度</b><br>摸摸和收取都会各增加 1 点亲密度。每 4 点升一颗心，下次产物增值 10%，最多加成 50%。</article><article><b>云港商行</b><br>产物可直接出售，或收进仓库。鸡蛋和牛奶可以交给早餐店，也能在工坊做成布丁，交给甜品店。一键收取会全部入库。</article><article><b>扩建畜群</b><br>点击空栏位可添购动物。种植园每收获一株，就能获得 1 份饲料。</article>',
+      labelOf(`母鸡吃 1 份饲料，${ranchSeconds(0)} 秒产 1 枚蛋。<br>奶牛吃 2 份饲料，${ranchSeconds(1)} 秒产 1 瓶奶。`,
+        `A hen needs 1 feed to lay an egg in ${ranchSeconds(0)}s.<br>A cow needs 2 feed to give milk in ${ranchSeconds(1)}s.`) +
+      '</div><article><b>喂食与照料</b><br>每只动物每轮只需喂一次。进食后可摸摸一次，生产时间缩短四分之一。切换到种植或离开游戏也能继续生产。产物会一直留到收取，收取后才能开始下一轮。</article><article><b>亲密度</b><br>摸摸和收取都会各增加 1 点亲密度。每 4 点升一颗心，下次产物增值 10%，最多加成 50%。</article><article><b>云港商行</b><br>产物可直接出售，或收进仓库。鸡蛋和牛奶可以交给早餐店，也能在工坊做成布丁，交给甜品店。一键收取会全部入库。</article><article><b>扩建畜群</b><br>点击空栏位可添购动物。种植园每收获一株，就能获得 1 份饲料。</article>',
   )
   $('body').insertAdjacentHTML('beforeend', '<article data-intl-ignore>' +
     labelOf('<b>游园会与点心</b><br>每轮进食后可以摸摸加速，或用 1 块点心换双份产物。游园会翻牌配对能赢点心和四叶草。用四叶草领养伙伴，带它出门，每收取 4 份蛋奶就能收到一次回礼。', '<b>Ranch Fair & treats</b><br>After feeding, either pet for speed or spend 1 treat to double this yield. Match pairs at the fair for treats and clovers. Adopt a pal with clovers and bring it along for a gift every 4 products.') + '</article>')
@@ -161,12 +163,12 @@ function penUI() {
   main.disabled = extra.disabled = false
   main.classList.toggle('ripe', mode === 'ready')
   if (mode === 'empty') {
-    $('animalInfo').textContent = '每轮吃 ' + cost + ' 份饲料，' + seconds[type] + ' 秒生产一次'
+    $('animalInfo').textContent = '每轮吃 ' + cost + ' 份饲料，' + ranchSeconds(type) + ' 秒生产一次'
     main.textContent = '购买　' + ranchPrice[spot] + ' 金币'
     extra.textContent = '返回'
   } else if (mode === 'hungry') {
     $('animalInfo').textContent =
-      seconds[type] + ' 秒产' + goods[type] + ' · 价值 ' + yieldPrice(spot) + ' 金币'
+      ranchSeconds(type) + ' 秒产' + goods[type] + ' · 价值 ' + yieldPrice(spot) + ' 金币'
     main.textContent = '喂食　消耗 ' + cost + ' 份'
     extra.textContent = '手册'
   } else if (mode === 'fed') {
