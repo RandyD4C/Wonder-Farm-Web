@@ -15,11 +15,17 @@ function goods(state, rules, time) {
     sellBatch(ids, shown) {
       check(rules.storage.sell(ids, shown))
     },
-    contract(route, turn, ids) {
-      check(rules.contracts.deliver(route, turn, ids))
+    contract(route, turn, ids, renew) {
+      check(rules.contracts.deliver(route, turn, ids, renew))
     },
     project(region, stage, price) {
       check(rules.islandProjects.build(region, stage, price))
+    },
+    fundSpring(region, fee) {
+      check(rules.springs.fundSpring(region, fee))
+    },
+    restoreChannel(id, board) {
+      check(rules.springs.restoreChannel(id, board))
     },
     refill(price) {
       check(rules.islandProjects.restock(price))
@@ -30,11 +36,14 @@ function goods(state, rules, time) {
     cancelPicking() {
       check(rules.islandShows.cancelPicking())
     },
-    sponsor(turn, price) {
-      check(rules.islandShows.sponsor(turn, price))
+    sponsor(turn, price, skills, theme) {
+      check(rules.islandShows.sponsor(turn, price, skills, theme))
     },
-    serve(ticket, ids, style, route) {
-      check(rules.islandShows.serve(ticket, ids, style, route))
+    courier(turn, id) {
+      check(rules.islandShows.courier(turn, id))
+    },
+    serve(ticket, ids, style, route, challenge, plate) {
+      check(rules.islandShows.serve(ticket, ids, style, route, challenge, plate))
     },
     flyKite(region, id) {
       check(rules.islandShows.flyKite(region, id))

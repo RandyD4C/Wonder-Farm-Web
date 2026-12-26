@@ -11,12 +11,13 @@ const islandDemand = (() => {
   ]
   function offer(region) {
     if (fieldsIn(region).length !== 16) return null
-    const { turn = 0, counts = [0, 0] } = P.demand?.[region] ?? {}
+    const { turn = 0, counts = [0, 0], repeats = 0 } = P.demand?.[region] ?? {}
     const index = (turn + region) % pairs.length
-    const [a, b, bonus] = pairs[index]
+    const [a, b, full] = pairs[index]
+    const bonus = full / [1, 4, 10][repeats]
     const picks = [a, b].map((n, i) => ({ region, n, left: size - counts[i] }))
     const next = pairs[(index + 1) % pairs.length].slice(0, 2)
-    return { picks, bonus, next }
+    return { picks, bonus, full, next }
   }
   function harvest({ region = 0, n }) {
     const request = offer(region)
@@ -29,7 +30,15 @@ const islandDemand = (() => {
     if (round.counts.some(count => count < size)) return 0
     round.turn++
     round.counts.fill(0)
+    // Start counting only after the gates. Old rotations and unfinished
+    // requests carry no penalty, even for a long-established farm.
+    if (islandShows.unlocked()) round.repeats = Math.min(2, (round.repeats ?? 0) + 1)
     return request.bonus
   }
-  return { size, offer, harvest }
+  function renewals(need) {
+    if (!islandShows.unlocked()) return []
+    const regions = new Set(need.filter(q => q.n < 6).map(q => q.region))
+    return [...regions].filter(r => P.demand?.[r]?.repeats)
+  }
+  return { size, offer, harvest, renewals }
 })()

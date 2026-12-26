@@ -1,0 +1,79 @@
+.eventDoors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 6px 0;
+}
+#body .eventDoors :is(#showDoor, #springDoor) {
+  margin: 0;
+  padding: 6px 2px;
+  font-size: 13px;
+  text-wrap: balance;
+}
+#body .springSites [data-restore] {
+  width: 100%;
+  text-align: left;
+  border-top: 1px dashed #d8ad6e;
+  padding: 4px 0;
+  line-height: 1.25;
+  color: #5c3927;
+  font-size: 15px;
+}
+#body .springSites [data-restore] canvas { width: clamp(54px, 17vw, 72px) }
+#body .springSites [data-restore] > b {
+  color: var(--teal);
+  font-size: 13px;
+  max-width: 39%;
+  text-align: right;
+}
+#body .springSites [data-restore]:hover { background: #ffedbf }
+#body .springSite, #body #channelBoard { text-align: center }
+#body .springSite canvas { display: block; width: 142px; margin: 0 auto; image-rendering: pixelated }
+#body .springSite .demandSummary canvas { width: 23px }
+#body .springSite [data-channel], #body .springSites [data-help] { min-height: 42px }
+#body .springSite .mainbtn:disabled, #body #openChannel:disabled {
+  background: #e7d1ab;
+  border-color: #c19e71;
+  color: #775737;
+  box-shadow: none;
+}
+#body .springBack, #body #channelBoard .row button {
+  min-height: 42px;
+  color: var(--teal);
+  font-weight: bold;
+}
+#body .springBack { width: 100% }
+#body #channelBoard .row button:disabled { color: #957453 }
+#body .channelGrid {
+  width: min(100%, calc(var(--side) * 78px), max(230px, 48dvh));
+  margin: 12px auto 5px;
+  display: grid;
+  grid-template-columns: repeat(var(--side), 1fr);
+  border: 3px solid #76492f;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 3px #dca66a;
+}
+#body .channelGrid button {
+  position: relative;
+  padding: 0;
+  min-width: 0;
+  border: none;
+  touch-action: manipulation;
+}
+#body .channelGrid button:focus-visible { outline: 3px solid #622589; outline-offset: -4px }
+#body .channelGrid button:active { filter: brightness(1.16) }
+#body .channelGrid canvas { width: 100%; aspect-ratio: 1; display: block; image-rendering: pixelated }
+#body #openChannel { margin-top: 2px }
+#body #waterCount { color: var(--teal) }
+@media (max-height: 630px) and (max-width: 539px) {
+  #modal:has(#channelBoard) { max-height: 96dvh; padding: 10px 12px }
+  #body:has(#channelBoard) { padding-top: 2px }
+  #body .channelGrid { margin-top: 5px; width: min(100%, 45dvh, calc(var(--side) * 76px)) }
+}
+@media (max-height: 560px) and (min-width: 540px) {
+  #modal:has(#channelBoard) { width: min(96vw, 600px); max-height: 97dvh; padding: 6px 12px }
+  #body:has(#channelBoard) { padding-top: 3px }
+  #channelBoard { display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 12px }
+  #body .channelGrid { grid-area: 1 / 1 / 6 / 2; width: min(98%, 72dvh); margin: 5px auto }
+}

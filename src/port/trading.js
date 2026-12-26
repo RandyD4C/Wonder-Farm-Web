@@ -111,7 +111,7 @@ function nextDishCrop(crop) {
   }
   const dish = bookState.dish
   if (dish?.ticket !== islandShows.special().ticket) return
-  const other = dish.items.find(q => q.id == null && (q.n !== trip.n || q.region !== trip.region))
+  const other = plannedDish()?.find(q => q.id == null && (q.n !== trip.n || q.region !== trip.region))
   if (other && !fruitPlots(other).length) return other
 }
 function findIngredient(n, recipe, route, region = null) {
@@ -127,8 +127,8 @@ function findIngredient(n, recipe, route, region = null) {
   }
   closeModal()
   const later = laterPick(n, region)
-  const hint = later ? labelOf('第' + later.step + '步采摘。先采摘', 'Step ' + later.step + '. Pick ') +
-    fruitLabel(later.next.region, later.next.n) + labelOf('，否则要重新种植。', ' first or replant this one.') :
+  const hint = later ? labelOf('第' + later.step + '步入库。先采摘', 'Store at step ' + later.step + '. Pick ') +
+    fruitLabel(later.next.region, later.next.n) + labelOf('。', ' first.') :
     labelOf('入库后返回工坊。', 'Store this fruit to return to the Kitchen.')
   visitFruit({ n, region }, 0, hint)
 }

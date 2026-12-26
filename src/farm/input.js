@@ -30,6 +30,7 @@ function farmTap(e) {
   if (grazing) return ranchClick(x, y)
   if (i === undefined) {
     if (kiteArt.hit(x, y)) return kiteGallery()
+    if (springs.funded(s.isle) && springArt.hit(x, y)) return springBoard.site(s.isle)
     if (islandProjects.level(s.isle) && projectArt.hit(x,y)) {
       return islandProjects.level(s.isle) === 2 ? useProject(s.isle) : projectBoard(s.isle)
     }
@@ -43,10 +44,12 @@ function farmTap(e) {
   let again = selected === i && sceneDetails.canRepeat()
   selected = i
   let p = s.plots[i]
-  if (p?.g === 1 && protectedHarvest(p)) {
+  if (p?.g === 1 && (protectedHarvest(p) || pickLater(i))) {
     ui()
     sceneDetails.select()
-    if (again || !sceneDetails.card()) {
+    if (pickLater(i)) {
+      note(labelOf('留给下轮需求。现在采摘将不计入下轮。', 'Picking now won’t count toward the next request.'))
+    } else if (again || !sceneDetails.card()) {
       note(labelOf('珍稀作物请点「收获出售」或「收进仓库」。', 'Use Sell or Store for this protected crop.'))
     }
     return

@@ -1,10 +1,11 @@
 const { createHash, randomBytes } = require('node:crypto')
-const { promisify } = require('node:util')
+const { promisify, isDeepStrictEqual } = require('node:util')
 const { gzip, gunzip } = require('node:zlib')
 const { ApiError } = require('./profile.cjs')
 const { baseline, verify } = require('./authority.cjs')
 const { openBazaar, fingerprint, validTarget } = require('../bazaar.cjs')
 const { openIslands } = require('./islands.cjs')
+const { sharedSprings, pendingHelp, helpSpring } = require('./springs.cjs')
 
 const compress = promisify(gzip)
 const decompress = promisify(gunzip)
@@ -152,6 +153,10 @@ function openStore(db) {
 
       const profile = verify(state, command, Date.now(), receipt)
       const fields = scoreFields(profile)
+      // Mirror only verified site flags. Pal help lives separately and
+      // cannot advance a farm, change its version or spend its coins.
+      const sites = state.farm.port.springs
+      if (sites && !isDeepStrictEqual(sites, previous?.springs)) fields.springs = sites
       if (!previous) {
         tx.create(player, { ...fields, contacts: {}, open: 0, sold: 0 })
       } else if (fields.profile !== previous.profile) {
@@ -160,6 +165,8 @@ function openStore(db) {
         }
 
         tx.update(player, fields)
+      } else if (fields.springs) {
+        tx.update(player, { springs: sites })
       }
 
       tx.set(proof, { version: version + 1, data: await pack(state) })
@@ -247,6 +254,7 @@ function openStore(db) {
       me: publicPlayer(me), friends: [], incoming: [], outgoing: [], marketDue: me.get('sold'),
       islandInvites: islandInvites(me),
     }
+    if (me.get('springCrew')) result.springHelp = pendingHelp(me)
     const contacts = me.get('contacts')
     const refs = Object.keys(contacts).map(id => players.doc(id))
     if (refs.length) {
@@ -255,9 +263,9 @@ function openStore(db) {
         const group = contacts[doc.id]
         // Recheck the other side before sharing a private visit or card ID.
         if (group === 'friends' && doc.get('contacts')[me.id] !== 'friends') continue
-        result[group].push(group === 'friends'
-          ? { id: doc.id, ...JSON.parse(doc.get('profile')) }
-          : publicPlayer(doc))
+        const card = group === 'friends' ? { id: doc.id, ...JSON.parse(doc.get('profile')) } : publicPlayer(doc)
+        if (group === 'friends' && doc.get('springs')) card.springs = sharedSprings(doc, me.id)
+        result[group].push(card)
       }
     }
 
@@ -285,12 +293,16 @@ function openStore(db) {
     const { id, version } = await ownerOf(farm)
     if (action === 'search') return search(target)
     if (action === 'exchange') return bazaar.execute(farm, id, target)
+    if (action === 'helpSpring') return helpSpring(db, players, id, target)
+    if (action === 'springCrew') return (await players.doc(id).get()).get('springCrew') ?? {}
 
     if (action !== 'read' && action !== 'status') await changeLink(action, id, target)
     const me = await players.doc(id).get()
     if (action === 'status') {
       const incoming = Object.values(me.get('contacts')).filter(group => group === 'incoming').length
-      return { version, incoming, marketDue: me.get('sold'), islandInvites: islandInvites(me) }
+      const result = { version, incoming, marketDue: me.get('sold'), islandInvites: islandInvites(me) }
+      if (me.get('springCrew')) result.springHelp = pendingHelp(me)
+      return result
     }
     return snapshot(me)
   }

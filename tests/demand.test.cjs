@@ -94,3 +94,74 @@ test('the four spare plots can start the advertised next pair after the previous
   assert.deepEqual(following.map(q => q.n), next)
   assert.deepEqual(following.map(q => q.left), [5, 4])
 })
+
+function lateOrchard(steps = 36) {
+  const state = orchard(64)
+  state.farm.zones.fill(true)
+  state.farm.port.contracts[4] = 40
+  state.farm.port.festivalSteps = steps
+  return state
+}
+
+function fillRequest(state, region, store = false) {
+  const { demand, grow, harvest } = play(state)
+  const { picks, bonus } = demand.offer(region)
+  for (const q of picks) {
+    for (let i = 0; i < q.left; i++) harvest(grow(q.n, region), store)
+  }
+  return bonus
+}
+
+test('only repeats after the fourth gate lose premium, even across reloads or island hops', () => {
+  const state = lateOrchard(35)
+  fillRequest(state, 0)
+  const { farm } = state
+  assert.equal(game(state).islandDemand.offer(0).bonus, 6600)
+  farm.port.festivalSteps++
+  assert.equal(fillRequest(state, 0), 6600)
+  const saved = structuredClone(state)
+  assert.equal(fillRequest(saved, 1), 6600)
+  const cash = saved.farm.cash
+  const second = fillRequest(saved, 0)
+  assert.ok(second > 0 && second < 7200 / 2)
+  assert.equal(saved.farm.cash - cash, 6 * (100 + 450) + second)
+  const third = fillRequest(saved, 0, true)
+  assert.ok(third > 0 && third < second)
+  assert.equal(saved.farm.port.store.reduce((sum, q) => sum + q.v, 0), 6 * (150 + 260))
+})
+
+test('one planned shipment restores a selected supplying island without losing picks or stacking refills', () => {
+  const state = lateOrchard(37)
+  const { farm } = state
+  fillRequest(state, 0)
+  fillRequest(state, 1)
+  const { rules, demand, grow, harvest } = play(state)
+  harvest(grow(0, 1), false)
+  const first = demand.offer(0).bonus
+  const second = demand.offer(1).bonus
+  function pack(route) {
+    const { need, turn } = rules.contracts.offer(route)
+    for (const q of need) farm.port.store.push({ ...q, v: 100, id: farm.port.serial++ })
+    const ids = rules.contracts.offer(route).items.map(q => q.id)
+    return region => rules.contracts.deliver(route, turn, ids, region)
+  }
+  const local = pack(0)
+  assert.equal(local(0), false)
+  assert.equal(local(), true)
+  assert.equal(demand.offer(0).bonus, first)
+  const workshop = pack(7)
+  assert.equal(workshop(1), false) // This Market only uses fruit from island zero.
+  assert.equal(demand.offer(1).bonus, second)
+  const trade = pack(4)
+  assert.equal(trade(1), true)
+  assert.equal(demand.offer(0).bonus, first)
+  assert.equal(demand.offer(1).bonus, 7200)
+  assert.equal(demand.offer(1).picks[0].left, 5)
+  assert.equal(trade(1), false)
+  const next = pack(4)
+  assert.equal(next(1), false)
+  assert.equal(next(0), true)
+  assert.equal(demand.offer(0).bonus, 6600)
+  assert.equal(fillRequest(state, 1), 7200)
+  assert.ok(demand.offer(1).bonus < 7800)
+})

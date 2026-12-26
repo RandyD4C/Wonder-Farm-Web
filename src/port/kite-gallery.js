@@ -3,50 +3,50 @@ function kiteSpecies(id) {
     ['Swallow', 'Koi', 'Snow owl', 'Moon moth', 'Blossom fox', 'Sun lion', 'Narwhal', 'Star dragon'])
   return names[id % names.length]
 }
-function kiteStyle(id) {
-  const draft = bookState.dish?.ticket === 'show' + id ? bookState.dish.style : 0
+function kiteStyle(id, theme) {
+  const draft = bookState.dish?.ticket === 'show' + id && bookState.dish.theme === theme ? bookState.dish.style : 0
   return islandShows.kites()[id] ?? islandShows.progress()?.style ?? draft
 }
-function kiteName(id) {
-  const second = kiteArt.partner(id, kiteStyle(id))
-  const name = kiteSpecies(id) + (second == null ? labelOf('风筝', ' kite') : ' + ' + kiteSpecies(second))
+function kiteName(id, theme = starShows.edition(id)) {
+  const second = kiteArt.partner(id, kiteStyle(id, theme))
+  const name = (theme ? starKite(theme) : kiteSpecies(id)) +
+    (second == null ? labelOf('风筝', ' kite') : ' + ' + kiteSpecies(second))
   return name + ' · №' + (id + 1)
 }
-const kiteIcon = id => `<canvas width="60" height="60" data-kite="${id}" aria-hidden="true"></canvas>`
+const kiteIcon = (id, theme = starShows.edition(id)) =>
+  `<canvas width="60" height="60" data-kite="${id}" data-theme="${theme || ''}" aria-hidden="true"></canvas>`
 
 function paintKites() {
   for (const cv of $('body').querySelectorAll('[data-kite]')) {
     const id = +cv.dataset.kite
     const g = cv.getContext('2d')
     g.clearRect(0, 0, cv.width, cv.height)
-    kiteArt.draw(g, id, kiteStyle(id), 30, 20)
+    const theme = cv.dataset.theme || undefined
+    kiteArt.draw(g, id, kiteStyle(id, theme), 30, 20, 0, theme)
   }
 }
 
-function viewKite(region) {
-  closeModal()
-  if (farmSweep.active()) farmSweep.exit()
-  if (grazing || sailing || inTown) ranchSwitch(false)
-  sceneDetails.close()
-  enterFields(region)
-  refresh()
-}
-
-function kiteWon(id, receipt = '') {
+function kiteWon(id, receipt = '', gained = 0) {
   const t = labelOf, region = id % 4
+  const theme = starShows.edition(id)
+  const count = theme && starShows.ribbons(theme).size
   modal(t('风筝会圆满结束', 'Kite show complete'), `
     <div class="showBoard kiteWin" data-intl-ignore>
       ${kiteIcon(id)}<b>${kiteName(id)}</b>
+      ${theme ? `<p>${count === 3 ? t('已加冕', 'Crowned') : t('已收集做法 ', 'Techniques ') + count + '/3'} · ${starShows.balance()} ${t('★ 可用', '★ available')}</p>` : ''}
       ${receipt ? `<p role="status">${receipt}</p>` : ''}
+      ${id >= 7 ? masteryLink(null, gained) : ''}
+      ${count === 3 ? springBoard.door() : ''}
       <button class="mainbtn" id="seeKite">${t('前往', 'View on ') + isleName(region)} ›</button>
       <div class="row"><button id="kiteShelf">${t('风筝收藏', 'My kites')} ›</button>
         <button id="moreShows">${t('下一场', 'Next show')} ›</button></div>
     </div>`)
   paintKites()
   chime([392, 523, 659, 784, 1047])
-  $('seeKite').onclick = () => viewKite(region)
+  $('seeKite').onclick = () => visitFields(region)
   $('kiteShelf').onclick = () => kiteGallery(region)
   $('moreShows').onclick = () => showBoard()
+  if ($('masteryLink')) $('masteryLink').onclick = () => masteryBoard(() => kiteWon(id, receipt, gained))
 }
 
 function kiteGallery(region = s.isle, page = 0) {
@@ -72,7 +72,7 @@ function kiteGallery(region = s.isle, page = 0) {
     </div>`)
   paintKites()
   $('kiteRegion').onchange = e => kiteGallery(+e.target.value, page)
-  $('seeKite').onclick = () => viewKite(region)
+  $('seeKite').onclick = () => visitFields(region)
   $('showDoor').onclick = () => showBoard()
   if (pages > 1) {
     $('newerKites').onclick = () => kiteGallery(region, page - 1)

@@ -5,6 +5,7 @@ const sceneDetails = (() => {
   const handle = $('detailHandle')
   const wish = $('wishShortcut')
   const panels = $('detailPanels')
+  const focus = $('focus')
   const board = sheet.parentElement
   const play = board.querySelector('.play')
   const hud = document.querySelector('.hud')
@@ -36,11 +37,14 @@ const sceneDetails = (() => {
     if (!card()) return
     const item = [...panels.querySelectorAll('.selection')].find(el => el.offsetHeight)
     if (!item) return
+    // Keep Sweep under the player's thumb when the progress bar disappears.
+    if ($('progress').offsetHeight) focus.style.minHeight = focus.offsetHeight + 'px'
     // Include the card's top padding and shadow, stopping before the next panel.
     board.style.setProperty('--card-height', item.offsetHeight + 14 + 'px')
   }
   const observer = new ResizeObserver(sizeCard)
   for (const el of panels.querySelectorAll('.selection')) observer.observe(el)
+  window.addEventListener('resize', () => { focus.style.minHeight = '' })
 
   function setMode(mode) {
     startY = undefined
@@ -48,7 +52,10 @@ const sceneDetails = (() => {
     sheet.style.translate = ''
     if (!open() || mode !== 'full') panels.scrollTop = 0
     sheet.dataset.mode = mode
-    if (card()) sizeCard()
+    focus.style.minHeight = ''
+    // Measure after the language observer has replaced the plot name.
+    // A card that ends up the same height as before won't trigger a resize.
+    if (card()) requestAnimationFrame(sizeCard)
     else board.style.removeProperty('--card-height')
     handle.setAttribute('aria-expanded', open())
     shortcuts()

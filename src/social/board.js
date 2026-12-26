@@ -136,9 +136,12 @@
            ${btn('tab friends', t('加好友','Add friends'), 'green')}</div>`)
   }
   function contact(p, state) {
+    const canHelp = p.springs?.some(site => (site.done | site.pending) !== 3)
     const actions = state === 'incoming'
       ? btn('accept ' + p.id, t('接受','Accept'),'green') + btn('reject ' + p.id, t('拒绝','Decline'))
-      : state === 'outgoing' ? btn('cancel ' + p.id, t('撤回','Cancel')) : '<span class="sfArrow">›</span>'
+      : state === 'outgoing' ? btn('cancel ' + p.id, t('撤回','Cancel'))
+      : p.springs ? btn('springs ' + p.id, canHelp ? t('协助修复', 'Help restore') : t('泉水', 'Springs'), canHelp ? 'green' : '')
+      : '<span class="sfArrow">›</span>'
     return `<div class="sfRow sfContact"><button data-s="view ${p.id}">${face(p)}
       <span class="sfText"><span>${playerName(p)}</span><small>${kg(p)} · ${bookCount(p)}/144</small></span></button>${actions}</div>`
   }
@@ -160,7 +163,8 @@
     const fifth = players.member ? `<button data-s="fifth" class="fvEntry fiEntry">
       ${plotIcon(2, 0, 0)}<span><b>${t('第五座岛', 'The Fifth Island')}</b>
       ${count ? `<small>${t('邀请', 'Invitations')} · ${count}</small>` : ''}</span>›</button>` : ''
-    return fifth + garden + code + `<div class="sfPair">${btn('add',t('＋ 添加好友','+ Add friend'),'green') +
+    const crew = data?.springHelp ? btn('springInbox', t('好友援助', 'Pal help ready') + ' · ' + data.springHelp + ' ›', 'green') : ''
+    return crew + fifth + garden + code + `<div class="sfPair">${btn('add',t('＋ 添加好友','+ Add friend'),'green') +
       btn('share', t('分享成绩名片','Share scorecard'))}</div>` +
       group(data?.incoming, 'incoming', t('好友申请','Requests')) +
       group(data?.outgoing, 'outgoing', t('等待对方同意','Sent')) +
@@ -436,6 +440,13 @@
   }
   async function handle(action, arg) {
     if (action === 'close') return panel.close()
+    if (action === 'springInbox' || action === 'springs') {
+      panel.close()
+      if (action === 'springInbox') return springCrew.inbox()
+      const pal = players.online?.friends.find(p => p.id === arg)
+      if (pal?.springs) springCrew.visit(pal)
+      return
+    }
     if (action === 'fifth') {
       panel.close()
       return fifthIsland.open()

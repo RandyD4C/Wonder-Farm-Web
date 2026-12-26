@@ -21,6 +21,10 @@ $('expand').onclick = () => {
 }
 // A replant preference only. The server still verifies each sow and seed.
 const lastHarvest = bookState.lastSeeds ??= {}
+// A planting preference, like Replant. Manual picks and Club actions
+// remain unrestricted. A new demand round releases the hold automatically.
+const demandTurn = i => P.demand?.[isleOf(i)]?.turn ?? 0
+const pickLater = i => bookState.mixedAhead?.[i] === demandTurn(i)
 // Shared single-plot operations. The caller handles inventory, feedback and saving once per batch.
 function sowField(i, aim = null, crop = plant(seed)) {
   globalThis.farmCloud?.record('sow', i, crop.n, aim)
@@ -36,6 +40,10 @@ function harvestField(i, store) {
   globalThis.farmCloud?.record('harvest', i, store)
   const result = collectCrop(i, store)
   lastHarvest[i] = p.n
+  if (bookState.mixedAhead?.[i] != null) {
+    delete bookState.mixedAhead[i]
+    if (!Object.keys(bookState.mixedAhead).length) delete bookState.mixedAhead
+  }
   if (result.complete) flashStart = performance.now()
   burst(i, store ? 'stock' : 'gold', p)
   return result
@@ -43,14 +51,109 @@ function harvestField(i, store) {
 function protectedHarvest(p) {
   return p.kind >= 2 || p.n === 5 || p.aim != null || plantMutations.valid(p.mutation)
 }
+// A show pick can also go in a dish or meet demand. Plan the larger
+// requirement, accounting for the dish's stored ingredients first.
+function showSeeds() {
+  if (!farmMastery.active('plan')) return []
+  const run = islandShows.progress()
+  const remaining = run.picks.slice(run.picked)
+  const targets = run.theme === 'prism' ? remaining.map(starShows.suggestion) : remaining
+  const route = targets.filter(q => q.region === s.isle).map(q => q.n)
+  const dish = bookState.dish
+  if (run.style != null || dish?.ticket !== 'show' + run.turn || dish.theme !== run.theme) return route
+  const items = dish.items.slice()
+  if (dish.plate?.fruit) items.push(dish.plate.fruit)
+  const stock = findGoods(items.map(({ n, region }) => ({ n, region })))
+  const shared = route.slice()
+  items.forEach(({ n, region }, i) => {
+    // A planned hybrid still needs an explicit choice in the seed bag.
+    if (stock[i] || n === 5 || region !== s.isle) return
+    const at = shared.indexOf(n)
+    if (at === -1) route.push(n)
+    else shared.splice(at, 1)
+  })
+  return route
+}
+// Use standing crops before seeds, reserving each for just one round.
+// Start the next pair only when the current one is fully accounted for.
+function mixedSweep(plots) {
+  const seeds = [], missing = []
+  const offer = islandDemand.offer(s.isle)
+  const stock = s.bag.slice(), growing = crops.map(() => 0)
+  for (const i of fieldsIn()) if (s.plots[i]) growing[s.plots[i].n]++
+  const standing = growing.slice()
+  for (const n of showSeeds()) {
+    if (seeds.length + missing.length >= plots.length) break
+    if (standing[n]) {
+      standing[n]--
+      continue
+    }
+    growing[n]++
+    if (stock[n]) {
+      stock[n]--
+      seeds.push(n)
+    } else missing.push(n)
+  }
+  // A shortage for island demand shouldn't interrupt a stocked show.
+  const showReady = seeds.length > 0 && !missing.length
+  function fill(pair) {
+    const need = pair.map(({ n, left }) => {
+      const used = Math.min(left, growing[n])
+      growing[n] -= used
+      return { n, count: left - used }
+    })
+    while (seeds.length + missing.length < plots.length) {
+      // Favour the larger shortage, alternating on ties for mixed neighbours.
+      need.sort((a, b) => b.count - a.count || a.n - b.n)
+      if (!need[0].count) break
+      const pick = need.find(q => q.count && stock[q.n]) || need[0]
+      pick.count--
+      if (stock[pick.n]) {
+        stock[pick.n]--
+        seeds.push(pick.n)
+      } else missing.push(pick.n)
+    }
+  }
+  if (offer) fill(offer.picks)
+  const current = seeds.length
+  const next = !missing.length
+  if (offer && next) fill(offer.next.map(n => ({ n, left: islandDemand.size })))
+  return { plots: plots.slice(0, seeds.length), seeds, missing, ahead: seeds.length - current, next, showReady }
+}
+// Preserve the last fruit for a later stop, without silently reordering
+// the player's stroke. A single harvest outside Sweep always overrides it.
+function showHarvest(plots) {
+  const run = islandShows.progress()
+  const key = run.theme === 'prism' ? chefMenu.note : q => (q.region ?? 0) * crops.length + q.n
+  let steps = run.picks.slice(run.picked).map(key)
+  if (run.theme === 'echo' && !run.picked) {
+    const first = plots.map(i => key(s.plots[i])).find(k => steps.includes(k))
+    if (first !== undefined) steps = starShows.mirror(steps, steps.indexOf(first))
+  }
+  const ripe = s.plots.filter(q => q?.g === 1).map(key)
+  return plots.filter(i => {
+    const fruit = key(s.plots[i])
+    if (fruit === steps[0]) steps.shift()
+    else if (steps.includes(fruit) &&
+        ripe.filter(k => k === fruit).length <= steps.filter(k => k === fruit).length) return false
+    ripe.splice(ripe.indexOf(fruit), 1)
+    return true
+  })
+}
 // Plan without consuming seeds. The preview and release use the same order.
 function sweepPlan(mode, path) {
-  const plots = [], missing = []
+  const plots = [], seeds = [], missing = []
   const left = s.bag.slice()
+  const later = []
+  const request = (mode === 'store' || mode === 'sell') && bookState.mixedAhead && islandDemand.offer(s.isle)
   let protectedCount = 0
   for (const i of new Set(path)) {
     if (!owned(i) || isleOf(i) !== s.isle) continue
     const p = s.plots[i]
+    if (mode === 'mixed') {
+      if (!p) plots.push(i)
+      continue
+    }
     if (mode === 'plant' || mode === 'replant') {
       if (p) continue
       const n = mode === 'plant' ? seed : lastHarvest[i]
@@ -60,21 +163,43 @@ function sweepPlan(mode, path) {
         continue
       }
       left[n]--
+      seeds.push(n)
     } else {
       if (p?.g !== 1) continue
       if (mode === 'sell' && protectedHarvest(p)) {
         protectedCount++
         continue
       }
+      if (request && request.picks.some(q => q.left)) {
+        if (pickLater(i)) {
+          later.push(i)
+          continue
+        }
+        const pick = request.picks.find(q => q.n === p.n && q.left)
+        if (pick) pick.left--
+      }
     }
     plots.push(i)
   }
-  return { plots, protectedCount, missing }
+  if (mode === 'mixed') return mixedSweep(plots)
+  // A complete stroke can collect the forecast last, even in reverse.
+  // Active picking challenges always keep the player's exact swipe order.
+  if (later.length && request.picks.every(q => !q.left)) {
+    const run = islandShows.progress()
+    const ordered = run?.picks.slice(run.picked).some(q =>
+      q.region === s.isle && later.some(i => s.plots[i].n === q.n))
+    if (!ordered) {
+      plots.push(...later)
+      later.length = 0
+    }
+  }
+  const ready = (mode === 'sell' || mode === 'store') && farmMastery.active('plan') ? showHarvest(plots) : plots
+  return { plots: ready, seeds, protectedCount, missing, held: later.length, showHeld: plots.length - ready.length }
 }
 function demandReceipt(bonus) {
   return bonus ? labelOf('海岛需求 +', 'Island demand +') + num(bonus) : ''
 }
-function harvestBatch(ready, store, protectedCount = 0) {
+function harvestBatch(ready, store, protectedCount = 0, held = 0, showHeld = 0) {
   const t = labelOf
   // Settle growth beside mixed crops before a neighbour disappears.
   advance(gameTime())
@@ -99,6 +224,8 @@ function harvestBatch(ready, store, protectedCount = 0) {
   const message = store ? t(`${n} 株已入库`, `Stored ${cropsLabel}`) :
     t(`已出售 ${n} 株 · 金币 +${coins}`, `Sold ${cropsLabel} · +${coins} coins`)
   note((bonus ? demandReceipt(bonus) + ' · ' : '') + message +
+    (showHeld ? t(' · 风筝会留用 ', ' · Held for show ') + showHeld : '') +
+    (held ? t(' · 下轮保留 ', ' · Held for next round ') + held : '') +
     (protectedCount ? t(' · 已保护 ', ' · Protected ') + protectedCount : '') +
     (extras ? t(' · 增产入库 +', ' · Extra stored +') + extras : '') +
     (mutations ? t(' · 新变异 ', ' · New mutations ') + mutations : '') +
@@ -107,17 +234,24 @@ function harvestBatch(ready, store, protectedCount = 0) {
     (complete ? t(' · 本岛图鉴集齐！', ' · Island album complete!') : ''))
   harvestReward(challenge, demandReceipt(bonus))
 }
+function seedCounts(seeds) {
+  return [...new Set(seeds)].map(n => ({ n, count: seeds.filter(id => id === n).length }))
+}
 function seedNeeds(missing) {
-  const names = [...new Set(missing)].map(n => fruitLabel(s.isle, n) + ' ×' + missing.filter(id => id === n).length)
+  const names = seedCounts(missing).map(({ n, count }) => fruitLabel(s.isle, n) + ' ×' + count)
   return labelOf('还需种子 · ', 'Seeds needed · ') + names.join(labelOf('、', ', '))
 }
-function plantBatch({ plots, missing }, repeat = false) {
+function plantBatch({ plots, seeds, missing, ahead }, mode = 'plant') {
   const t = labelOf
   advance(gameTime())
-  for (const i of plots) {
-    const n = repeat ? lastHarvest[i] : seed
+  for (const [index, i] of plots.entries()) {
+    const n = seeds[index]
     s.bag[n]--
     sowField(i, null, plant(n))
+    if (ahead && index >= plots.length - ahead) {
+      bookState.mixedAhead ??= {}
+      bookState.mixedAhead[i] = demandTurn(i)
+    }
   }
   selected = plots[0]
   bookState.revision++
@@ -125,7 +259,9 @@ function plantBatch({ plots, missing }, repeat = false) {
   chime([392, 523, 659])
   const count = plots.length
   const fruit = fruitLabel(s.isle, seed)
-  const message = repeat ? t(`已补种 ${count} 块田`, `Replanted ${count} ${count === 1 ? 'plot' : 'plots'}`) :
+  const message = mode === 'mixed' ? t(`混种 ${count} 株`, `Mixed · Planted ${count}`) +
+    (ahead ? t(` · ${ahead} 株下轮采摘`, ` · Pick ${ahead} next round`) : '') :
+    mode === 'replant' ? t(`已补种 ${count} 块田`, `Replanted ${count} ${count === 1 ? 'plot' : 'plots'}`) :
     t(`已种下 ${count} 株${fruit}，仅用库存`, `Planted ${count} × ${fruit} from stock`)
   const hint = missing.length ? seedNeeds(missing) : free() != null && demandAhead()
   note(message + (hint ? ' · ' + hint : ''))

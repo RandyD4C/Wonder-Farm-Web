@@ -11,7 +11,7 @@ const gameMap = (() => {
   function fitZoom() {
     if (!mobile.matches || !C.clientWidth) return 1
     const width = grazing ? 352 : 336
-    const height = grazing ? 224 : 260
+    const height = grazing ? 224 : springs.funded(s.isle) ? 298 : 260
     let k = Math.min(viewport.clientWidth / width, viewport.clientHeight / height)
     if (!grazing && sceneDetails.card() && viewport.clientWidth < 480 && islandProjects.level(s.isle)) {
       // When the plot card reduces the map height, leave the outcrop and
@@ -95,7 +95,7 @@ const gameMap = (() => {
 
   function keepSelectionVisible() {
     const view = camera()
-    const farmFit = view.fit && !grazing && !inTown && islandProjects.level(s.isle) > 0
+    const farmFit = view.fit && !grazing && !inTown && (islandProjects.level(s.isle) > 0 || springs.funded(s.isle))
     if (farmFit) {
       Object.assign(view, islandView())
       refresh()
@@ -112,6 +112,12 @@ const gameMap = (() => {
     const header = farmFit && height < 235 && width >= 480 ? 0 : 36
     const top = Math.min(height * 0.7, header + headroom * k)
     const bottom = Math.min(height * 0.3, 44 + 22 * k)
+    // A portrait plot card brings the zoom controls up below the spring.
+    // Leave room for its basin when the selected crop also fits.
+    if (farmFit && width < 480 && springs.funded(s.isle)) {
+      const room = height / 2 - $('sceneTools').offsetHeight - 12
+      view.y = Math.max(view.y, springArt.base + 6 - room / k)
+    }
     view.x = clamp(view.x, x - (width / 2 - side) / k, x + (width / 2 - side) / k)
     view.y = clamp(view.y, y - (height / 2 - bottom) / k, y + (height / 2 - top) / k)
     refresh()

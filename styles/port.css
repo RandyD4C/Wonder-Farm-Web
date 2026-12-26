@@ -372,7 +372,7 @@
 #contractDoor {
   width: 100%;
 }
-#contractRoute {
+#contractRoute, #renewIsland {
   background: #fffae6;
   border: 2px solid #d9ae60;
   border-radius: 9px;
@@ -380,6 +380,17 @@
   font: inherit;
   padding: 6px;
   max-width: 64%;
+}
+#contracts .renewChoice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: bold;
 }
 #body #contracts .item {
   padding: 5px 0;

@@ -93,22 +93,27 @@ const contracts = (() => {
     else if (need.length === 2) bonus = portBonus(150) + (remaining ? 200 : 0)
     else bonus = portBonus(300) + (remaining ? 1200 : 0)
     const reward = tour && turn >= 4 ? Math.min(route === 5 ? 3 : 1, tourDesigns.at(-1).marks - marks()) : 0
+    // Only a Trade or a Market/Feast (fruit and production together)
+    // can renew one of its supplying islands. No banked refills.
+    const renewals = route === 4 || event?.stage ? islandDemand.renewals(need) : []
     return {
-      turn, need, items, ready: !missing.length, bonus, day, remaining, reward, event,
+      turn, need, items, ready: !missing.length, bonus, day, remaining, reward, event, renewals,
       assist, craft,
       total: items.reduce((sum, q) => sum + (q?.v ?? 0), bonus),
       stamps: portStamps(tour ? 5 : need.length),
       xp: event ? contractXP.festival : tour ? contractXP.tour : contractXP.local,
     }
   }
-  function deliver(route, turn, ids) {
+  function deliver(route, turn, ids, renew = null) {
     const deal = offer(route)
     if (!deal || (!deal.ready && !deal.assist) || turn !== deal.turn || !Array.isArray(ids) ||
         ids.length !== deal.items.length || deal.items.some((q, i) => (q?.id ?? null) !== ids[i])) return false
+    if (renew !== null && !deal.renewals.includes(renew)) return false
     if (deal.assist && !adventureLoot.usePass()) return false
     // Lock in past growth before changing the rate of an island.
     if (route === 4 && turn < 4) advance(gameTime())
     useGoods(deal.items.filter(Boolean))
+    if (renew !== null) P.demand[renew].repeats = 0
     if (route < 4 && deal.remaining) {
       if (!P.contractDay || P.contractDay.day < deal.day) P.contractDay = { day: deal.day, paid: [0, 0, 0, 0] }
       P.contractDay.paid[route]++

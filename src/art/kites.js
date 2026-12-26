@@ -145,17 +145,82 @@ const kiteArt = (() => {
       '        ###',
     ]),
   ]
+  // Special shows change only the leader. The earned partner and ribbon
+  // still follow the technique used on the night of that show.
+  const starSails = {
+    echo: { hue: 264, rows: mirror([
+      '      #    ',
+      '      ##   ',
+      '     #hl#  ',
+      '   # #hr###',
+      '  #b##lhbbb',
+      ' #bhb#hbbyb',
+      '#bhll#bwwbb',
+      '#hlbh#by#wb',
+      '#lbghbby##w',
+      '#hbhhbbbrbb',
+      '#bbhb#bhww#',
+      '#b#hb##blhl',
+      '## ## #hgyy',
+      '#     #bhwy',
+      '       #bhh',
+      '        ##b',
+      '          #',
+    ]) },
+    prism: { hue: 183, rows: mirror([
+      '       #   ',
+      '      #b#  ',
+      '     #hb###',
+      '#   #lhlbww',
+      '## #hhbblhh',
+      '#h##lhlhhyg',
+      '#lbhhly#hgw',
+      '#hlhlhw#hbw',
+      '#bhbhhlwhgb',
+      ' #bhlgyhhbw',
+      '  #bbhlblbw',
+      '   ##bhhbww',
+      '     #bbwww',
+      '      ##bww',
+      '        #bb',
+      '         #g',
+      '         #y',
+    ]) },
+    phoenix: { hue: 9, rows: mirror([
+      ' #       # ',
+      ' ##   # #y#',
+      ' #l#  #y#yh',
+      ' #yh# #lhyy',
+      '#bhhl##ywww',
+      '#hyhhl#bw#w',
+      ' #hyhlhbwyy',
+      '#bhlyhhhwwy',
+      ' #bhyhlylyw',
+      '  #b#hlbygw',
+      '   # #bhywy',
+      '      #lbgh',
+      '     #yhbhb',
+      '    #lb#hly',
+      '   #h# #bhw',
+      '   ##   #hy',
+      '        #bl',
+      '         #y',
+      '          #',
+    ]) },
+  }
   const ink = '#37213d', gold = '#ffcb3f', cream = '#fff9d7'
-  function single(g, id, style, x, y, t) {
-    const design = id % shapes.length, lap = Math.floor(id / shapes.length)
-    const hue = ([164, 23, 203, 280, 340, 16, 218, 260][design] + Math.round(lap * 137.508)) % 360
+  function single(g, id, style, x, y, t, theme) {
+    const sail = starSails[theme]
+    const design = sail ? -1 : id % shapes.length, lap = Math.floor(id / shapes.length)
+    const hue = sail ? sail.hue + (id * 17 % 59) - 29 :
+      ([164, 23, 203, 280, 340, 16, 218, 260][design] + Math.round(lap * 137.508)) % 360
     const trim = ['#57eaff', '#ffe352', '#ff5997'][style + 1]
     const colors = {
       '#': ink, w: cream, y: gold, r: '#eb4951', g: trim,
       b: `hsl(${hue} 67% 37%)`, h: `hsl(${hue} 89% 54%)`, l: `hsl(${hue} 94% 77%)`,
     }
     const { box, ball, line, spark } = portPaint(g)
-    const rows = shapes[design]
+    const rows = sail ? sail.rows : shapes[design]
     g.save()
     g.translate(Math.round(x), Math.round(y))
     for (const side of [-1, 1]) {
@@ -187,9 +252,10 @@ const kiteArt = (() => {
       }
     }
     // A light edge separates the silhouette from trees and night skies.
+    const crowned = sail && starShows.ribbons(theme).size === 3
     rows.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
-        if (row[i] === '#') box(2 * i - row.length - 1, 2 * j - rows.length - 1, 4, 4, cream)
+        if (row[i] === '#') box(2 * i - row.length - 1, 2 * j - rows.length - 1, 4, 4, crowned ? gold : cream)
       }
     })
     rows.forEach((row, j) => {
@@ -198,7 +264,17 @@ const kiteArt = (() => {
         if (color) box(2 * i - row.length, 2 * j - rows.length, 2, 2, color)
       }
     })
-    spark(-22, -9 + 2 * Math.sin(t * 2), 2, gold)
+    if (crowned) {
+      box(-29, -13, 15, 7, ink)
+      box(-28, -12, 13, 5, gold)
+      for (let i = -1; i <= 1; i++) {
+        const x = -23 + 5 * i, y = i ? -16 : -18
+        box(x - 1, y - 1, 5, 5, ink)
+        box(x, y, 3, -10 - y, gold)
+        box(x, -11, 3, 3, i ? cream : trim)
+      }
+      spark(-12, -16 + 2 * Math.sin(t * 2), 2, gold)
+    } else spark(-22, -9 + 2 * Math.sin(t * 2), 2, gold)
     spark(21, 12 + 2 * Math.cos(t * 2), 2, cream)
     g.restore()
   }
@@ -210,13 +286,13 @@ const kiteArt = (() => {
     const offset = 1 + (lap - 1 + (style + 1) * 2) % (shapes.length - 1)
     return (id + offset) % shapes.length
   }
-  function draw(g, id, style, x, y, t = 0) {
+  function draw(g, id, style, x, y, t = 0, theme = starShows.edition(id)) {
     const second = partner(id, style)
     if (second == null) return single(g, id, style, x, y, t)
     g.save()
     g.translate(Math.round(x), Math.round(y))
     portPaint(g).line(-16, 12, 7, -1, gold, 2)
-    single(g, id, style, 7, -1, t)
+    single(g, id, style, 7, -1, t, theme)
     // Two pixels per stitch on the leader, one on the trailing kite.
     g.scale(.5, .5)
     const bob = Math.round(2 * Math.sin(t * 2))

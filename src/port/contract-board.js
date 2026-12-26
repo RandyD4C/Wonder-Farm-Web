@@ -63,6 +63,15 @@ function contractBoard(route = s.isle, message = '') {
     })
     return missing.join('') + `<div class="packedGoods">${packed.join('')}</div>`
   }
+  function renewChoice() {
+    if (!deal.renewals.length) return ''
+    const chosen = deal.renewals.includes(bookState.renewIsland) ? bookState.renewIsland : s.isle
+    return `<label class="renewChoice">${t('下次采摘奖励', 'Next harvest bonus')}
+      <select id="renewIsland">${deal.renewals.map(r => {
+        const { full } = islandDemand.offer(r)
+        return `<option value="${r}" ${r === chosen ? 'selected' : ''}>${isleName(r)} +${num(full)}</option>`
+      }).join('')}</select></label>`
+  }
   const shipment = deal?.event && contracts.available(craftRoute) ? menuName(route) : shipmentName(route)
   const send = deal?.assist ? t('用券交付', 'Use pass & deliver') : collecting ?
     t('交付' + shipment + '单', 'Deliver ' + shipment) : t('交付', 'Deliver')
@@ -92,6 +101,7 @@ function contractBoard(route = s.isle, message = '') {
           t('本岛今日加奖已用完，明日恢复。', 'Regular rate. This island’s bonuses return tomorrow.')}</small>` : ''}
         ${cargo()}
         ${tour ? passOptions(deal) : ''}
+        ${renewChoice()}
         <div class="contractPrize">
           <b>+${deal.xp} XP · +${deal.stamps} ${t('邮票', 'stamps')}</b>
           ${canSend && (!choice || deal.assist) ? `<span>${num(deal.total-deal.bonus)}${t(' 货值 + ', ' resale + ')}${num(deal.bonus)}${t(' 奖金', ' bonus')}</span>` : ''}
@@ -130,16 +140,29 @@ function contractBoard(route = s.isle, message = '') {
   $('backToPort').onclick = () => port(0)
   if (!tour) $('grandTour').onclick = () => contractBoard(tourRoute())
   if (!deal) return
+  // Follow the chosen island across sourcing trips, even when another
+  // island supplies the last ingredient.
+  function rememberIsland() {
+    if (!$('renewIsland')) return
+    bookState.renewIsland = +$('renewIsland').value
+    save()
+  }
+  if ($('renewIsland')) $('renewIsland').onchange = rememberIsland
   for (const button of $('contracts').querySelectorAll('[data-source]')) {
-    button.onclick = () => findContractGood(deal.need[+button.dataset.source], route)
+    button.onclick = () => {
+      rememberIsland()
+      findContractGood(deal.need[+button.dataset.source], route)
+    }
   }
   $('shipContract').onclick = () => {
     const ids = deal.items.map(q => q?.id ?? null)
+    const renew = $('renewIsland') ? +$('renewIsland').value : null
     const target = contracts.nextDesign()
-    if (staleBook || olderJournal() || deal.total !== contracts.offer(route)?.total || !contracts.deliver(route, deal.turn, ids)) {
+    if (staleBook || olderJournal() || deal.total !== contracts.offer(route)?.total || !contracts.deliver(route, deal.turn, ids, renew)) {
       return contractBoard(route, t('合约已变动，请重新核对。', 'Offer changed. Check this delivery again.'))
     }
-    globalThis.farmCloud?.record('contract', route, deal.turn, ids)
+    globalThis.farmCloud?.record('contract', route, deal.turn, ids, renew)
+    if (renew !== null) delete bookState.renewIsland
     if (deal.reward && !contracts.nextDesign()) bookState.tourRoute = festivalRoute
     bookState.revision++
     refresh()
@@ -147,7 +170,8 @@ function contractBoard(route = s.isle, message = '') {
     const receipt = t('已交付', 'Delivered') + ' · +' + num(deal.total) + t(' 金币', ' coins') +
       ' · +' + deal.xp + ' XP · +' + deal.stamps + t(' 邮票', ' stamps') +
       (deal.reward ? ' · +' + markCount(deal.reward) : '') +
-      (deal.assist ? t(' · 已用 1 张交付券', ' · 1 pass used') : '')
+      (deal.assist ? t(' · 已用 1 张交付券', ' · 1 pass used') : '') +
+      (renew === null ? '' : ' · ' + isleName(renew) + t(' 采摘奖励已恢复', ' harvest bonus restored'))
     if (deal.event?.stage === 2) return festivalShelf(receipt, deal.event.host)
     if (route === 4 && deal.turn === 3) return tourComplete(receipt)
     if (deal.reward && contracts.marks() >= target.marks) return tourCollection(receipt, target)

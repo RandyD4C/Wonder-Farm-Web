@@ -1,4 +1,4 @@
-#farmTray[hidden], #sweepTools[hidden], #quickFarm[hidden],
+#farmTray[hidden], #sweepTools[hidden], #sweepTools [hidden], #quickFarm[hidden],
 #detailBar #quickFarm canvas, #detailSheet[data-mode='full'] #detailBar #quickFarm {
   display: none;
 }
@@ -42,7 +42,27 @@
   font-size: 12px;
   text-align: center;
 }
-#seedDemand [data-ahead] {
+#seedDemand > span { text-align: center }
+#seedDemand #plantMix {
+  margin-top: 3px;
+  border-radius: 8px;
+  padding: 7px 6px;
+  color: #fffbe0;
+  background: #17634f;
+  font-size: 12px;
+  font-weight: bold;
+}
+#seedDemand #refillMix {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px;
+  border: 2px solid #be8043;
+  border-radius: 8px;
+  background: #ffdf9a;
+  font-size: 13px;
+  font-weight: bold;
+}
+#seedDemand [data-ahead], #seedDemand #renewDemand {
   color: inherit;
   font: inherit;
   padding: 6px 3px;

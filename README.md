@@ -100,9 +100,17 @@ Choose **Sweep** and drag across plots. Checkmarks preview the selection until y
 
 **Plant** uses the selected seed. **Replant** remembers the last crop harvested on each plot, including after a reload. Both use only seeds in your bag. In Replant, **Need** shows the shortage for each crop across the current island. You can buy one seed or the displayed shortfall at the quoted price. Hybrid seeds still require breeding or rewards.
 
-At 16 plots an island starts requesting two crops. Check **Seeds** or the island map. Harvest six of each in any order to collect 6,600–8,400 extra coins. Tap either crop in Seeds to start a sweep. Selling and storing both count, and you can still use the stored fruit for recipes or deliveries. Each island keeps its own counts until you finish the pair, then switches to a new request. Other crops leave the counts alone.
+At 16 plots an island starts requesting two crops. Check **Seeds** or the island map. Harvest six of each in any order. The full bonus is 6,600–8,400 coins. Tap either crop in Seeds to start a sweep. Selling and storing both count, and you can still use the stored fruit for recipes or deliveries. Each island keeps its own counts until you finish the pair, then switches to a new request. Other crops leave the counts alone.
+
+After all four gilded gates, each island starts at full pay, including any request in progress. Its next request pays 25% of the listed full bonus, then 10% on further repeats. Switching islands or reloading keeps each rate. Ordinary crop prices, stored goods and listings keep their full value.
+
+**Trade** and the festival **Market** and **Feast** combine crops with production. Before shipping, pick one of the supplying islands under **Next harvest bonus**. Its current pair returns to full pay with all picks preserved. After that pair the rate steps down again. You cannot bank refills. Local orders and the festival’s opening Harvest keep their usual rewards.
 
 While planting a requested crop with **Sweep**, you can buy just the seeds still needed. Once enough crops are in the ground, **Pick next round** shows the next pair. Plant those in spare plots and wait to pick them until you finish the current request.
+
+Choose **Sweep → Mixed** or **Seeds → Plant mix** to plant both requested crops in one drag. The fruit on each empty plot previews what will grow there. Green covers the current request. Keep dragging onto spare plots to plant ahead in gold. Release to use seeds from your bag, or release outside the map to cancel. If you're short, you can buy the displayed mix at the quoted price or use the stock you have.
+
+A gold hourglass marks crops planted ahead. Sweep holds them until the current request is complete. A full sweep can collect them last, even if you started at the gold end. When moving a gold crop could affect an active picking challenge, Sweep leaves early picks in the field. Leave Sweep to pick one immediately.
 
 Music starts on your first interaction unless you muted the game. The speaker opens separate music and effects sliders. This browser remembers the levels and mute setting.
 
@@ -133,6 +141,9 @@ You earn the resale value of both fruits plus one tip. Match the sweetness, cove
 | Sweetness | 100 | 100 |
 | All three flavors | 300 | 1,200 |
 | Both | 500 | 2,400 |
+| All three flavors and the technique's ✦ rule | — | 3,600 from show 9 |
+
+From the ninth kite show, two techniques offer optional chef challenges. Match **all three flavors** and the ✦ rule under one technique. A fruit name asks you to use that ingredient. Tap its technique to browse the fruit's island without losing your pair. **Same score**, **1 apart** and **2 apart** compare the two fruit sweetness scores before cooking. Check the preview before planting. Each top-tip dish needs at least one fruit outside the picking list, and you can still finish the show with a regular dish.
 
 You can plan a dish before you have the ingredients. Once the combination works, use the button below the techniques to find a missing fruit. If you need both, water the first crop to reveal a shortcut to the second. Choose **Store** on its plot to return to the dish. A chef order opened from a contract respects its set-aside fruit. Your farm remembers the dish you are planning. **Bulk sell** reserves its available ingredients unless you uncheck the dish under **Reserve for this sale**.
 
@@ -175,6 +186,61 @@ Each host awards a permanent lantern. Place it on any island under **Decor → L
 After all four gilded gates, open **Tasks → Kite show**. Preview the picking order and try a dish before paying. Windbell costs 18,000 coins, Citrus 26,000, Frost 34,000 and Starlight 42,000. Sponsorship lasts until you finish, even across saves. Free picking challenges are still available between shows.
 
 Complete the harvest and serve the dish in either order. Storing the first and last requested crops always gives you a possible pairing. Returning hosts invite guest islands, so check the two origins on the chef's menu. The cooking style determines the ribbons. After eight designs it also chooses a second kite to fly alongside the first. Tap a flying kite or open **Kites** to move, replace or take down a design. Your collection is permanent.
+
+### Second servings
+
+From show 9, pick the first requested crop before serving to reveal a guest's preferred start and required finish. Selling or storing that crop both work. Choose two fruits for the main dish, then open **Second serving**. You can still serve the original dish at any time for its usual tip.
+
+- **Pantry** starts with a portion of either main fruit. Link three different toppings to earn 1 mastery star and 1 stamp. Start on the guest's preferred flavor for 2 stars and 2 stamps without using any extra fruit.
+- **Orchard** starts with one extra fruit of the requested flavor. Link two different toppings to earn 2 stars and 2 stamps. Some requests use the picking list. Others give you a reason to grow something different or use stored goods.
+
+Each topping connects two flavors in either direction. Match the current flavor and land on the target on the last move. After the first topping, the guest suggests an alternative with a topping to use or skip. Check the finish too. Even when the target stays the same, the path changes.
+
+- **Keep** follows the original request for the original reward.
+- **Adapt** keeps your first move, changes the available toppings and gives you one more move. Meet both new conditions for an extra star and stamp.
+
+Switch between the two paths or **Undo** for free. An unfinished path can be resumed on the same device. **Add to dish** attaches the solution and reserves any extra fruit in Bulk sell. You can still edit or remove the serving. The Kitchen consumes the ingredients and pays their resale value plus one main dish tip when you serve. Stars and stamps arrive when the whole show ends.
+
+### Farm mastery
+
+Open **Kite show → Mastery** after eight shows. Each island and technique combination counts once, including earlier kites. Choose abilities for free before sponsoring. The current show's choices stay fixed, so changes during a show apply to the next one.
+
+| Unlock | Goal | Benefit |
+| --- | --- | --- |
+| Crop Plan | 8 shows | Mixed prioritizes the island's remaining picks and planned dish, then fills demand. Sweep holds fruit needed for later picks. Exit Sweep to harvest it individually. Plant hybrids manually. |
+| Infusion | 2 stars and all 3 techniques | When two fruits cover two requested flavors, any technique can supply the third. Its sweetness and kite partner stay the same. |
+| Courier | 6 stars, 5 combinations and both serving styles | After the first pick, spend a spare Common fruit of the matching flavor to cover one later stop. Hybrids, mutations, fruit with extra effects and planned ingredients stay protected. This earns no harvest or sale credit. |
+| Two active abilities | 10 stars, 8 combinations and 2 of each serving | Combine two abilities for a show. |
+| Three active abilities | 20 stars, all 12 combinations and 4 of each serving | Equip all three together. |
+
+### Star shows
+
+With three ability slots, open **Kite show → Star shows**. All lifetime stars above 20 count, including those earned before this update. Each entry costs stars in place of the normal coin sponsorship. Windbell costs 4, Citrus 5, Frost 6 and Starlight 7. Previews are free. Entering pays once, even if you leave and resume. Spending never reduces lifetime mastery, stamps or abilities.
+
+| Show | How to play |
+| --- | --- |
+| Echo bat | Open with any of the first three crops. The other two follow in rotation, then mirror your first two picks in reverse. |
+| Prism ray | Pick by flavor in order. A matching crop on any island counts. |
+| Dawn phoenix | Pick two crops and serve. The technique decides the remaining route. Check the Kitchen for this show's island and pick count under each technique. |
+
+During a Star show, **Keep** also saves the starting fruit in Storage. Pantry saves the main fruit you started with. Orchard saves the extra fruit. You get the full tip and the resale value of the fruit actually used. **Adapt** uses all the ingredients and earns the extra star and stamp. The second serving is always optional.
+
+Each win adds a permanent kite to **My kites**. Win the same Star show with all three techniques to crown every copy of its kite. A check beside a technique in the Kitchen means you already have its ribbon.
+
+### Island restoration
+
+Open **Tasks → Island restoration** after your first crown. Previous crowns count. Pick a site to see its landmark and fee. Funding is optional and leaves your crowns and mastery intact.
+
+| Permanent landmark | Crowns needed | One-time cost |
+| --- | ---: | ---: |
+| Lily Spring on Windbell | 1 | 48,000 |
+| Citrus Wheel on Citrus | 1 | 88,000 |
+| Cedar Baths on Frost | 2 | 140,000 |
+| Starfall Shrine on Starlight | 3 | 220,000 |
+
+Turn the tiles until water reaches every square, then open the channel. A tap turns clockwise. Right-click or Shift-click turns the other way. Restore the Inlet and Cascade in either order. Each site keeps its layouts and your unfinished work. Undo and Reset are free. Tap a restored landmark on the farm to see its helpers or open Trade for that island. It adds no production bonus.
+
+Signed-in Pals can see funded projects independently of private farm visits. Under **Pals → Help restore**, either player can help the other for free without owning a crown. Solve a channel and choose **Send to Pal**. Only one contribution per channel is needed. The owner opens **Pal help ready** in Pals or checks help at the site to accept it. The helper can revisit the finished project under **Pals → Springs**. Solo and offline players can complete both channels themselves.
 
 ## Plant mutations
 

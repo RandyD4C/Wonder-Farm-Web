@@ -7,7 +7,8 @@ const { compileFunction } = require('node:vm')
 // its own game state, clock and random draws.
 const rules = [
   'core/initial', 'islands/progression', 'farm/mutations', 'core/adventures', 'core/manor', 'farm/growth', 'farm/fields',
-  'port/orders', 'port/contracts', 'port/projects', 'port/flavors', 'port/shows', 'port/demand',
+  'port/orders', 'port/contracts', 'port/projects', 'port/flavors', 'port/mastery', 'port/star-shows', 'port/shows', 'port/demand',
+  'port/spring-channels', 'port/springs',
   'ranch/pens', 'town/state', 'market/club', 'farm/garden',
   'market/catalog', 'welcome/rewards', 'port/workshop', 'social/exchange',
   'town/production', 'town/deliveries', 'ranch/fair', 'ranch/care',
@@ -15,13 +16,13 @@ const rules = [
 ]
 const games = [
   'town/heist-grid', 'town/heist-levels', 'town/heist-ranch', 'town/heist',
-  'town/combat', 'fifth/adventures-routes',
+  'town/combat', 'fifth/adventures-routes', 'port/spring-channels',
 ]
 const file = name => 'src/' + name + '.js'
 const sources = names => names.map(name => readFileSync(join(__dirname, '..', file(name)), 'utf8')).join('\n')
 
 const initial = compileFunction(sources(['core/initial']) + '\nreturn newFarm')()
-const engines = compileFunction(sources(games) + '\nreturn { heistGame, townCombat, heistRelay }')()
+const engines = compileFunction(sources(games) + '\nreturn { heistGame, townCombat, heistRelay, springChannels }')()
 const simulate = compileFunction(`
   'use strict'
   const location = { hash: '' }
@@ -42,7 +43,7 @@ const simulate = compileFunction(`
     crops, plantMutations, manor, adoptionFee, advance, weather, ripe, plant, cost, canRescue, collectCrop,
     owned, isleOf, annex, nextLand, readyZone, costLand, recipeFor, fieldsIn,
     P, T, barn, farmClub, createGarden, journeyRewards, adventureLoot, slingGame, outfits, gemPacks, recordGems,
-    useGoods, findGoods, storage, contracts, islandProjects, islandShows, islandDemand,
+    useGoods, findGoods, storage, contracts, islandProjects, islandShows, islandDemand, farmMastery, starShows, springs,
     acceptOrder, charms, recipes, jamPrice, startBatch, instantBatch, clockHand, works,
     invasion, townCombat, createFishery, createExpedition, nearShoal, roundRandom,
     stateOf, seconds, animalType, ranchPrice, newResident, barnTake, barnFeed, pastureFair,

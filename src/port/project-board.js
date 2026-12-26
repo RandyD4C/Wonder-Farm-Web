@@ -62,7 +62,7 @@ function projectBoard(region = null, message = '') {
         <button id="projectBack">‹ ${selected ? t('全部工程', 'All projects') : contractName(4)}</button>
       </div>
       ${message ? `<p role="status" class="contractNote">${message}</p>` : ''}
-      ${selected ? detail() : overview()}
+      ${selected ? detail() : springBoard.door() + overview()}
     </div>`)
   for (const cv of $('contracts').querySelectorAll('[data-project]')) {
     const g = cv.getContext('2d')
@@ -71,15 +71,7 @@ function projectBoard(region = null, message = '') {
   }
   for (const b of $('contracts').querySelectorAll('[data-site]')) b.onclick = () => projectBoard(+b.dataset.site)
   $('projectBack').onclick = () => selected ? projectBoard() : contractBoard(tourRoute())
-  function visit() {
-    closeModal()
-    if (farmSweep.active()) farmSweep.exit()
-    if (grazing || sailing || inTown) ranchSwitch(false)
-    sceneDetails.close()
-    enterFields(region)
-    refresh()
-  }
-  if ($('visitProject')) $('visitProject').onclick = visit
+  if ($('visitProject')) $('visitProject').onclick = () => visitFields(region)
   if ($('useProject')) $('useProject').onclick = () => useProject(region)
   if ($('fundProject')) $('fundProject').onclick = () => {
     if (staleBook || olderJournal() || !islandProjects.build(region, current, price)) {
@@ -87,7 +79,7 @@ function projectBoard(region = null, message = '') {
     }
     globalThis.farmCloud?.record('project', region, current, price)
     bookState.revision++
-    visit()
+    visitFields(region)
     chime([392, 523, 659, 784, 1047])
     note(title(region) + ' · ' + stageName(current+1) + ' ✓ · ' + benefit(region, current+1), 3600)
   }

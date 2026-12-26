@@ -21,6 +21,30 @@ function drawIcon(el, id) {
   ghIcon(el.getContext('2d'), id)
 }
 const free = () => openGround()
+function payForSeeds(items, total) {
+  const discount = stock()
+  for (const { n, count } of items) {
+    for (let j = 0; j < count; j++) globalThis.farmCloud?.record('seed', n)
+    if (n === discount) s.bought = Math.min(3, s.bought + count)
+  }
+  s.cash -= total
+}
+function mixedRefill() {
+  const { missing, seeds, next } = sweepPlan('mixed', fieldsIn())
+  if (!missing.length) return null
+  const items = seedCounts(missing)
+  const total = items.reduce((sum, { n, count }) => sum + cost(n, count), 0)
+  return { items, total, available: seeds.length, next }
+}
+// Check the whole quote before recording any of the usual single-seed buys.
+function buyMixedSeeds(quote) {
+  const bill = mixedRefill()
+  if (!bill || staleBook || olderJournal() || s.cash < bill.total || quote.total !== bill.total ||
+      JSON.stringify(quote.items) !== JSON.stringify(bill.items)) return false
+  payForSeeds(bill.items, bill.total)
+  for (const { n, count } of bill.items) s.bag[n] += count
+  return true
+}
 function purchaseSeed(i, shown, count = 1) {
   if (i === 5) return false
   const pay = cost(i, count)
@@ -34,9 +58,7 @@ function purchaseSeed(i, shown, count = 1) {
     note('购买' + speciesName(i) + '种子还差 ' + (pay - s.cash) + ' 金币。')
     return false
   }
-  for (let n = 0; n < count; n++) globalThis.farmCloud?.record('seed', i)
-  s.cash -= pay
-  if (pay < count * crops[i][1]) s.bought = Math.min(3, s.bought + count)
+  payForSeeds([{ n: i, count }], pay)
   return true
 }
 function seedShortfall(n, replant) {
@@ -125,6 +147,7 @@ function buttons() {
 }
 function pickSeed(i) {
   seed = i
+  if (farmSweep.active('mixed')) farmSweep.select('plant')
   let open = free()
   if ((s.plots[selected] || !owned(selected)) && open != null) selected = open
   if (i === 5 && !s.bag[i]) mix()
@@ -207,7 +230,7 @@ function ui() {
       ? '用两种花粉培育' + speciesName(5) + '种子'
       : '买入一粒' + speciesName(seed) + '种子，放入种子袋'
   const count = seedBundle(), refill = $('buyStock')
-  refill.hidden = seed === 5 || count < 2
+  refill.hidden = seed === 5 || count < 2 || farmSweep.active('mixed')
   if (!refill.hidden) {
     const total = cost(seed, count)
     refill.dataset.fee = total
@@ -247,6 +270,7 @@ function ui() {
       ? target + (p.aim != null ? labelOf(' · 仅催熟', ' · Ripen only') : '')
       : '选一株催熟提质'
   }
+  const held = ready && pickLater(selected)
   let title, desc
   if (!open) {
     title = '草甸 · 待开垦'
@@ -279,7 +303,8 @@ function ui() {
   } else if (ready) {
     title = nameOf(p)
     const bonus = plantMutations.valid(p.mutation) ? ' · 变异 ×' + plantMutations.factor(p.mutation) : ''
-    desc = kinds[p.kind] + ' · ' + p.w + ' kg · 已成熟' + bonus
+    const status = held ? labelOf('下轮再采', 'Pick next round') : '已成熟'
+    desc = kinds[p.kind] + ' · ' + p.w + ' kg · ' + status + bonus
     a.textContent = '收获出售　+' + num(p.value) + ' 金币'
   } else {
     const bonus = growthBonus(p, selected, t)
@@ -298,7 +323,7 @@ function ui() {
   $('chooseSeed').textContent = title
   $('chooseSeed').disabled = !open
   $('detail').textContent = desc
-  $('detail').classList.toggle('short', desc.includes('还差'))
+  $('detail').classList.toggle('short', held || desc.includes('还差'))
   $('progress').style.display = p && !ready ? 'flex' : 'none'
   $('progress').firstElementChild.style.width = (p ? p.g * 100 : 0) + '%'
   const mutation = p?.mutation ?? p?.infusion
@@ -319,6 +344,15 @@ function ui() {
 function growSecondsLeft(p, weather, bonus) {
   return Math.ceil(((1 - p.g) * crops[p.n][2]) / growthRate(p, weather, bonus))
 }
+function visitFields(region) {
+  closeModal()
+  if (farmSweep.active()) farmSweep.exit()
+  if (grazing || sailing || inTown) ranchSwitch(false)
+  sceneDetails.close()
+  enterFields(region)
+  refresh()
+}
+
 function refresh() {
   buttons()
   ui()

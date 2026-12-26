@@ -6,16 +6,17 @@ const vm = require('node:vm')
 
 const source = [
   'core/initial', 'core/state', 'core/save', 'islands/progression', 'farm/mutations', 'core/adventures', 'core/manor',
-  'farm/growth', 'farm/fields', 'farm/controls', 'farm/actions', 'port/orders', 'port/flavors', 'port/shows',
+  'farm/growth', 'farm/fields', 'farm/controls', 'farm/actions', 'port/orders', 'port/flavors', 'port/mastery', 'port/star-shows', 'port/shows',
   'port/demand', 'farm/setup', 'town/deliveries',
 ].map(file => readFileSync(join(__dirname, '../src', file + '.js'), 'utf8')).join('\n')
 const game = new vm.Script(source + `
   const barn = s.barn ??= { feed: 8, counts: [0,0] }
   const T = s.town ??= { jobs:[0,0,0], collected:0, wood:0, trips:0 }
   s.ocean ??= { catches:0, records:[], expedition:{ pearls:0, best:0, relics:[] } }
-  ;({ s, m:manor, save, advance, sale, plant, harvestField, sowField, recipeFor, costLand, cost, purchaseSeed,
+  refresh = save
+  ;({ s, m:manor, save, advance, sale, plant, plantBatch, harvestField, sowField, recipeFor, costLand, cost, purchaseSeed,
       acceptOrder, tRequest, tManifest, mutation:plantMutations, travel, owned, adopt, stale:()=>staleBook,
-      annex, sweep: sweepPlan, seedShortfall })
+      annex, sweep: sweepPlan, seedShortfall, mixedRefill, buyMixedSeeds })
 `)
 function start(store = {}) {
   const nodes = {
@@ -28,7 +29,7 @@ function start(store = {}) {
     document: { getElementById: id => nodes[id] ??= { getContext() {} }, querySelectorAll: () => [] },
     matchMedia: () => ({ addEventListener() {} }), ResizeObserver: class {},
     farmClub: { harvest() {}, planted() {} }, performance, tBoost: () => 10,
-    note() {}, closeModal() {}, burst() {}, num: String,
+    note() {}, closeModal() {}, burst() {}, chime() {}, num: String,
   })
 }
 const copy = obj => JSON.parse(JSON.stringify(obj))
@@ -86,6 +87,130 @@ test('reloading between harvesting and replanting remembers the crop on each cle
   assert.deepEqual([...plan.missing], [1])
 })
 
+test('a mixed stroke previews only touched empty plots and uses the last four for the next request', () => {
+  const { s, sweep } = start()
+  s.plots.fill(null)
+  s.bag = [6, 6, 6, 6, 6, 1]
+  const field = [0,1,2,3,7,6,5,4,8,9,10,11,15,14,13,12]
+  assert.deepEqual([...sweep('mixed', field).plots], [])
+  s.land = 32
+  const before = copy(s)
+  const plan = sweep('mixed', [0, 0, 16, ...field])
+  assert.deepEqual([...plan.plots], field)
+  assert.deepEqual([...plan.seeds.slice(0, 12)].sort(), [0,0,0,0,0,0,2,2,2,2,2,2])
+  assert.deepEqual([...plan.seeds.slice(12)].sort(), [1,1,3,3])
+  assert.equal(plan.ahead, 4)
+  assert.deepEqual(copy(s), before)
+  const first = sweep('mixed', field.slice(0, 5))
+  assert.deepEqual([...first.seeds], [...plan.seeds.slice(0, 5)])
+  assert.equal(first.ahead, 0)
+})
+
+test('a mixed sweep accounts for earlier picks and standing crops, and never replaces missing stock with other seeds', () => {
+  const { s, sweep } = start()
+  s.land = 16
+  s.plots.fill(null)
+  s.port.demand = { 0: { turn: 0, counts: [4, 1] } }
+  s.plots[2] = { n: 2, g: .3 }
+  s.plots[3] = { n: 0, g: 1 }
+  s.bag = [1, 6, 2, 6, 16, 10]
+  const plan = sweep('mixed', [3, 4, 4, 5, 2, 6, 7, 8, 9, 10])
+  assert.deepEqual([...plan.plots], [4, 5, 6])
+  assert.deepEqual([...plan.seeds].sort(), [0, 2, 2])
+  assert.deepEqual([...plan.missing], [2, 2])
+  assert.equal(plan.ahead, 0)
+  assert.deepEqual(s.bag, [1, 6, 2, 6, 16, 10])
+})
+
+test('one stroke can finish two requests that share an ingredient without counting any seed or plant twice', () => {
+  const { s, sweep } = start()
+  s.land = 16
+  s.plots.fill(null)
+  s.port.demand = { 0: { turn: 1, counts: [4, 4] } }
+  s.plots[0] = { n: 3, g: 1 }
+  s.bag = [6, 2, 0, 7, 6, 0]
+  const plan = sweep('mixed', Array.from({ length: 16 }, (_, i) => i))
+  assert.deepEqual([...plan.seeds.slice(0, 3)].sort(), [1, 1, 3])
+  assert.deepEqual([...plan.seeds.slice(3)].sort(), [0,0,0,0,0,0,3,3,3,3,3,3])
+  assert.equal(plan.ahead, 12)
+  assert.equal(plan.missing.length, 0)
+})
+
+test('a sweep keeps ripe forecast fruit through reload until the current pair can be finished', () => {
+  const store = {}, first = start(store)
+  first.s.land = 16
+  first.s.plots.fill(null)
+  first.s.bag = [6,6,6,6,2,0]
+  const field = Array.from({ length: 16 }, (_, i) => i)
+  const mix = first.sweep('mixed', field)
+  first.plantBatch(mix, 'mixed')
+  const { s, sweep, harvestField } = start(store)
+  for (const p of s.plots.filter(Boolean)) Object.assign(p, { g: 1, kind: 0, value: 100 })
+  const future = field.slice(12)
+  s.plots[1].g = .5
+  const partial = sweep('store', field.toReversed())
+  assert.equal(partial.plots.length, 11)
+  assert.ok(!partial.plots.some(i => future.includes(i)))
+  assert.equal(sweep('sell', future).plots.length, 0)
+  s.plots[1].g = 1
+  const all = sweep('store', field.toReversed())
+  assert.equal(all.plots.length, 16)
+  for (const i of all.plots) harvestField(i, true)
+  assert.equal(s.port.demand[0].turn, 1)
+  assert.deepEqual([...s.port.demand[0].counts], [2, 2])
+})
+
+test('a reverse sweep respects picking challenges without delaying unrelated fruit', () => {
+  const { s, sweep, plantBatch } = start()
+  s.land = 32
+  s.plots.fill(null)
+  s.bag = [6,6,6,6,0,0]
+  const field = Array.from({ length: 16 }, (_, i) => i)
+  plantBatch(sweep('mixed', field), 'mixed')
+  for (const p of s.plots.filter(Boolean)) Object.assign(p, { g: 1, kind: 0 })
+  // Moving the early berries to the end could credit them out of order.
+  s.port.events = { harvests: 0, run: { host: 0, sponsored: false, picked: 0 } }
+  assert.equal(sweep('store', field.toReversed()).plots.length, 12)
+  s.port.events.run.host = 1
+  assert.equal(sweep('store', field.toReversed()).plots.length, 16)
+})
+
+test('Crop Plan holds later Prism flavors in a sweep while the next fruit grows, releasing spares', () => {
+  const { s, sweep } = start()
+  s.land = 64
+  s.isle = 3
+  s.zones.fill(true)
+  s.plots.fill(null)
+  const run = { sponsored: true, host: 3, picked: 0, style: null, skills: ['plan'] }
+  s.port.events = { kites: Array(27).fill(0), starShows: { 27: { theme: 'prism', price: 7 } }, run }
+  // Tart, Rich, Floral, Fresh. Moon Peach and Lunar Berry both cover Floral.
+  const path = [48, 49, 50, 51, 52]
+  for (const [i, n] of [2, 3, 1, 0, 4].entries()) {
+    s.plots[48+i] = { n, region: 3, kind: 0, g: n === 3 ? .5 : 1 }
+  }
+  for (const tool of ['store', 'sell']) {
+    assert.deepEqual([...sweep(tool, path).plots], [48, 50])
+    assert.equal(run.picked, 0, 'a preview must not advance the show')
+  }
+  run.skills = []
+  assert.deepEqual([...sweep('store', path).plots], [48, 50, 51, 52])
+  run.skills = ['plan']
+  s.plots[49].g = 1
+  assert.deepEqual([...sweep('store', path).plots], path)
+})
+
+test('sweeping an alternate Echo opener protects exactly its remaining mirror', () => {
+  const { s, sweep } = start()
+  s.land = 64
+  s.plots.fill(null)
+  const run = { sponsored: true, host: 0, picked: 0, style: null, skills: ['plan'] }
+  s.port.events = { kites: Array(24).fill(0), starShows: { 24: { theme: 'echo', price: 4 } }, run }
+  // Opening on Pumpkin means Grapes, Berry, Grapes and Pumpkin must follow.
+  for (const [i,n] of [2, 1, 2, 3, 3, 0].entries()) s.plots[i] = { n, region: 0, kind: 0, g: 1 }
+  assert.deepEqual([...sweep('store', [0, 1, 2, 3, 4, 5]).plots], [0, 3, 5])
+  assert.deepEqual([...sweep('store', [0, 3, 1, 4, 2, 5]).plots], [0, 3, 1, 4, 2, 5])
+})
+
 test('a stock refill charges only the remaining discounted seeds at half price', () => {
   const { s, cost, purchaseSeed } = start()
   s.cash = 500
@@ -96,6 +221,55 @@ test('a stock refill charges only the remaining discounted seeds at half price',
   assert.equal(s.cash, 290)
   assert.equal(cost(2), 60)
   assert.equal(cost(1, 3), 105)
+})
+
+test('Crop Plan prioritizes the show and its planned dish in Mixed before filling island demand', () => {
+  const { s, sweep } = start()
+  s.land = 64
+  s.plots.fill(null)
+  s.bag = [6, 6, 6, 6, 6, 0]
+  s.port.events = { kites: Array(16).fill(0), run: { sponsored: true, host: 0, picked: 0, style: null, skills: ['plan'] } }
+  s.journal.dish = { ticket: 'show16', items: [{ n: 4, region: 0 }, { n: 2, region: 0 }] }
+  const field = Array.from({ length: 16 }, (_, i) => i)
+  const plan = sweep('mixed', field)
+  assert.deepEqual([...plan.seeds.slice(0, 5)], [4, 4, 1, 1, 2])
+  assert.equal(plan.seeds.filter(n => n === 2).length, 6)
+  assert.equal(plan.ahead, 0)
+  s.plots[0] = { n: 4, g: .2 }
+  s.port.events.run.picked = 1
+  s.port.store.push({ id: 42, n: 2, region: 0, v: 60 })
+  s.bag[1] = 0
+  const partial = sweep('mixed', field)
+  assert.deepEqual([...partial.missing], [1, 1])
+  assert.equal(partial.seeds.includes(4), false)
+  assert.equal(partial.seeds.length, 12)
+  // A chef can plan a hybrid, but it isn't a shop seed. Leave it to
+  // explicit planting even if there's one in the player's bag.
+  s.journal.dish.items = [{ n: 5, region: 0 }]
+  for (const n of [0, 1]) {
+    s.bag[5] = n
+    const plan = sweep('mixed', field)
+    assert.ok(!plan.seeds.includes(5) && !plan.missing.includes(5))
+  }
+})
+
+test('a mixed refill buys only the quoted shortages and applies the remaining discount once', () => {
+  const { s, mixedRefill, buyMixedSeeds } = start()
+  s.plots.fill(null)
+  s.land = 16
+  s.bag = [2, 6, 1, 0, 4, 1]
+  s.bought = 2
+  s.cash = 370
+  // Four melons, five pumpkins, one half-price pumpkin. No forecast seeds yet.
+  const quote = mixedRefill()
+  assert.equal(quote.total, 370)
+  assert.equal(buyMixedSeeds({ ...quote, total: 360 }), false)
+  assert.equal(s.cash, 370)
+  assert.deepEqual(s.bag, [2, 6, 1, 0, 4, 1])
+  assert.equal(buyMixedSeeds(quote), true)
+  assert.equal(s.cash, 0)
+  assert.deepEqual(s.bag, [6, 6, 6, 0, 4, 1])
+  assert.equal(s.bought, 3)
 })
 
 test('new farms get four usable fields, a first point at harvest and the new adoption fee', () => {

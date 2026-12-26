@@ -193,6 +193,15 @@
   color: #145649;
 }
 #chefStyles button { font-weight: bold }
+#chefStyles .chefClue {
+  color: #773d17;
+  background: #ffe097;
+  border-radius: 5px;
+  font-size: 11px;
+  padding: 3px 1px;
+  width: 100%;
+}
+#chefStyles .chefClue.matched { color: white; background: #17634f }
 #chefPair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -216,6 +225,11 @@
   #body .showBoard .row { gap: 4px }
   #body .showBoard .row button { font-size: 12px; white-space: nowrap }
   #body .pickStep b { font-size: 13px }
+}
+@media (max-width: 559px) and (max-height: 680px) {
+  #modal:has(.chefClue) { max-height: 96dvh; width: 96vw; padding: 9px }
+  #body:has(.chefClue) { padding-top: 4px }
+  #body .chefBoard #serveDish { margin-top: 6px }
 }
 @media (min-width: 560px) and (max-height: 540px) {
   #modal:has(.showBoard) { padding: 12px; max-height: 95dvh }
@@ -243,9 +257,13 @@
   #body .showBoard .row button { min-height: 36px }
   #body .showBoard p { margin: 4px 0 }
 }
-@media (min-width: 560px) and (max-height: 345px) {
+@media (min-width: 560px) and (max-height: 370px) {
   #modal:has(.chefBoard) { padding-block: 6px }
   #body .chefBoard .showReward canvas { width: 36px }
   #chefPair { min-height: 29px; margin-top: 0 }
   #body #chefStyles button { padding-block: 2px }
+  .chefBoard:has(.chefClue) #chefFruits { grid-row: 1 / span 4 }
+  .chefBoard:has(.chefClue) #chefPair { grid-column: 1; grid-row: 5 }
+  #body .chefBoard:has(.chefClue) #chefFruits button { font-size: 12px; padding-block: 2px }
+  #body .chefBoard:has(.chefClue) #chefFruits canvas { width: 28px }
 }

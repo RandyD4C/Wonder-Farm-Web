@@ -145,6 +145,7 @@ const farmPlayers = (() => {
       const result = await cloud.command(action, target)
       offline = false
       if (action === 'search') return result.matches
+      if (action === 'springCrew' || action === 'helpSpring') return result
 
       if (action === 'exchange') {
         badge('bazaarDue', result.mine.filter(row => row.status === 'sold').length)
@@ -152,16 +153,16 @@ const farmPlayers = (() => {
       }
 
       if (action === 'status') {
-        badge('friendAlert', result.incoming + (result.islandInvites || 0))
+        badge('friendAlert', result.incoming + (result.islandInvites || 0) + (result.springHelp || 0))
       } else {
         live = result
         heistProgress.update(result.me.heist)
-        badge('friendAlert', result.incoming.length + (result.islandInvites || 0))
+        badge('friendAlert', result.incoming.length + (result.islandInvites || 0) + (result.springHelp || 0))
       }
 
       badge('bazaarDue', result.marketDue)
     } catch (error) {
-      offline = !['self', 'exists', 'not_found', 'limit', 'invalid'].includes(error.message)
+      offline = !['self', 'exists', 'not_found', 'limit', 'invalid', 'forbidden'].includes(error.message)
       throw error
     }
   }

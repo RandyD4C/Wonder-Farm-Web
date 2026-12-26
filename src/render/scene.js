@@ -78,6 +78,7 @@ function baseRender(ms) {
   portDeco(c, t, night, P.show)
   drawPort(t, night)
   projectArt.paint(c, s.isle, t, night)
+  springArt.paint(c, s.isle, t, night)
   kiteArt.fly(c, t)
   if (regionCount(s.isle) === 36) koiFlag(c, t, s.isle)
   if (printing) c.drawImage($('balloon'), 401, 4, 65, 86)
@@ -98,8 +99,8 @@ function baseRender(ms) {
   decorate(Infinity)
   if (s.pet) cat(t)
   let [x, y] = plotPoint(selected)
-  if (!printing && !editing && farmSweep.active()) farmSweep.paint()
-  else if (!printing && !editing && owned(selected)) {
+  if (!printing && !editing && (farmSweep.active() || bookState.mixedAhead)) farmSweep.paint()
+  if (!printing && !editing && !farmSweep.active() && owned(selected)) {
     let y1 = y - (s.plots[selected]?.kind === 1 ? 62 : s.plots[selected] ? 43 : 15) + round(sin(t * 4) * 2)
     for (let j = 0; j <= 6; j++) {
       px(x - 7 + j, y1 + j, 15 - 2 * j, 1, '#5a302b')
