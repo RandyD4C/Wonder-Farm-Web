@@ -7,7 +7,7 @@ const vm = require('node:vm')
 // Load the game's real save, growth, harvest and warehouse paths in one browser-like scope.
 const source = [
   'core/initial', 'core/state', 'islands/progression', 'farm/mutations', 'core/adventures', 'core/manor', 'farm/growth',
-  'farm/fields', 'farm/controls', 'farm/actions', 'port/orders', 'port/shows', 'farm/setup',
+  'farm/fields', 'farm/controls', 'farm/actions', 'port/orders', 'port/flavors', 'port/shows', 'port/demand', 'farm/setup',
 ].map(file => readFileSync(join(__dirname, '../src', file + '.js'), 'utf8')).join('\n')
 const script = new vm.Script(source + '\n;({s, plant, ripe, sale, advance, sowField, harvestField, totalCount, m: plantMutations})')
 function farm(embedded = null, roll = 0.5) {

@@ -18,7 +18,7 @@ const islandShows = (() => {
   const unlocked = () => s.land === 64 && P.festivalSteps >= 36
   const kites = () => P.events?.kites ?? []
   const flying = region => P.events?.flying[region] ?? -1
-  const sweetness = n => 1 + n % 3
+  const { sweetness } = chefMenu
 
   function local(host) {
     const turn = P.events?.harvests ?? 0
@@ -85,19 +85,16 @@ const islandShows = (() => {
   function special() {
     const plan = progress()
     if (plan?.sponsored && plan.style == null) {
-      return { ticket: 'show' + plan.turn, target: plan.target, host: plan.host, guest: plan.guest }
+      return { ticket: 'show' + plan.turn, turn: plan.turn, target: plan.target, host: plan.host, guest: plan.guest }
     }
     const turn = P.events?.orders ?? 0
-    return { ticket: 'chef' + turn, target: [4, 5, 3][turn % 3] }
+    return { ticket: 'chef' + turn, turn, target: [4, 5, 3][turn % 3] }
   }
   function dish(items, style, order = special()) {
     if (items.length !== 2 || items.some(q => !q || q.n >= 6) || ![-1, 0, 1].includes(style)) return null
-    const [a, b] = items, { target, host, guest } = order
+    const [a, b] = items
     if (a.id === b.id || (a.n === b.n && (a.region ?? 0) === (b.region ?? 0))) return null
-    if (host != null && !items.some(q => (q.region ?? 0) === host)) return null
-    if (guest != null && !items.some(q => (q.region ?? 0) === guest)) return null
-    if (sweetness(a.n) + sweetness(b.n) + style !== target) return null
-    return a.v + b.v + 100
+    return chefMenu.taste(items, style, order).value
   }
   // A kitchen opened from a delivery keeps its packed goods off the menu.
   function reserved(route) {

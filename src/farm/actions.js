@@ -71,15 +71,19 @@ function sweepPlan(mode, path) {
   }
   return { plots, protectedCount, missing }
 }
+function demandReceipt(bonus) {
+  return bonus ? labelOf('海岛需求 +', 'Island demand +') + num(bonus) : ''
+}
 function harvestBatch(ready, store, protectedCount = 0) {
   const t = labelOf
   // Settle growth beside mixed crops before a neighbour disappears.
   advance(gameTime())
   const before = s.cash
   const challenge = islandShows.progress()
-  let complete = false, mutations = 0, combos = 0, rewards = 0, extras = 0
+  let complete = false, mutations = 0, combos = 0, rewards = 0, extras = 0, bonus = 0
   for (const i of ready) {
     const result = harvestField(i, store)
+    bonus += result.demandBonus
     if (result.extra) extras++
     if (result.complete) complete = true
     if (result.mutation?.fresh) mutations++
@@ -90,17 +94,18 @@ function harvestBatch(ready, store, protectedCount = 0) {
   bookState.revision++
   refresh()
   chime([523, 659, 784, 1047])
-  const n = ready.length, coins = num(s.cash - before)
+  const n = ready.length, coins = num(s.cash - before - bonus)
   const cropsLabel = n === 1 ? '1 crop' : n + ' crops'
   const message = store ? t(`${n} 株已入库`, `Stored ${cropsLabel}`) :
     t(`已出售 ${n} 株 · 金币 +${coins}`, `Sold ${cropsLabel} · +${coins} coins`)
-  note(message + (protectedCount ? t(' · 已保护 ', ' · Protected ') + protectedCount : '') +
+  note((bonus ? demandReceipt(bonus) + ' · ' : '') + message +
+    (protectedCount ? t(' · 已保护 ', ' · Protected ') + protectedCount : '') +
     (extras ? t(' · 增产入库 +', ' · Extra stored +') + extras : '') +
     (mutations ? t(' · 新变异 ', ' · New mutations ') + mutations : '') +
     (combos ? t(' · 新组合 ', ' · New combos ') + combos : '') +
     (rewards ? t(' · 杂交种子 +', ' · Hybrid seeds +') + rewards : '') +
     (complete ? t(' · 本岛图鉴集齐！', ' · Island album complete!') : ''))
-  harvestReward(challenge)
+  harvestReward(challenge, demandReceipt(bonus))
 }
 function seedNeeds(missing) {
   const names = [...new Set(missing)].map(n => fruitLabel(s.isle, n) + ' ×' + missing.filter(id => id === n).length)
@@ -122,7 +127,8 @@ function plantBatch({ plots, missing }, repeat = false) {
   const fruit = fruitLabel(s.isle, seed)
   const message = repeat ? t(`已补种 ${count} 块田`, `Replanted ${count} ${count === 1 ? 'plot' : 'plots'}`) :
     t(`已种下 ${count} 株${fruit}，仅用库存`, `Planted ${count} × ${fruit} from stock`)
-  note(message + (missing.length ? ' · ' + seedNeeds(missing) : ''))
+  const hint = missing.length ? seedNeeds(missing) : free() != null && demandAhead()
+  note(message + (hint ? ' · ' + hint : ''))
 }
 function action(store = false, aim = null, materials = null) {
   let p = s.plots[selected],
@@ -159,7 +165,7 @@ function action(store = false, aim = null, materials = null) {
     }
   } else if (was) {
     const challenge = islandShows.progress()
-    const { fresh, charging, complete, mutation, extra } = harvestField(selected, store)
+    const { fresh, charging, complete, mutation, extra, demandBonus } = harvestField(selected, store)
     let message = store
       ? '已入库 · ' + nameOf(p) + '，点击热气球查看订单。'
       : charging
@@ -179,9 +185,10 @@ function action(store = false, aim = null, materials = null) {
       )
     }
     if (extra) message += labelOf(' · 增产 1 份已入库', ' · 1 extra fruit stored')
-    note(message, complete ? 4300 : mutation?.comboFresh ? 3900 : 2550)
+    if (demandBonus) message = demandReceipt(demandBonus) + ' · ' + message
+    note(message, complete ? 4300 : mutation?.comboFresh || demandBonus ? 3900 : 2550)
     chime(p.kind > 1 || mutation?.comboFresh ? [523, 659, 784, 988, 1046] : [523, 659, 784])
-    harvestReward(challenge)
+    harvestReward(challenge, demandReceipt(demandBonus))
   }
   refresh()
   if (was && store) ingredientStored(p.n, p.region ?? 0)

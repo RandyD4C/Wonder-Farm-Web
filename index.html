@@ -248,6 +248,7 @@
               <span></span><svg viewBox="0 0 24 12" aria-hidden="true"><path d="m3 10 9-7 9 7"/></svg>
             </button>
             <button id="wishShortcut" type="button" aria-controls="magic" hidden></button>
+            <div id="sweepDemand" hidden></div>
           </div>
           <div class="side" id="detailPanels">
           <nav id="seaRoutes" class="seaOnly" data-intl-ignore></nav>
@@ -287,10 +288,11 @@
           <section class="panel selection">
             <div id="focus"><canvas width="54" height="54" id="preview"></canvas>
               <div><div class="row"><h2 id="plotName"><button id="chooseSeed" type="button" title="种子袋" aria-controls="seeds"></button></h2><button id="fields" class="muted"></button></div><div id="detail"></div><div id="progress" class="bar"><span></span></div></div></div>
-            <div id="take"><button class="mainbtn" id="action"></button><button id="mutate" class="secondary" aria-haspopup="dialog" hidden>定向变异</button><button id="keep" class="secondary" hidden>收进仓库</button></div>
+            <div id="take"><button class="mainbtn" id="action"></button><button class="mainbtn" id="dishNext" data-intl-ignore hidden></button><button id="mutate" class="secondary" aria-haspopup="dialog" hidden>定向变异</button><button id="keep" class="secondary" hidden>收进仓库</button></div>
           </section>
           <section class="panel">
             <div class="row rackHead"><div class="flex"><canvas data-icon="chest"></canvas><h2>种子袋</h2></div><small id="restock"></small></div>
+            <div id="seedDemand" data-intl-ignore hidden></div>
             <div class="tiles" id="seeds"></div><div class="seedBar"><div id="seedHint"></div>
               <div class="seedBuys">
                 <button class="secondary" id="buySeed" title="只买入种子袋，不会自动播种"></button>
@@ -416,7 +418,10 @@
     <script defer src="src/port/orders.js"></script>
     <script defer src="src/port/contracts.js"></script>
     <script defer src="src/port/projects.js"></script>
+    <script defer src="src/port/flavors.js"></script>
     <script defer src="src/port/shows.js"></script>
+    <script defer src="src/port/demand.js"></script>
+    <script defer src="src/farm/demand-bar.js"></script>
     <script defer src="src/port/show-board.js"></script>
     <script defer src="src/port/kite-gallery.js"></script>
     <script defer src="src/port/chef.js"></script>

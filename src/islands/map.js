@@ -108,6 +108,7 @@ function islandMap() {
    <div class="iskScene"><canvas width="480" height="380" data-island="${r}"></canvas><b>${state} ›</b></div>
    <div class="iskName"><strong>${regionCount(r) === 36 ? '★ ' : ''}${isleName(r)}</strong><span>${desc}</span></div>
    <div class="iskTrait">${islandTrait(r)}</div>
+   ${demandSummary(r)}
    <div class="iskDesc">${L('土地', 'Fields')} ${fieldsIn(r).length}/16<span>${L('图鉴', 'Found')} ${regionCount(r)}/36</span></div></button>`
     })
     .join('')

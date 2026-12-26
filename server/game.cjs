@@ -7,7 +7,8 @@ const { compileFunction } = require('node:vm')
 // its own game state, clock and random draws.
 const rules = [
   'core/initial', 'islands/progression', 'farm/mutations', 'core/adventures', 'core/manor', 'farm/growth', 'farm/fields',
-  'port/orders', 'port/contracts', 'port/projects', 'port/shows', 'ranch/pens', 'town/state', 'market/club', 'farm/garden',
+  'port/orders', 'port/contracts', 'port/projects', 'port/flavors', 'port/shows', 'port/demand',
+  'ranch/pens', 'town/state', 'market/club', 'farm/garden',
   'market/catalog', 'welcome/rewards', 'port/workshop', 'social/exchange',
   'town/production', 'town/deliveries', 'ranch/fair', 'ranch/care',
   'town/combat', 'town/invasion', 'ocean/fishing', 'ocean/expedition', 'port/sling',
@@ -41,7 +42,8 @@ const simulate = compileFunction(`
     crops, plantMutations, manor, adoptionFee, advance, weather, ripe, plant, cost, canRescue, collectCrop,
     owned, isleOf, annex, nextLand, readyZone, costLand, recipeFor, fieldsIn,
     P, T, barn, farmClub, createGarden, journeyRewards, adventureLoot, slingGame, outfits, gemPacks, recordGems,
-    useGoods, findGoods, storage, contracts, islandProjects, islandShows, acceptOrder, charms, recipes, jamPrice, startBatch, instantBatch, clockHand, works,
+    useGoods, findGoods, storage, contracts, islandProjects, islandShows, islandDemand,
+    acceptOrder, charms, recipes, jamPrice, startBatch, instantBatch, clockHand, works,
     invasion, townCombat, createFishery, createExpedition, nearShoal, roundRandom,
     stateOf, seconds, animalType, ranchPrice, newResident, barnTake, barnFeed, pastureFair,
     tName, tPlan, tRequest, tEmpty, isRail, isWater, townKinds, exchangeGood, exchangeName,

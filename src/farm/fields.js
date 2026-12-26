@@ -52,10 +52,12 @@ function collectCrop(i, store) {
   barn.feed++
   P.harvests++
   islandShows.harvest(p)
+  const demandBonus = islandDemand.harvest(p)
+  s.cash += demandBonus
   const prevCharge = s.charge
   s.charge = Math.min(5, s.charge + (P.owned[2] && P.harvests % 3 === 0 ? 2 : 1))
   const charging = prevCharge < 5 && s.charge === 5
   const complete = fresh && regionCount(s.isle) === 36
   s.plots[i] = null
-  return { fresh, charging, complete, mutation, extra }
+  return { fresh, charging, complete, mutation, extra, demandBonus }
 }

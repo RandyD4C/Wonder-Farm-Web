@@ -100,6 +100,10 @@ Choose **Sweep** and drag across plots. Checkmarks preview the selection until y
 
 **Plant** uses the selected seed. **Replant** remembers the last crop harvested on each plot, including after a reload. Both use only seeds in your bag. In Replant, **Need** shows the shortage for each crop across the current island. You can buy one seed or the displayed shortfall at the quoted price. Hybrid seeds still require breeding or rewards.
 
+At 16 plots an island starts requesting two crops. Check **Seeds** or the island map. Harvest six of each in any order to collect 6,600–8,400 extra coins. Tap either crop in Seeds to start a sweep. Selling and storing both count, and you can still use the stored fruit for recipes or deliveries. Each island keeps its own counts until you finish the pair, then switches to a new request. Other crops leave the counts alone.
+
+While planting a requested crop with **Sweep**, you can buy just the seeds still needed. Once enough crops are in the ground, **Pick next round** shows the next pair. Plant those in spare plots and wait to pick them until you finish the current request.
+
 Music starts on your first interaction unless you muted the game. The speaker opens separate music and effects sliders. This browser remembers the levels and mute setting.
 
 ## Storage and bulk sales
@@ -120,7 +124,17 @@ Use the button beside a missing item to visit the farm, Kitchen or Town. Enterin
 
 Choose **Sky Port → Orders → Harvest challenge** for an optional three-crop picking order. Plant ahead in any order. Sell or store the named crops in sequence to earn two stamps. Sweeping works in the order you touch the plots. Other harvests leave your progress intact. Tap the fruit on the tracker to go straight to its plot. Tap the count to see the list, plant ahead or end a free challenge.
 
-Open **Kitchen → Chef's special**. Pick two different fruits, then Chill (−1), Mix (0) or Glaze (+1) to hit the requested sweetness. A serving pays both fruits' resale value plus 100 coins. Tap a missing fruit to grow it, then choose **Store** on its plot to return to the dish. A chef order opened from a contract also respects its set-aside fruit. Your farm remembers the dish you are planning. **Bulk sell** reserves its available ingredients unless you uncheck the dish under **Reserve for this sale**.
+Open **Kitchen → Chef's special** and choose two different fruits. Each contributes a flavor and a sweetness score. **Chill** adds Fresh and lowers sweetness by one. **Lime mix** adds Tart and keeps sweetness unchanged. **Glaze** adds Rich and raises sweetness by one. For a Fresh, Floral and Rich order, try glazing Windbell melon and grapes or chilling pumpkin and grapes.
+
+You earn the resale value of both fruits plus one tip. Match the sweetness, cover all three flavors, or do both. The best tip is always possible with ordinary fruit.
+
+| Match | Chef's special | Kite show |
+| --- | ---: | ---: |
+| Sweetness | 100 | 100 |
+| All three flavors | 300 | 1,200 |
+| Both | 500 | 2,400 |
+
+You can plan a dish before you have the ingredients. Once the combination works, use the button below the techniques to find a missing fruit. If you need both, water the first crop to reveal a shortcut to the second. Choose **Store** on its plot to return to the dish. A chef order opened from a contract respects its set-aside fruit. Your farm remembers the dish you are planning. **Bulk sell** reserves its available ingredients unless you uncheck the dish under **Reserve for this sale**.
 
 Every contract pays the full sale value of the goods plus a bonus. The first four deliveries on **each island** every farm day earn an extra payment. A pair of crops earns 350 extra coins in total (150 on repeats) and 2 stamps. Two crops and a prepared product earn 1,500 extra coins (300 on repeats) and 3 stamps. Each delivery grants 40 farm XP. A new day refreshes the bonus and leaves unfinished orders in place.
 

@@ -178,3 +178,46 @@ test('a return show asks for the guest harvest even with enough matching sweetne
   assert.equal(shows.flying(0), 4)
   assert.equal(shows.flying(1), 1)
 })
+
+test('an existing sponsored show can finish with a flavor pairing and only pays its show tip once', () => {
+  const state = estate()
+  const { farm, grow, actions, shows } = play(state)
+  actions.sponsor(0, 18000)
+  for (const { n } of shows.progress().picks) actions.harvest(grow(n), true)
+  actions.harvest(grow(3), true)
+  const resumed = play(structuredClone(state))
+  const cash = farm.cash, ids = [farm.port.store[0].id, farm.port.store[3].id]
+  resumed.actions.serve('show0', ids, 1)
+  assert.equal(resumed.farm.cash, cash + 550 + 1200)
+  assert.deepEqual(resumed.shows.kites(), [1])
+  assert.throws(() => resumed.actions.serve('show0', ids, 1), /unverified/)
+})
+
+test('local and guest menus have a perfect dish and at least two flavor techniques with ordinary fruit', () => {
+  const { shows } = play(estate())
+  function tryMenu(order) {
+    const techniques = new Set()
+    let best = 0
+    for (let a = 0; a < 5; a++) {
+      for (let b = 0; b < 5; b++) {
+        const pair = [
+          { id: 1, n: a, region: order.host, v: 100 },
+          { id: 2, n: b, region: order.guest ?? order.host, v: 150 },
+        ]
+        for (const style of [-1, 0, 1]) {
+          const price = shows.dish(pair, style, order)
+          if (price > 250 + 100) techniques.add(style)
+          best = Math.max(best, price)
+        }
+      }
+    }
+    assert.equal(best, 250 + 2400, JSON.stringify(order))
+    assert.ok(techniques.size >= 2, JSON.stringify(order))
+  }
+  for (let turn = 0; turn < 16; turn++) {
+    const host = turn % 4
+    for (const guest of [0, 1, 2, 3]) {
+      for (const target of [3, 4, 5]) tryMenu({ host, guest: guest === host ? null : guest, turn, target })
+    }
+  }
+})

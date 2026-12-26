@@ -70,7 +70,7 @@ function laterPick(n, region) {
   const index = pending.findIndex(matches)
   if (index <= 0) return
   const count = fruitPlots({ n, region }).length
-  if (count && count <= pending.filter(matches).length) {
+  if (count <= pending.filter(matches).length) {
     return { step: run.picked + index + 1, next: pending[0] }
   }
 }
@@ -87,12 +87,13 @@ function eventAction(action, ...args) {
   return true
 }
 
-function showBoard(paid = islandShows.unlocked()) {
+function showBoard(paid = islandShows.unlocked(), receipt = '') {
   const t = labelOf, run = islandShows.progress()
   const sponsored = run ? run.sponsored : paid && islandShows.unlocked()
   const plan = run || (sponsored ? islandShows.show() : islandShows.local(s.isle))
   const { host, picks, price, turn } = plan
   const done = run?.picked ?? 0
+  const short = !run && sponsored ? price - s.cash : 0
   const title = sponsored ? t('风筝会', 'Kite show') : t('采摘挑战', 'Harvest challenge')
   const coins = t(' 金币', ' coins')
   const rows = picks.map((q, i) => {
@@ -107,22 +108,24 @@ function showBoard(paid = islandShows.unlocked()) {
   }).join('')
   function startButton() {
     if (!sponsored) return `<button class="mainbtn" id="startPicking">${t('开始采摘 · +2 邮票', 'Start challenge · +2 stamps')}</button>`
-    const short = price - s.cash
-    return `<button class="mainbtn" id="fundShow" ${short > 0 ? 'disabled' : ''}>
-      ${short > 0 ? t('还差 ', 'Need ') + num(short) + t(' 金币', ' more coins') :
-        t('赞助风筝会 · ', 'Sponsor show · ') + num(price) + coins}</button>`
+    return `<button class="mainbtn" id="fundShow">
+      ${t('赞助风筝会 · ', 'Sponsor show · ') + num(price) + coins}</button>`
   }
   modal(title + ' · ' + isleName(host), `
     <div class="showBoard" data-intl-ignore>
       ${sponsored ? `<div class="showReward">${kiteIcon(turn)}
-        <span><b>${kiteName(turn)}</b><small>${t('永久收藏 · 任意岛屿可放飞', 'Keep forever · Fly on any island')}</small>
-        ${run ? '' : `<small>${walletBalance('cash')}${coins}</small>`}</span></div>` : ''}
+        <span><b>${kiteName(turn)}</b><small>${short > 0 ? walletBalance('cash') + ' / ' + num(price) + coins :
+          t('永久收藏 · 任意岛屿可放飞', 'Keep forever · Fly on any island')}</small>
+        ${run ? '' : `<small>${short > 0 ?
+          t('还差 ', 'Need ') + num(short) + t(' 金币', ' more coins') : walletBalance('cash') + coins}</small>`}</span></div>` : ''}
+      ${short > 0 ? `<button id="fundHarvest">${t('采摘需求', 'Harvest')} ${demandSummary(host)} ›</button>` : ''}
       <p>${t('按顺序采摘。其他作物不会打断进度。', 'Pick in order. Other crops won\'t reset your progress.')}</p>
       <div id="pickSteps">${rows}</div>
       ${sponsored ? `<button id="showDish" ${run?.style != null ? 'disabled' : ''}>
-        ${run ? t('主厨特调', "Chef's special") : t('预览甜品', 'Preview dish')} · ${t('甜度 ', 'Sweetness ') + plan.target}
-        ${run?.style != null ? ' ✓' : ' ›'}</button>` : ''}
-      ${!run ? startButton() : ''}
+        ${run?.style != null ? receipt || t('已上菜 ✓', 'Dish served ✓') :
+          (run ? t('主厨特调', "Chef's special") : t('预览甜品', 'Preview dish')) + ' ›<small>' + dishLabel(plan) + '</small>'}
+        </button>` : ''}
+      ${!run && short <= 0 ? startButton() : ''}
       <div class="row">
         ${run && !sponsored ? `<button id="stopPicking">${t('结束挑战', 'End challenge')}</button>` : ''}
         ${!run && islandShows.unlocked() ? `<button id="switchShow">${sponsored ?
@@ -136,6 +139,14 @@ function showBoard(paid = islandShows.unlocked()) {
   $('showOrders').onclick = () => contractBoard(s.land === 64 ? tourRoute() : s.isle)
   if ($('switchShow')) $('switchShow').onclick = () => showBoard(!sponsored)
   if ($('kiteShelf')) $('kiteShelf').onclick = () => kiteGallery()
+  if ($('fundHarvest')) $('fundHarvest').onclick = () => {
+    closeModal()
+    if (farmSweep.active()) farmSweep.exit()
+    if (grazing || inTown || sailing) ranchSwitch(false)
+    enterFields(host)
+    refresh()
+    sceneDetails.seeds()
+  }
   if ($('startPicking')) $('startPicking').onclick = () => {
     if (eventAction('pickOrder', host)) showBoard()
   }
@@ -167,9 +178,9 @@ function visitPick(run, index, skip = 0) {
   visitFruit(q, skip, hint)
 }
 
-function harvestReward(before) {
+function harvestReward(before, receipt) {
   if (!before || islandShows.progress()) return
-  if (before.sponsored) return kiteWon(before.turn)
-  note(labelOf('采摘挑战完成 · +2 邮票', 'Harvest complete · +2 stamps'))
+  if (before.sponsored) return kiteWon(before.turn, receipt)
+  note(labelOf('采摘挑战完成 · +2 邮票', 'Harvest complete · +2 stamps') + (receipt ? ' · ' + receipt : ''))
   chime([523, 659, 880])
 }

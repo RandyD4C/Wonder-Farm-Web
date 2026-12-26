@@ -12,6 +12,13 @@
   line-height: 1.25;
 }
 #body .quickCook { color: var(--teal); min-height: 36px }
+#take :is(#dishNext, #action)[hidden] { display: none }
+#take #dishNext { white-space: normal }
+#chefDoor small, #showDish small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+}
 #body .quickCook:disabled { color: #836c58; text-decoration: none }
 #islandTools { display: contents }
 #pickTracker:not([hidden]) {
@@ -144,7 +151,42 @@
   line-height: 1.16;
 }
 #body #chefFruits canvas { width: 33px }
+#chefFruits span {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+}
 #chefFruits small { color: #835433; font-size: 12px }
+#chefFruits span small { font-size: 11px }
+#chefNotes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #875430;
+}
+#chefNotes b {
+  flex: 1;
+  text-align: center;
+  padding: 3px 0;
+  border-bottom: 3px solid #d8ad6e;
+}
+#chefNotes .matched {
+  color: var(--teal);
+  border-color: var(--teal);
+  background: #c6f7e6;
+  border-radius: 6px 6px 0 0;
+}
+#chefTips { text-align: right; max-width: 65% }
+#chefTips small { display: block; color: #805130; padding-bottom: 5px }
+#chefTip {
+  cursor: pointer;
+  padding-block: 10px;
+  font-size: 13px;
+  color: var(--teal);
+  font-weight: bold;
+}
+#chefPair small { grid-column: 1 / -1; text-align: center; color: #805130 }
 #body .showBoard :is(#chefFruits, #chefStyles) [aria-pressed=true] {
   background: #c6f7e6;
   border-color: var(--teal);
@@ -161,13 +203,14 @@
 }
 #body #chefPair button { min-height: 30px; font-size: 12px; padding: 2px; font-weight: bold; color: var(--teal) }
 #chefRegion { font-size: 13px }
-.chefBoard .showReward { min-height: 62px }
+.chefBoard .showReward { min-height: 40px }
+.chefBoard .row { gap: 4px }
 .chefBoard #chefStyles { margin-top: 3px }
 @media (max-width: 359px) {
   #body #chefFruits button, #body #chefStyles button { font-size: 12px }
   #body #chefFruits canvas { width: 28px }
   #body .showReward canvas { width: 44px }
-  #taste, #chefRegion { font-size: 13px }
+  #taste, #chefRegion, #chefNotes { font-size: 12px }
   #body #fundShow, #body #serveDish { font-size: 14px }
   .chefBoard .showReward { gap: 4px }
   #body .showBoard .row { gap: 4px }
@@ -194,8 +237,15 @@
     grid-row: 1 / span 5;
     margin-top: 0;
   }
+  .chefBoard #chefFruits { grid-row: 1 / span 6 }
   #body .showBoard .showReward canvas { width: 44px }
   #body .showBoard .mainbtn { margin: 6px 0 0; font-size: 15px }
   #body .showBoard .row button { min-height: 36px }
   #body .showBoard p { margin: 4px 0 }
+}
+@media (min-width: 560px) and (max-height: 345px) {
+  #modal:has(.chefBoard) { padding-block: 6px }
+  #body .chefBoard .showReward canvas { width: 36px }
+  #chefPair { min-height: 29px; margin-top: 0 }
+  #body #chefStyles button { padding-block: 2px }
 }

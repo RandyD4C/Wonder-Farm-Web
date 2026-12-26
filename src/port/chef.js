@@ -6,16 +6,38 @@ function plannedDish() {
   return items
 }
 
+function flavorName(note) {
+  return {
+    fresh: labelOf('清新', 'Fresh'), tart: labelOf('酸爽', 'Tart'),
+    rich: labelOf('浓郁', 'Rich'), floral: labelOf('花香', 'Floral'),
+  }[note]
+}
+function dishLabel(order) {
+  return chefMenu.request(order).map(flavorName).join(' + ') + labelOf(' · 甜度 ', ' · Sweet ') + order.target
+}
+function updateChefCrops() {
+  const menu = $('chefFruits')
+  if (!menu || !$('modal').open) return
+  const region = +$('chefRegion').value
+  for (const label of menu.querySelectorAll('[data-grow]')) {
+    const [i] = fruitPlots({ n: +label.dataset.grow, region })
+    const crop = s.plots[i]
+    const status = !crop ? labelOf('种植', 'Grow') :
+      crop.g === 1 ? labelOf('成熟', 'Ready') : labelOf('生长中', 'Growing')
+    if (status !== label.textContent) label.textContent = status
+  }
+}
+
 function chefDoor(route = null) {
-  const t = labelOf, { target, host } = islandShows.special()
-  const title = host == null ? t('主厨特调', "Chef's special") : t('风筝会甜品', 'Show dish')
+  const t = labelOf, order = islandShows.special()
+  const title = order.host == null ? t('主厨特调', "Chef's special") : t('风筝会甜品', 'Show dish')
   return `<button id="chefDoor" data-intl-ignore onclick="chefOrder(false,${route})">
-    ${title} · ${t('甜度 ', 'Sweetness ') + target} ›</button>`
+    ${title} ›<small>${dishLabel(order)}</small></button>`
 }
 
 function chefOrder(preview = false, route = null) {
   kitchenTrip = null
-  const t = labelOf, { sweetness, dish } = islandShows
+  const t = labelOf, { sweetness } = chefMenu
   const order = preview ? islandShows.show() : islandShows.special()
   const { ticket = 'show' + order.turn, target, host, guest } = order
   const run = preview ? order : host == null ? null : islandShows.progress()
@@ -36,22 +58,28 @@ function chefOrder(preview = false, route = null) {
   modal(preview ? t('预览甜品', 'Preview dish') : t('主厨特调', "Chef's special"), `<div class="showBoard chefBoard" data-intl-ignore>
     <div class="showReward">
       ${run ? kiteIcon(run.turn) : ''}
-      <span><b id="taste" role="status"></b><small>${guest != null ?
-        isleName(host) + ' + ' + isleName(guest) : run ?
-        t('两种水果，至少一种来自', 'Two fruits, one from ') + isleName(host) :
-        t('任选两种水果 · 货值 +100 金币', 'Two different fruits · Resale +100 coins')}</small></span>
+      <span><b id="taste" role="status"></b>${run ? `<small>${guest != null ?
+        isleName(host) + ' + ' + isleName(guest) :
+        t('至少一种来自', 'One from ') + isleName(host)}</small>` : ''}</span>
       <select id="chefRegion" aria-label="${t('原料产地', 'Ingredient island')}">${islands}</select>
     </div>
+    <div id="chefNotes" role="status"></div>
     <div id="chefFruits"></div>
     <div id="chefPair"></div>
-    <div id="chefStyles">${[t('冰镇', 'Chill'), t('鲜拌', 'Mix'), t('糖渍', 'Glaze')].map((text, i) =>
+    <div id="chefStyles">${[t('冰镇', 'Chill'), t('青柠拌', 'Lime mix'), t('糖渍', 'Glaze')].map((text, i) =>
       `<button data-style="${i-1}">${text} ${['−1', '0', '+1'][i]}
+        <small>${flavorName(chefMenu.finish(i-1))}</small>
         ${tandem ? '<small>' + kiteSpecies(kiteArt.partner(run.turn, i-1)) + '</small>' : ''}
       </button>`).join('')}</div>
     <button class="mainbtn" id="serveDish"></button>
     <div class="row">
       <button id="chefBack">‹ ${route != null ? t('合约', 'Contract') : run ? t('风筝会', 'Kite show') : t('工坊', 'Kitchen')}</button>
-      ${run ? `<small>${tandem ? t('做法决定搭档', 'Style picks a partner') : t('做法决定飘带样式', 'Style sets the kite ribbons')}</small>` : ''}
+      <details id="chefTips">
+        <summary id="chefTip"></summary>
+        <small id="tipRates"></small>
+        ${run ? `<small>${tandem ? t('做法决定搭档', 'Technique picks the partner') :
+          t('做法决定飘带样式', 'Technique sets the kite ribbons')}</small>` : ''}
+      </details>
     </div>
   </div>`)
 
@@ -61,27 +89,30 @@ function chefOrder(preview = false, route = null) {
       const q = stock(n, region)
       const packed = !q && held.size && findGoods([{ n, region }])[0]
       const later = !q && !preview && laterPick(n, region)
-      const hint = later ? t(' · 第' + later.step + '步', ' · Step ' + later.step) :
-        packed ? t(' · 预留', ' · Held') : preview ? '' : t(' · 种植 ›', ' · Grow ›')
+      const hint = later ? t('第' + later.step + '步', 'Step ' + later.step) : packed ? t('预留', 'Held') : ''
+      const badge = q ? (storage.ordinary(q) ? '' : '★') :
+        hint ? `<small>${hint}</small>` : `<small data-grow="${n}"></small>`
+      const item = q || { n, region }
       rows.push(`<button data-fruit-slot="${n}">
-        ${goodPic(q || { n, region })}<b>${fruitLabel(region, n)}</b>
-        <small>+${sweetness(n)}${q ? (storage.ordinary(q) ? '' : ' ★') : hint}</small>
+        <span>${goodPic(item)}${badge}</span>
+        <b>${fruitLabel(region, n)}</b>
+        <small>${flavorName(chefMenu.note(item))} +${sweetness(n)}</small>
       </button>`)
     }
     $('chefFruits').innerHTML = rows.join('')
     icons($('chefFruits'))
+    updateChefCrops()
     for (const b of $('chefFruits').children) b.onclick = () => {
       const n = +b.dataset.fruitSlot
       const q = stock(n, region)
       const at = chosen.findIndex(item => item.n === n && (item.region ?? 0) === region)
       if (at >= 0) {
-        if (q || preview) chosen.splice(at, 1)
+        chosen.splice(at, 1)
       } else {
         if (chosen.length === 2) chosen.pop()
         chosen.push(q || sample(n, region))
       }
       update()
-      if (!q && !preview) findIngredient(n, null, route, region)
     }
   }
 
@@ -91,17 +122,25 @@ function chefOrder(preview = false, route = null) {
       bookState.dish = { ticket, style, region, items }
       if (remember) save()
     }
-    const sum = chosen.reduce((n, q) => n + sweetness(q.n), 0)
-    const value = dish(chosen, style, order)
+    const { notes, present, total, sweet, paired, missing: origin, tip, value, pairTip, fullTip } =
+      chefMenu.taste(chosen, style, order)
     const missing = !preview && chosen.find(q => q.sample)
     const special = !preview && chosen.some(q => !storage.ordinary(q))
-    $('taste').textContent = t('甜度 ', 'Sweetness ') + (chosen.length ? sum + style : 0) + ' / ' + target
+    $('taste').textContent = t('甜度 ', 'Sweetness ') + (chosen.length ? total : 0) + '/' + target + (sweet ? ' ✓' : '')
+    $('chefNotes').innerHTML = notes.map(n => present.includes(n) ?
+      `<b class="matched">✓ ${flavorName(n)}</b>` : `<b>${flavorName(n)}</b>`).join('')
+    $('chefTip').textContent = value ? (paired && sweet ? t('完美小费 +', 'Perfect tip +') :
+      paired ? t('风味小费 +', 'Flavor tip +') : t('甜度小费 +', 'Sweet tip +')) + num(tip) :
+      t('最高小费 +', 'Best tip +') + num(fullTip)
+    $('tipRates').textContent = t('货值加一份小费。甜度 +100，风味 +', 'Resale plus one tip. Sweet +100, flavors +') +
+      num(pairTip) + t('，两项全中 +', ', both +') + num(fullTip)
     for (const b of $('chefFruits').children) {
       b.setAttribute('aria-pressed', chosen.some(q => (q.region ?? 0) === region && q.n === +b.dataset.fruitSlot))
     }
-    $('chefPair').innerHTML = chosen.map(q =>
-      `<button>${q.sample ? fruitLabel(q.region, q.n) : name(q) + ' · ' + num(q.v)} ×</button>`).join('')
-    Array.from($('chefPair').children).forEach((b, i) => b.onclick = () => {
+    $('chefPair').innerHTML = chosen.length ? chosen.map(q =>
+      `<button>${q.sample ? fruitLabel(q.region, q.n) : name(q) + ' · ' + num(q.v)} ×</button>`).join('') :
+      `<small>${t('匹配甜度或凑齐三种风味', 'Match sweetness or all three flavors.')}</small>`
+    $('chefPair').querySelectorAll('button').forEach((b, i) => b.onclick = () => {
       chosen.splice(i, 1)
       update()
     })
@@ -110,29 +149,29 @@ function chefOrder(preview = false, route = null) {
     const serve = $('serveDish')
     serve.disabled = !value
     if (preview && value) {
-      serve.textContent = t('甜度合适 · 返回风筝会', 'Match ✓ · Back to show')
+      serve.textContent = t('搭配成功 · 返回风筝会', 'Match ✓ · Back to show')
     } else if (value && missing) {
-      serve.textContent = t('寻找', 'Find ') + fruitLabel(missing.region, missing.n) + ' ›'
+      const later = laterPick(missing.n, missing.region)
+      const find = later ? t('第' + later.step + '步 · ', 'Step ' + later.step + ' · ') : t('寻找', 'Find ')
+      serve.textContent = find + fruitLabel(missing.region, missing.n) + ' ›'
     } else if (value) {
       serve.textContent = (special ? t('使用特殊水果', 'Serve special fruit') : t('上菜', 'Serve')) +
         ' · +' + num(value) + t(' 金币', ' coins')
     } else if (chosen.length < 2) serve.textContent = t('选择水果 ', 'Pick fruit ') + chosen.length + '/2'
-    else if (host != null && !chosen.some(q => (q.region ?? 0) === host)) {
-      serve.textContent = t('需要', 'Use fruit from ') + isleName(host) + t('的水果', '')
-    } else if (guest != null && !chosen.some(q => (q.region ?? 0) === guest)) {
-      serve.textContent = t('需要', 'Use fruit from ') + isleName(guest) + t('的水果', '')
-    } else if (Math.abs(target - sum) > 1) {
-      serve.textContent = target > sum ? t('换更甜的水果', 'Choose sweeter fruit') : t('换甜度低的水果', 'Choose less sweet fruit')
-    } else serve.textContent = t('更换做法', 'Change cooking style')
+    else if (origin != null) serve.textContent = t('需要', 'Use fruit from ') + isleName(origin) + t('的水果', '')
+    else if ([-1, 0, 1].some(i => chefMenu.taste(chosen, i, order).value)) {
+      serve.textContent = t('更换做法', 'Try another technique')
+    } else serve.textContent = t('缺少风味 · ', 'Missing ') + notes.filter(n => !present.includes(n)).map(flavorName).join(' + ')
     serve.onclick = () => {
       if (preview) return showBoard()
       if (missing) return findIngredient(missing.n, null, route, missing.region)
       if (!value || !eventAction('serve', ticket, chosen.map(q => q.id), style, route)) return
-      const msg = t('上菜成功 · +', 'Served · +') + num(value) + t(' 金币', ' coins')
+      const msg = (paired && sweet ? t('完美搭配 · +', 'Perfect pairing · +') :
+        paired ? t('风味搭配 · +', 'Flavor match · +') : t('上菜成功 · +', 'Served · +')) + num(value) + t(' 金币', ' coins')
       if (run && !islandShows.progress()) return kiteWon(run.turn, msg)
       chime([523, 659, 784])
       if (route != null) contractBoard(route, msg)
-      else if (run) showBoard()
+      else if (run) showBoard(true, msg)
       else port(1, msg)
     }
   }
@@ -146,6 +185,9 @@ function chefOrder(preview = false, route = null) {
     update()
   }
   $('chefBack').onclick = back
+  $('chefTips').ontoggle = e => {
+    if (e.target.open) e.target.scrollIntoView({ block: 'nearest' })
+  }
   ingredients()
   update(false)
 }

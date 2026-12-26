@@ -84,6 +84,7 @@ function checkProgress(progress, farm, rules) {
   check((progress.port?.festivalSteps ?? 0) === (farm.port.festivalSteps ?? 0))
   check(isDeepStrictEqual(progress.port?.projects ?? null, farm.port.projects ?? null))
   check(isDeepStrictEqual(progress.port?.events ?? null, farm.port.events ?? null))
+  check(isDeepStrictEqual(progress.port?.demand ?? null, farm.port.demand ?? null))
   if (progress.port) check(progress.port.serial === farm.port.serial)
   match(progress.port, farm.port, ['jobs', 'stamps', 'owned', 'pot', 'harvests'])
   match(progress.barn, farm.barn, ['feed', 'pens', 'counts', 'fair'])

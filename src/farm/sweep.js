@@ -166,5 +166,5 @@ const farmSweep = (() => {
       }
     }
   }
-  return { active, update, labels, place, begin, move, finish, cancel, exit, paint, tracing: () => !!stroke }
+  return { active, update, labels, place, choose, begin, move, finish, cancel, exit, paint, tracing: () => !!stroke }
 })()

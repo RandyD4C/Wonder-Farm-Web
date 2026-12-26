@@ -42,6 +42,16 @@ function purchaseSeed(i, shown, count = 1) {
 function seedShortfall(n, replant) {
   return fieldsIn().filter(i => !s.plots[i] && (!replant || lastHarvest[i] === n)).length - s.bag[n]
 }
+function seedBundle() {
+  // Sweep can be planting a smaller request. The regular seed shop still
+  // offers the full field, and Replant uses each plot's previous crop.
+  const all = seedShortfall(seed, farmSweep.active('replant'))
+  if (!farmSweep.active('plant')) return all
+  const pick = islandDemand.offer(s.isle)?.picks.find(p => p.n === seed)
+  if (!pick) return all
+  const remaining = pick.left - fruitPlots(pick).length
+  return remaining > 0 ? Math.min(all, remaining - s.bag[seed]) : all
+}
 function stockUp(button, count) {
   if (seed === 5) return mix()
   if (count < 1 || !purchaseSeed(seed, button.dataset.fee, count)) return
@@ -51,7 +61,7 @@ function stockUp(button, count) {
   note(speciesName(seed) + '种子已放入种子袋，现有 ' + s.bag[seed] + ' 粒。')
 }
 $('buySeed').onclick = () => stockUp($('buySeed'), 1)
-$('buyStock').onclick = () => stockUp($('buyStock'), seedShortfall(seed, farmSweep.active('replant')))
+$('buyStock').onclick = () => stockUp($('buyStock'), seedBundle())
 $('buyMix').onclick = () => {
   const price = +$('buyMix').dataset.fee
   if (staleBook || olderJournal() || !islandProjects.restock(price)) {
@@ -162,6 +172,7 @@ let lastImg = '',
 function ui() {
   sceneDetails.shortcuts()
   farmSweep.update()
+  demandBar()
   penUI()
   townUI()
   let t = gameTime(),
@@ -195,7 +206,7 @@ function ui() {
     seed === 5
       ? '用两种花粉培育' + speciesName(5) + '种子'
       : '买入一粒' + speciesName(seed) + '种子，放入种子袋'
-  const count = seedShortfall(seed, farmSweep.active('replant')), refill = $('buyStock')
+  const count = seedBundle(), refill = $('buyStock')
   refill.hidden = seed === 5 || count < 2
   if (!refill.hidden) {
     const total = cost(seed, count)
@@ -216,8 +227,17 @@ function ui() {
   $('fields').textContent = '田块 ' + fieldsIn().length + '/16 ›'
   refreshIsland()
   updatePickGuide()
+  updateChefCrops()
   portBadge()
   $('keep').hidden = !ready
+  const next = nextDishCrop(p)
+  const trip = $('dishNext')
+  a.hidden = !!next
+  trip.hidden = !next
+  if (next) {
+    trip.textContent = labelOf('去种植', 'Find ') + fruitLabel(next.region ?? s.isle, next.n) + ' ›'
+    trip.onclick = () => findIngredient(next.n, kitchenTrip.recipe, kitchenTrip.route, next.region)
+  }
   $('mutate').hidden = !plantMutations.eligible(p)
   a.disabled = false
   a.className = 'mainbtn' + (ready ? ' ripe' : '')

@@ -96,6 +96,24 @@ function build(i) {
 // One active ingredient trip. Ordinary recipes accept fruit from any
 // island. A chef's choice is tied to the island the player tapped.
 let kitchenTrip
+// While the first ingredient grows, offer a trip to the second one in
+// place of the disabled Growing button. Water and harvest keep priority.
+function nextDishCrop(crop) {
+  const trip = kitchenTrip
+  if (!trip || !crop?.wet || crop.g === 1 || trip.n !== crop.n ||
+      (trip.region != null && trip.region !== crop.region)) return
+  if (trip.recipe != null) {
+    const inputs = kitchenInputs(trip.recipe, trip.route)
+    const [, a, b] = recipes[trip.recipe]
+    const n = trip.n === a ? b : a
+    if (inputs && !inputs[trip.n === a ? 1 : 0] && n < 6 && !fruitPlots({ n }).length) return { n }
+    return
+  }
+  const dish = bookState.dish
+  if (dish?.ticket !== islandShows.special().ticket) return
+  const other = dish.items.find(q => q.id == null && (q.n !== trip.n || q.region !== trip.region))
+  if (other && !fruitPlots(other).length) return other
+}
 function findIngredient(n, recipe, route, region = null) {
   kitchenTrip = { n, recipe, route, region }
   if (n >= 10) {

@@ -87,3 +87,34 @@ test('a chef visit from a delivery can serve a spare, never its reserved fruit',
   assert.equal(farm.cash, cash + 500)
   assert.equal(rules.contracts.offer(0).items[1].id, promised)
 })
+
+test('two different preparations can serve the same flavor request without hitting sweetness', () => {
+  // Fresh, rich and floral. The missing note comes from the technique.
+  for (const [n, style] of [[0, 1], [2, -1]]) {
+    const { farm, add, actions, rules, state } = kitchen()
+    const ids = [add(n, 0, 160), add(3, 0, 450)]
+    const cash = farm.cash
+    const { ticket } = rules.islandShows.special()
+    const before = structuredClone(state)
+    assert.throws(() => actions.serve(ticket, ids, style * -1), /unverified/)
+    assert.equal(farm.port.store.length, 2)
+    actions.serve(ticket, ids, style)
+    assert.equal(farm.cash, cash + 610 + 300)
+    assert.equal(farm.port.store.length, 0)
+    rules.manor.sync()
+    verify(before, { profile, progress: farm, actions: [[now, 'serve', ticket, ids, style]] }, now)
+  }
+})
+
+test('the best tip requires both flavor and sweetness and cannot carry over to another order', () => {
+  const { farm, add, actions, rules } = kitchen()
+  const ids = [add(0, 0, 100), add(4, 0, 620)]
+  const cash = farm.cash
+  const { ticket } = rules.islandShows.special()
+  actions.serve(ticket, ids, 1)
+  assert.equal(farm.cash, cash + 720 + 500)
+  const spare = [add(0, 0, 100), add(4, 0, 620)]
+  assert.throws(() => actions.serve(ticket, spare, 1), /unverified/)
+  assert.throws(() => actions.serve(rules.islandShows.special().ticket, spare, 1), /unverified/)
+  assert.equal(farm.port.store.length, 2)
+})

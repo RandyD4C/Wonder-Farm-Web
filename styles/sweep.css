@@ -25,10 +25,105 @@
 #seeds .seedNeed {
   background: #a13e23;
 }
+#seedDemand:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+  font-size: 13px;
+}
+#seedDemand b, #seedDemand small {
+  display: block;
+  color: #14634c;
+}
+#seedDemand > small {
+  flex-basis: 100%;
+  font-size: 12px;
+  text-align: center;
+}
+#seedDemand [data-ahead] {
+  color: inherit;
+  font: inherit;
+  padding: 6px 3px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#seedDemand [data-demand] {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0 4px;
+  flex: 1;
+  padding: 3px;
+  background: #eff7d6;
+  border: 2px solid #91b877;
+  border-radius: 10px;
+  font-size: 13px;
+}
+#seedDemand button b, #seedDemand button small { grid-column: 1 / -1; font-size: 12px }
+#seedDemand button canvas { justify-self: end; width: 24px; height: 24px }
+#sweepDemand b { display: none }
+#sweepDemand {
+  display: none;
+}
+.demandSummary, .demandSummary span, #body #fundHarvest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #14634c;
+  font-size: 12px;
+  font-weight: bold;
+}
+.demandSummary {
+  flex-wrap: wrap;
+  padding: 3px 0;
+}
+.demandSummary span { gap: 1px }
+.demandSummary canvas, #body .demandSummary canvas {
+  width: 20px;
+  height: 20px;
+}
+#body #fundHarvest {
+  width: 100%;
+  min-height: 40px;
+  gap: 6px;
+  margin: 5px 0;
+  background: #d2f1df;
+  border: 2px solid #8cc7a8;
+  border-radius: 9px;
+}
+#body #fundHarvest, #fundHarvest .demandSummary {
+  font-size: 14px;
+}
 #mapViewport #farm.sweeping:not(.panning) {
   cursor: crosshair;
 }
+@media (min-width: 901px) {
+  /* Seed refills and forecasts change the sidebar height during a sweep. */
+  .board:has(#seedDemand:not([hidden])) > .play { align-self: start }
+}
 @media (max-width: 900px) {
+  .board:has(#sweepTools:not([hidden])) #detailSheet[data-mode='closed'] #sweepDemand:not([hidden]) {
+    display: flex;
+    gap: 4px;
+    height: 100%;
+  }
+  #detailBar #sweepDemand button {
+    min-width: 0;
+    padding: 0 6px 2px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  #sweepDemand canvas {
+    width: 22px;
+    height: 22px;
+  }
+  #sweepDemand small {
+    display: none;
+  }
   #sweepTools {
     width: min(96vw, 460px);
   }
